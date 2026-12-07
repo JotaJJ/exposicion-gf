@@ -63,6 +63,20 @@ button{cursor:pointer}
 .vov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px}
 .vbox{position:relative;height:100%;max-height:calc(100dvh - 24px);aspect-ratio:9/16;max-width:100%}
 .vbox video{width:100%;height:100%;object-fit:contain;background:#000;border-radius:12px}
+.fbtn{width:100%;min-height:48px;text-transform:none;letter-spacing:normal;margin:0;padding:10px 40px 10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);text-align:left;font-size:calc(16px*var(--fs));line-height:1.25}
+.fsh{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.fsbox{width:100%;max-width:640px;height:92%;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:12px 16px 0}
+.fshd{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(19px*var(--fs))}
+.fsx{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font-size:18px}
+.fsq{margin-top:10px;padding:0 14px;text-align:left;font-size:calc(16px*var(--fs))}
+.fsl{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:8px -16px 0;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.fsg{position:sticky;top:0;z-index:1;background:var(--bg);margin-top:6px;padding:14px 0 7px;border-bottom:2px solid var(--acc);color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:calc(13px*var(--fs))}
+.fso{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}
+.fso .fn{flex:1;min-width:0}.fso .fn b{display:block;font-weight:600;font-size:calc(16px*var(--fs));line-height:1.25}
+.fso .fn small{display:block;margin-top:2px;color:var(--dim);font-size:calc(13px*var(--fs))}
+.fso .fi{flex:none;white-space:nowrap;color:var(--dim);font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}
+.fso.on .fn b,.fso.on .fi{color:var(--acc)}.fso.on{box-shadow:inset 3px 0 0 var(--acc);padding-left:12px}
+.fsn{padding:24px 2px;color:var(--dim)}
 .vx{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:0;background:rgba(20,18,16,.8);color:#fff;font-size:22px}
 :root.lv-p:not(.exon) .ex{display:none!important}
 :root:not(.lv-b) .vid{display:none!important}
@@ -235,7 +249,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
   <div class="chips" id="favC"></div>
   <div class="chips" id="fmtC"></div>
   <div class="chips" id="kindC"></div>
-  <label class="fld"><span>Emulsión</span><span class="sel"><select id="film"></select></span></label>
+  <div class="fld"><span id="filmL">Emulsión</span><span class="sel"><button type="button" class="fbtn" id="filmB" aria-haspopup="dialog" aria-describedby="filmL"></button></span><select id="film" hidden aria-hidden="true" tabindex="-1"></select></div>
   <div class="grid2" id="custom" hidden>
     <label class="fld"><span>ISO nominal</span><input class="in num" id="cIso" inputmode="decimal" value="100"></label>
     <label class="fld"><span>Exponente P (Tc = Tm^P)</span><input class="in num" id="cP" inputmode="decimal" value="1,3"></label>
@@ -894,6 +908,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 :root.red:not(.ana) .isod .it.on{text-shadow:none}
 :root:not(.ana):not(.red) .tbtn button:not(.p),:root:not(.ana):not(.red) .bot button:not(#bNext){background:linear-gradient(180deg,#232322,#171716);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #050505}
 </style>
+<div class="fsh" id="fSh" hidden role="dialog" aria-modal="true" aria-labelledby="fShT"><div class="fsbox"><div class="fshd"><b id="fShT">Emulsión</b><button type="button" class="fsx" id="fShX" aria-label="Cerrar">✕</button></div><input class="in fsq" id="fShQ" type="search" placeholder="Buscar película" autocomplete="off" enterkeyhint="search"><div class="fsl" id="fShL"></div></div></div>
 <div class="vov" id="vov" hidden role="dialog" aria-modal="true" aria-label="Vídeo"><div class="vbox"><video id="vEl" controls playsinline preload="metadata"></video><button class="vx" id="vX" aria-label="Cerrar">✕</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastT" style="flex:1"></span><button id="toastU">Deshacer</button></div>
 <nav class="bot" aria-label="Navegación"><div class="row">
@@ -985,7 +1000,7 @@ const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
 
-const APPV='1.1';
+const APPV='1.2';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1096,8 +1111,34 @@ function buildFilm(){
   const op=f=>`<option value="${f.id}"${f.id===S.film?' selected':''}>${fname(f)} · ISO ${f.iso}</option>`;
   const mks=[...new Set(rest.map(f=>f.mk))];
   $('film').innerHTML=(fav.length?'<optgroup label="Favoritas">'+fav.map(op).join('')+'</optgroup>':'')+mks.map(m=>`<optgroup label="${m}">`+rest.filter(f=>f.mk===m).map(op).join('')+'</optgroup>').join('');
-  buildFav();
+  FG=(fav.length?[['Favoritas',fav,1]]:[]).concat(mks.map(m=>[m,rest.filter(f=>f.mk===m),0]));
+  buildFav();fShow();
 }
+/* Lista propia de emulsiones: la nativa de Android no separa bien los fabricantes */
+let FG=[];
+const KINDL={bn:'B/N',color:'Color',diapo:'Diapo',papel:'Papel'};
+function fShow(){const f=film();$('filmB').textContent=fname(f)+' · ISO '+f.iso}
+function fList(q){
+  const nq=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),qq=nq(q||'').trim();
+  let h='';
+  for(const [lab,list,isFav] of FG){
+    const items=list.filter(f=>!qq||nq(fname(f)).includes(qq));
+    if(!items.length)continue;
+    h+=`<div class="fsg">${esc(lab)}</div>`+items.map(f=>{
+      const full=isFav||f.mk==='Papel'||f.mk==='Otra'?fname(f):f.n,m=/^(.*?)\s*\((.*)\)\s*$/.exec(full);
+      const sub=[S.kind==='all'?KINDL[f.t]:'',m?m[2]:''].filter(Boolean).join(' · ');
+      return `<button type="button" class="fso${f.id===S.film?' on':''}" data-f="${f.id}" aria-pressed="${f.id===S.film}"><span class="fn"><b>${esc(m?m[1]:full)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="fi">ISO ${f.iso}</span></button>`}).join('');
+  }
+  $('fShL').innerHTML=h||'<p class="fsn">Sin resultados</p>';
+}
+function fOpen(){$('fShQ').value='';fList('');$('fSh').hidden=false;const on=$('fShL').querySelector('.on');if(on)on.scrollIntoView({block:'center'})}
+function fClose(){$('fSh').hidden=true;$('filmB').focus()}
+$('filmB').onclick=fOpen;
+$('fShX').onclick=fClose;
+$('fSh').onclick=e=>{if(e.target===$('fSh'))fClose()};
+$('fShQ').oninput=e=>fList(e.target.value);
+$('fShL').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const s=$('film');s.value=b.dataset.f;s.dispatchEvent(new Event('change'));fClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fSh').hidden)fClose()});
 function buildFav(){
   const list=S.fav.map(id=>FILMS.find(f=>f.id===id)).filter(Boolean);
   $('favC').innerHTML=list.length?list.map(f=>`<button class="chip${f.id===S.film?' on':''}" data-v="${f.id}">${STAR.replace('VAR','1')}${short(f)}</button>`).join(''):'<span class="small ex" style="margin:0 0 4px">Toca la estrella de una emulsión para tenerla aquí.</span>';
@@ -1125,7 +1166,7 @@ build();
 
 /* Tocar un paso omitido lo vuelve a aplicar */
 const unskip=k=>{S.skip[k]=false};
-$('film').onchange=e=>{setFilm(e.target.value);buildFav();render()};
+$('film').onchange=e=>{setFilm(e.target.value);buildFav();fShow();render()};
 [['tm','tm'],['nm','nm',1],['nt','nt',1],['evref','evref']].forEach(([id,k,n])=>{$(id).onchange=e=>{S[k]=n?+e.target.value:e.target.value;render()}});
 [['ev','ev'],['iso','iso'],['fl','fl','bel'],['oev','oev','fil'],['cIso','cIso'],['cP','cP']].forEach(([id,k,sk])=>{$(id).oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S[k]=v;if(sk)unskip(sk);if(id==='cIso'&&S.film==='cus'){S.iso=v;$('iso').value=fmtN(v,1)}render(1)}}});
 $('bv').oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S.bv[S.bm]=v;unskip('bel');render(1)}};
@@ -2309,6 +2350,7 @@ render();
   addEventListener('popstate',()=>{
     trapped=false;
     if(leaving){const l=leaving;leaving=null;location.replace(LANGF[l]);return}
+    if(!$('fSh').hidden){fClose();trap();return}
     if(!$('vov').hidden){vidClose();trap();return}
     if(!$('setP').hidden){setOpen(false);trap();return}
     if(S.step>0){go(S.step-1);trap();return}
