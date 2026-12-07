@@ -56,6 +56,26 @@ button{cursor:pointer}
 .sw[aria-checked=true] i{transform:translateX(22px);background:var(--on)}
 .seg.s4{grid-template-columns:repeat(4,1fr)}
 .tsn{color:var(--dim);font-size:calc(13px*var(--fs))}
+.vidb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;border-radius:14px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;font-size:calc(16px*var(--fs))}
+.vidb svg{width:22px;height:22px}
+.vov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px}
+.vbox{position:relative;height:100%;max-height:calc(100dvh - 24px);aspect-ratio:9/16;max-width:100%}
+.vbox video{width:100%;height:100%;object-fit:contain;background:#000;border-radius:12px}
+.vx{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:0;background:rgba(20,18,16,.8);color:#fff;font-size:22px}
+:root.lv-p:not(.exon) .ex{display:none!important}
+:root:not(.lv-b) .vid{display:none!important}
+.lvseg button{font-size:calc(14px*var(--fs));padding-left:2px;padding-right:2px}
+.exb{display:grid;place-items:center;font:700 calc(22px*var(--fs))/1 Barlow,sans-serif;margin-right:8px}
+.exb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.setp{max-height:calc(100dvh - 215px);overflow-y:auto;overscroll-behavior:contain}
+.bk2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bk2 button,.bkq button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:calc(15px*var(--fs))}
+.bkq{display:grid;gap:8px;padding:10px;border:1px solid var(--acc);border-radius:12px}
+.bkq p{margin:0;font-size:calc(14px*var(--fs));line-height:1.35}
+.bkq .pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.bkq button:disabled{opacity:.4}
+.bkn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:6px 6px 6px 12px;border:1px dashed var(--acc);border-radius:12px;font-size:calc(14px*var(--fs))}
+.bkn button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;flex:none}
 #setBtn[aria-expanded=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .bri{display:flex;align-items:center;gap:6px;color:var(--dim)}
 .bri input{width:clamp(48px,16vw,140px);height:44px;accent-color:var(--acc)}
@@ -80,15 +100,22 @@ button{cursor:pointer}
   <div class="row">
     <div class="brand">Exposición GF<small>Placas 4×5 · 5×7 · 8×10</small></div>
     <div class="ctl">
+      <button class="ico exb" id="exBtn" aria-pressed="false" aria-label="Mostrar explicaciones" title="Mostrar explicaciones" hidden>?</button>
       <button class="ico" id="setBtn" aria-expanded="false" aria-controls="setP" aria-label="Ajustes de pantalla" title="Ajustes de pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     </div>
   </div>
   <div class="setp" id="setP" role="dialog" aria-label="Ajustes de pantalla" hidden>
     <label class="srow"><span class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Brillo</span><input id="bri" type="range" min="8" max="100" step="1" value="100" aria-label="Brillo de pantalla"></label>
     <div class="srow"><span class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Luz roja</span><button class="sw" id="redBtn" role="switch" aria-checked="false" aria-label="Luz roja"><i></i></button></div>
-    <div class="srow col"><span class="sl">Idioma</span><div class="seg" id="langSeg"><button data-lang="es" lang="es">Español</button><button data-lang="ro" lang="ro">Română</button></div></div>
+    <div class="srow col"><span class="sl">Idioma</span><div class="seg s3" id="langSeg"><button data-lang="es" lang="es">Español</button><button data-lang="ro" lang="ro">Română</button><button data-lang="en" lang="en">English</button></div></div>
+    <div class="srow col"><span class="sl">Nivel</span><div class="seg s3 lvseg" id="lvSeg"><button data-lv="b">Principiante</button><button data-lv="i">Intermedio</button><button data-lv="p">Pro</button></div><small class="tsn" id="lvNote"></small></div>
     <div class="srow col"><span class="sl">Versión</span><div class="seg" id="lookSeg"><button data-look="ana">Analógica</button><button data-look="dig">Digital</button></div></div>
     <div class="srow col"><span class="sl">Tamaño de letra</span><div class="seg s3" id="tsSeg"><button data-ts="1">100 %</button><button data-ts="1.15">115 %</button><button data-ts="1.3">130 %</button></div><small class="tsn" id="tsNote"></small></div>
+    <div class="srow col"><span class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Copia de seguridad</span><small class="tsn" id="bkInfo"></small>
+      <div class="bk2"><button id="bkExp">Exportar</button><button id="bkImp">Importar</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+      <div class="bkq" id="bkAsk" hidden><p id="bkAskT"></p><button class="pri" id="bkAdd">Añadir al cuaderno</button><button id="bkRep">Reemplazar todo</button><small class="tsn">«Añadir» suma los chasis que faltan. «Reemplazar» deja la app exactamente como en la copia.</small><button id="bkNo">Cancelar</button></div>
+    </div>
   </div>
   <nav class="steps" id="steps" aria-label="Pasos"></nav>
   <div class="live num" id="live"><b id="lT">—</b><span id="lF"></span></div>
@@ -131,6 +158,32 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tag{font-size:calc(13px*var(--fs));border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--dim);white-space:nowrap}
 .tag.est{border-color:var(--warn);color:var(--warn)}
+.tag.own{border-color:var(--acc);color:var(--acc)}
+.rsc{margin:0 0 10px}
+.rsh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px}
+.rsc .seg{margin:4px 0 10px}
+.rsc .seg:last-child{margin-bottom:0}
+.rss{display:grid;gap:10px}
+.rss .card{margin:0}
+.rss p{margin:0 0 8px}
+.rss .chips{margin:0}
+.lbx{display:block;width:100%;height:auto;margin:8px 0 10px}
+.lbx .lbt{font:600 10px Barlow,sans-serif;fill:#2a2622}
+.lbx .lbt.b{font-size:11px;fill:#b35f12}
+.lbx .lbt.s{font-weight:500;font-size:9px;fill:#6b6359}
+.lbx .lbt.xs{font-size:8px;font-weight:500;fill:#6b6359}
+.lbx .lbt.w{fill:#f3eee4}
+.lbx .lbt.xxs{font-size:7px}
+.lbx .lbn{font:600 13px Georgia,serif;fill:#1b1916}
+.lbx .lbl{font:600 12px Barlow,sans-serif;fill:var(--ink)}
+:root.red .lbx{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-45deg) brightness(.55)}
+.rsg{margin:0 0 12px}
+.rsg h4{margin:14px 0 4px}
+.rsg p,.rsg li{font-size:calc(15px*var(--fs));line-height:1.45}
+.rsg ul{margin:4px 0 8px;padding-left:20px}
+.rsv{margin:2px 0 0;padding:8px 10px;border-radius:10px;background:var(--bg);font-size:calc(14px*var(--fs));line-height:1.4}
+.rsv b{color:var(--acc)}
+.rsx li{margin-bottom:8px}
 .rc .lab{margin:0}
 .rc .rh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:2px 0 4px}
 .rc .rh b{font:600 calc(22px*var(--fs))/1.1 'Barlow Condensed',sans-serif}
@@ -172,18 +225,10 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 
 <section class="scr" data-s="0" id="s0">
   <div class="sh"><h2>Material</h2><button class="clr" data-clr="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
-  <p class="h">Película u hoja de papel cargada en el chasis.</p>
-  <span class="lab">Chasis (número del respaldo). Los marcados con punto ya están en el cuaderno: tócalos para verlos.</span>
+  <p class="h ex">Película u hoja de papel cargada en el chasis.</p>
+  <span class="lab">Chasis<span class="ex"> (número del respaldo). Los marcados con punto ya están en el cuaderno: tócalos para verlos.</span></span>
   <div class="hold" id="holdC"></div>
-  <div class="card" style="margin:0 0 16px">
-    <span class="lab">Fecha y hora de la toma</span>
-    <p id="tkT" style="margin:0 0 8px"></p>
-    <div class="chips" style="margin-bottom:10px"><button class="chip" id="tkNow">Apuntar ahora</button></div>
-    <label class="fld" style="margin-bottom:8px"><span>Lugar</span><input class="in tin" id="place" placeholder="Nombre del sitio"></label>
-    <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocalizar</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">Ver en el mapa</a><button class="chip" id="geoX" hidden>Quitar</button></div>
-    <p class="small" id="geoT"></p>
-  </div>
-  <span class="lab">Favoritas</span>
+    <span class="lab">Favoritas</span>
   <div class="chips" id="favC"></div>
   <div class="chips" id="fmtC"></div>
   <div class="chips" id="kindC"></div>
@@ -194,72 +239,18 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
   </div>
   <div class="card" id="fInfo"></div>
   <button class="clrall" id="clrAll">Borrar todo y empezar una placa nueva</button>
-  <p class="small">Vuelve a los valores iniciales en todos los pasos. Tus favoritas se mantienen.</p>
+  <p class="small ex">Vuelve a los valores iniciales en todos los pasos. Tus favoritas se mantienen.</p>
 </section>
 
 <section class="scr" data-s="1" id="s1" hidden>
-  <div class="sh"><h2>Medición</h2><button class="clr" data-clr="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
-  <p class="h" id="metH"></p>
+  <div class="sh"><h2>Medición</h2><button class="clr" data-clr="1,2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
+  <div class="seg s3 mmseg" id="mmSeg"><button data-m="avg">Media</button><button data-m="pt">Un punto</button><button data-m="sh">Sombra y luz</button></div>
+  <p class="h ex" id="metH"></p>
   <div class="zbanner" id="mZ" hidden></div>
-  <div id="mIn">
-  <div class="seg"><button id="mT1" aria-pressed="true">Tiempo y diafragma</button><button id="mE1" aria-pressed="false">Valor EV</button></div>
-  <div class="anaonly gauge" id="evG" aria-live="polite"></div>
-  <div class="digonly lcdm" id="evL" aria-live="polite"></div>
-  <div id="modeT" class="grid2">
-    <label class="fld"><span>Tiempo que marca</span><span class="sel"><select id="tm" class="num"></select></span></label>
-    <label class="fld"><span>a diafragma</span><span class="sel"><select id="nm" class="num"></select></span></label>
-  </div>
-  <div id="modeE" class="grid2" hidden>
-    <label class="fld"><span>EV medido</span><input class="in num" id="ev" inputmode="decimal" value="10"></label>
-    <label class="fld"><span>EV referido a</span><span class="sel"><select id="evref"><option value="100">ISO 100</option><option value="iso">ISO de la casilla</option></select></span></label>
-  </div>
-  <div class="grid2">
-    <div class="fld isof"><span>ISO / EI del fotómetro</span><div class="isodw"><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO del fotómetro"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO menor">−</button><button type="button" data-d="1" aria-label="ISO mayor">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
-    <label class="fld"><span>Diafragma de toma</span><span class="sel"><select id="nt" class="num"></select></span></label>
-  </div>
-  </div>
-  <p class="small digonly">● paso completo · ⅓ y ⅔ son tercios de paso a partir del paso completo anterior.</p>
-  <p class="small anaonly">Gira los diales con el dedo o usa − y +. Las cifras son pasos completos y las rayitas cortas, tercios de paso. Los segundos van en ámbar.</p>
-  <div class="card rc" id="rcInfo" style="margin-top:14px"></div>
-  <details class="card rcx" id="rcX">
-    <summary><span class="zrs"><b>Elegir la reciprocidad</b><small id="rcXs"></small></span></summary>
-    <p class="small" style="margin:0 0 10px">Para materiales sin datos del fabricante ni contrastados. La corrección crece con el tiempo: no es un factor fijo.</p>
-    <div class="seg rcm" id="rcM"><button data-m="def">De la ficha</button><button data-m="film">Como otra</button><button data-m="p">Exponente</button><button data-m="tab">Mi tabla</button></div>
-    <div id="rcMf" hidden><label class="fld"><span>Usar la reciprocidad de</span><span class="sel"><select id="rcF"></select></span></label><p class="small" style="margin:6px 0 0">Elige una emulsión parecida: misma familia, sensibilidad y tipo de grano.</p></div>
-    <div id="rcMp" hidden><div class="chips" id="rcPc"></div><label class="fld"><span>Exponente p · tiempo corregido = medido<sup>p</sup> desde 1 s</span><input class="in num" id="rcP" inputmode="decimal"></label><p class="small" style="margin:6px 0 0">1,3 es la estimación genérica que la app usa sin datos. Más alto, más corrección en exposiciones largas.</p></div>
-    <div id="rcMt" hidden><p class="small" style="margin:0 0 8px">Escribe el tiempo corregido que te dieron tus pruebas para cada tiempo medido (en segundos). Entre medias se interpola.</p>
-      <div class="rct"><label class="fld"><span>10 s →</span><input class="in num" id="rcT0" inputmode="decimal" placeholder="s"></label><label class="fld"><span>1 min →</span><input class="in num" id="rcT1" inputmode="decimal" placeholder="s"></label><label class="fld"><span>5 min →</span><input class="in num" id="rcT2" inputmode="decimal" placeholder="s"></label></div></div>
-    <table class="rcpv num" id="rcPv"></table>
-  </details>
-</section>
-
-<style>
-.zfig{position:relative;border-radius:16px;overflow:hidden;background:var(--pan);border:1px solid var(--line);margin-bottom:10px}
-.zfig canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
-:root.red .zfig canvas{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-45deg) brightness(.55)}
-.zempty{display:grid;place-items:center;gap:14px;min-height:200px;padding:22px;text-align:center;color:var(--dim)}
-.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:600;cursor:pointer}
-.pbtn svg{width:20px;height:20px}
-.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.zrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.zrow .seg{flex:1 1 260px;margin:0}
-.zsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:0 0 12px}
-.zsc button{border:0;border-radius:8px;min-height:54px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 calc(16px*var(--fs))/1 'Barlow Condensed',sans-serif}
-.zsc button small{font:500 calc(13px*var(--fs))/1 'Barlow Condensed',sans-serif;opacity:.85}
-.zsc button.on{outline:3px solid var(--acc);outline-offset:1px}
-.zsc button.ref{box-shadow:inset 0 -4px 0 var(--warn)}
-.zbig{font:600 clamp(44px,13vw,calc(64px*var(--fs)))/1 'Barlow Condensed',sans-serif;color:var(--acc);white-space:nowrap}
-.zcard{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
-.zcard p{margin:0}
-</style>
-<section class="scr" data-s="2" id="sZ" hidden>
-  <div class="sh"><h2>Zonas</h2><button class="clr" data-clr="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
-  <p class="h">Haz una foto de la escena, elige la zona que vas a medir y a qué zona la llevas.</p>
-  <div class="skipb" id="skZ" hidden><span>Paso omitido: no se aplica.</span><button data-un="zon">Aplicar</button></div>
-  <div id="bZ">
-    <details class="card zrd" id="zRd" style="margin:0 0 16px">
+  <div class="skipb" id="skZ" hidden></div>
+    <details class="card zrd" id="zRd" data-mm="sh" style="margin:0 0 16px" open>
       <summary><span class="zrs"><b>Lecturas puntuales</b><small id="zRdS"></small></span></summary>
-      <p class="small" style="margin:0 0 10px">Mide con el puntual la sombra que quieres colocar y la alta luz más importante.</p>
+      <p class="small ex" style="margin:0 0 10px">Mide con el puntual la sombra que quieres colocar y la alta luz más importante.</p>
       <div class="seg" id="zRm"><button data-v="f">Diafragmas</button><button data-v="ev">EV</button></div>
       <div id="zRf">
         <label class="fld"><span>Tiempo fijo en el fotómetro</span><span class="sel"><select id="zFt" class="num"></select></span></label>
@@ -280,7 +271,55 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       </div>
       <p id="zSbr" style="margin:10px 0 0"></p>
     </details>
-    <h3 class="t" style="margin-top:0">Previsualizar con foto</h3>
+  <div id="mIn">
+  <div id="mMeter">
+  <div class="seg"><button id="mT1" aria-pressed="true">Tiempo y diafragma</button><button id="mE1" aria-pressed="false">Valor EV</button></div>
+  <div class="anaonly gauge" id="evG" aria-live="polite"></div>
+  <div class="digonly lcdm" id="evL" aria-live="polite"></div>
+  <div id="modeT" class="grid2">
+    <label class="fld"><span>Tiempo que marca</span><span class="sel"><select id="tm" class="num"></select></span></label>
+    <label class="fld"><span>a diafragma</span><span class="sel"><select id="nm" class="num"></select></span></label>
+  </div>
+  <div id="modeE" class="grid2" hidden>
+    <label class="fld"><span>EV medido</span><input class="in num" id="ev" inputmode="decimal" value="10"></label>
+    <label class="fld"><span>EV referido a</span><span class="sel"><select id="evref"><option value="100">ISO 100</option><option value="iso">ISO de la casilla</option></select></span></label>
+  </div>
+    <p class="small digonly ex">● paso completo · ⅓ y ⅔ son tercios de paso a partir del paso completo anterior.</p>
+    <p class="small anaonly ex">Gira los diales con el dedo o usa − y +. Las cifras son pasos completos y las rayitas cortas, tercios de paso. Los segundos van en ámbar.</p>
+  </div>
+  <div class="grid2">
+    <div class="fld isof"><span>ISO / EI del fotómetro</span><div class="isodw"><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO del fotómetro"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO menor">−</button><button type="button" data-d="1" aria-label="ISO mayor">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
+    <label class="fld"><span>Diafragma de toma</span><span class="sel"><select id="nt" class="num"></select></span></label>
+  </div>
+  </div>
+
+<style>
+.zfig{position:relative;border-radius:16px;overflow:hidden;background:var(--pan);border:1px solid var(--line);margin-bottom:10px}
+.zfig canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+:root.red .zfig canvas{filter:grayscale(1) sepia(1) saturate(6) hue-rotate(-45deg) brightness(.55)}
+.zempty{display:grid;place-items:center;gap:14px;min-height:200px;padding:22px;text-align:center;color:var(--dim)}
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:600;cursor:pointer}
+.pbtn svg{width:20px;height:20px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.zrow .seg{flex:1 1 260px;margin:0}
+.zsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:0 0 12px}
+.zsc button{border:0;border-radius:8px;min-height:54px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 calc(16px*var(--fs))/1 'Barlow Condensed',sans-serif}
+.zsc button small{font:500 calc(13px*var(--fs))/1 'Barlow Condensed',sans-serif;opacity:.85}
+.zsc button.on{outline:3px solid var(--acc);outline-offset:1px}
+.zsc button.ref{box-shadow:inset 0 -4px 0 var(--warn)}
+.zbig{font:600 clamp(44px,13vw,calc(64px*var(--fs)))/1 'Barlow Condensed',sans-serif;color:var(--acc);white-space:nowrap}
+.zcard{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.zcard p{margin:0}
+#s1[data-m="avg"] [data-mm]:not([data-mm~="avg"]),#s1[data-m="pt"] [data-mm]:not([data-mm~="pt"]),#s1[data-m="sh"] [data-mm]:not([data-mm~="sh"]){display:none!important}
+#zRd>summary{display:none}
+.mmseg{margin:0 0 10px}
+.mmseg button{line-height:1.15}
+</style>
+    <div id="bZ">
+<div data-mm="pt">
+    <h3 class="t">Previsualizar con foto</h3>
+    <p class="small ex" style="margin:0 0 10px">Haz una foto de la escena, elige la zona que vas a medir y a qué zona la llevas.</p>
     <div class="zfig">
       <div class="zempty" id="zEmpty"><span>Sin foto también puedes colocar la zona que mides con el fotómetro puntual.</span><label class="pbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Hacer o elegir foto<input type="file" id="zFile" accept="image/*" capture="environment" hidden></label></div>
       <canvas id="zCv" hidden></canvas>
@@ -294,17 +333,21 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <p class="small" id="zRange" style="margin:-4px 0 12px"></p>
     <div class="seg" id="zmSeg"><button id="zmS">Lo mido con puntual</button><button id="zmM">Uso lectura media</button></div>
     <p id="zPt" style="margin:0 0 10px"></p>
+    </div>
+    <div data-mm="pt sh">
     <span class="lab" id="zTgtL">Llevarla a la zona</span>
     <div class="zsc" id="zTgt"></div>
     <div class="card zcard"><div class="zbig num" id="zComp"></div><div><p id="zCompT"></p><p class="small" id="zAlt" style="margin:2px 0 0"></p></div></div>
-    <h3 class="t">Desarrollo, opcional</h3>
-    <p class="small" style="margin:0 0 10px">Con las lecturas de sombra y alta luz se calcula solo. Si no, toca una alta luz en la foto o escribe cuántos pasos está por encima del punto colocado.</p>
+    <h3 class="t" data-mm="pt">Desarrollo, opcional</h3>
+    <h3 class="t" data-mm="sh">Revelado</h3>
+    <p class="small ex" data-mm="pt" style="margin:0 0 10px">Con las lecturas de sombra y alta luz se calcula solo. Si no, toca una alta luz en la foto o escribe cuántos pasos está por encima del punto colocado.</p>
     <div class="grid2">
-      <label class="fld"><span>Alta luz sobre el punto (pasos)</span><input class="in num" id="zDh" inputmode="decimal" placeholder="—"></label>
+      <label class="fld" data-mm="pt"><span>Alta luz sobre el punto (pasos)</span><input class="in num" id="zDh" inputmode="decimal" placeholder="—"></label>
       <label class="fld"><span>La quieres en</span><span class="sel"><select id="zHt" class="num"></select></span></label>
     </div>
     <div class="card zcard"><div class="zbig num" id="zN">—</div><p id="zNT"></p></div>
-    <details class="dx" id="zHelp">
+    </div>
+    <details class="dx ex gb" id="zHelp" data-mm="pt sh">
       <summary>¿Qué es el N± y cuándo usarlo?</summary>
       <h4>El principio</h4>
       <p>«Expón para las sombras, revela para las luces». La exposición decide las sombras: si no quedan en el negativo, no aparecen después. El revelado actúa sobre todo en las luces: más tiempo las sube, menos las baja, y las sombras casi no cambian.</p>
@@ -340,13 +383,26 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
         <li>En gran formato cada placa lleva su revelado: el cuaderno agrupa los chasis por N para que reveles juntos los que llevan el mismo tiempo.</li>
       </ul>
     </details>
-    <p class="small">La app reparte los tonos de la foto en 11 zonas iguales, como en un positivo: es una aproximación, y el móvil comprime el contraste, sobre todo con HDR. Confirma las lecturas importantes con el puntual. Zona V es el gris medio, cada zona es un paso y la textura va de la II a la VIII.</p>
+    <p class="small ex" data-mm="pt">La app reparte los tonos de la foto en 11 zonas iguales, como en un positivo: es una aproximación, y el móvil comprime el contraste, sobre todo con HDR. Confirma las lecturas importantes con el puntual. Zona V es el gris medio, cada zona es un paso y la textura va de la II a la VIII.</p>
   </div>
+  <div class="card rc" id="rcInfo" style="margin-top:14px"></div>
+  <details class="card rcx" id="rcX">
+    <summary><span class="zrs"><b>Elegir la reciprocidad</b><small id="rcXs"></small></span></summary>
+    <p class="small ex" style="margin:0 0 10px">Para materiales sin datos del fabricante ni contrastados. La corrección crece con el tiempo: no es un factor fijo.</p>
+    <div class="seg rcm" id="rcM"><button data-m="def">De la ficha</button><button data-m="film">Como otra</button><button data-m="p">Exponente</button><button data-m="tab">Mi tabla</button></div>
+    <div id="rcMf" hidden><label class="fld"><span>Usar la reciprocidad de</span><span class="sel"><select id="rcF"></select></span></label><p class="small ex" style="margin:6px 0 0">Elige una emulsión parecida: misma familia, sensibilidad y tipo de grano.</p></div>
+    <div id="rcMp" hidden><div class="chips" id="rcPc"></div><label class="fld"><span>Exponente p · tiempo corregido = medido<sup>p</sup> desde 1 s</span><input class="in num" id="rcP" inputmode="decimal"></label><p class="small ex" style="margin:6px 0 0">1,3 es la estimación genérica que la app usa sin datos. Más alto, más corrección en exposiciones largas.</p></div>
+    <div id="rcMt" hidden><p class="small ex" style="margin:0 0 8px">Escribe el tiempo corregido que te dieron tus pruebas para cada tiempo medido (en segundos). Entre medias se interpola.</p>
+      <div class="rct"><label class="fld"><span>10 s →</span><input class="in num" id="rcT0" inputmode="decimal" placeholder="s"></label><label class="fld"><span>1 min →</span><input class="in num" id="rcT1" inputmode="decimal" placeholder="s"></label><label class="fld"><span>5 min →</span><input class="in num" id="rcT2" inputmode="decimal" placeholder="s"></label></div></div>
+    <table class="rcpv num" id="rcPv"></table>
+  </details>
 </section>
 
-<section class="scr" data-s="3" id="s2" hidden>
-  <div class="sh"><h2>Fuelle</h2><button class="clr" data-clr="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
-  <p class="h">Al enfocar cerca, la luz se reparte en más superficie: factor = (extensión ÷ focal)².</p>
+<section class="scr" data-s="2" id="s2" hidden>
+  <div class="sh"><h2>Correcciones</h2><button class="clr" data-clr="3,4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
+  <p class="h ex">Fuelle y filtros alargan la exposición. A infinito y sin filtros no cambian nada.</p>
+  <h3 class="t">Fuelle</h3>
+  <p class="small ex" style="margin:0 0 10px">Al enfocar cerca, la luz se reparte en más superficie: factor = (extensión ÷ focal)².</p>
   <div class="skipb" id="sk2" hidden><span>Paso omitido: no se aplica.</span><button data-un="bel">Aplicar</button></div>
   <div id="b2">
     <div class="chips" id="bmC"></div>
@@ -358,11 +414,8 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <div class="out" id="bOut"></div>
     <p class="small" id="bNote"></p>
   </div>
-</section>
-
-<section class="scr" data-s="4" id="s3" hidden>
-  <div class="sh"><h2>Filtros</h2><button class="clr" data-clr="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Borrar opciones</button></div>
-  <p class="h">Valores nominales con luz de día. Toca otra vez un filtro para quitarlo.</p>
+  <h3 class="t">Filtros</h3>
+  <p class="small ex" style="margin:0 0 10px">Valores nominales con luz de día. Toca otra vez un filtro para quitarlo.</p>
   <div class="skipb" id="sk3" hidden><span>Paso omitido: no se aplica.</span><button data-un="fil">Aplicar</button></div>
   <div id="b3">
     <div class="fld"><span class="lab">Contraste B/N (LEE)</span><div class="chips" id="cfC"></div></div>
@@ -372,7 +425,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <label class="fld"><span>Otro filtro o ajuste personal (EV)</span><input class="in num" id="oev" inputmode="decimal" value="0"></label>
       <div class="fld"><span>Total filtros</span><div class="out" id="fOut" style="min-height:48px;align-items:center"></div></div>
     </div>
-    <p class="small">Degradados ND: si mides la zona que queda sin filtrar, no sumes nada. VND LEE Elements: escribe arriba los pasos que hayas girado.</p>
+    <p class="small ex">Degradados ND: si mides la zona que queda sin filtrar, no sumes nada. VND LEE Elements: escribe arriba los pasos que hayas girado.</p>
   </div>
 </section>
 
@@ -425,7 +478,7 @@ details.dx h4{font:600 calc(18px*var(--fs))/1.2 'Barlow Condensed',sans-serif;ma
 details.dx b{color:var(--ink)}
 details.dx[open] summary{color:var(--acc)}
 </style>
-<section class="scr" data-s="5" id="s4" hidden>
+<section class="scr" data-s="3" id="s4" hidden>
   <div class="res" aria-live="polite">
     <div class="k">Exposición final</div>
     <div class="big num" id="rT">—</div>
@@ -435,11 +488,21 @@ details.dx[open] summary{color:var(--acc)}
     <div class="facts" id="rFacts"></div>
     <ul class="warn" id="rWarn"></ul>
   </div>
+  <h3 class="t">Temporizador</h3>
+  <p class="small ex" style="margin:0 0 10px">Para posición T o B. Pitido corto cada minuto y triple al cerrar. Sigue contando aunque cambies de pantalla.</p>
+  <div class="tim">
+    <div class="anaonly aface" id="fTD"></div>
+    <div class="clock" id="tD">0:00</div>
+    <div class="tst" id="tS">Listo</div>
+    <div class="tprog"><i id="tP"></i></div>
+    <div class="tbtn"><button class="p" id="tGo">Empezar</button><button id="tRs">Reiniciar</button></div>
+    <label class="chk"><input type="checkbox" id="pre" checked> Cuenta previa de 3 s</label>
+  </div>
   <h3 class="t">Diafragmas</h3>
-  <p class="small" style="margin:0 0 6px">La reciprocidad no es lineal: cerrar un paso puede costar mucho más del doble. Toca una fila para usarla.</p>
+  <p class="small ex" style="margin:0 0 6px">La reciprocidad no es lineal: cerrar un paso puede costar mucho más del doble. Toca una fila para usarla.</p>
   <div class="scroll"><table class="tbl num"><thead><tr><th>Diafragma</th><th>Indicado</th><th>Reciprocidad</th><th>Final</th></tr></thead><tbody id="tb"></tbody></table></div>
   <p class="small">* Fuera de la tabla del fabricante o sin datos publicados.</p>
-  <details>
+  <details class="ex">
     <summary>Cómo calcula y de dónde salen los datos</summary>
     <ol>
       <li>Tiempo base: la lectura del fotómetro llevada al diafragma de toma.</li>
@@ -478,18 +541,6 @@ details.dx[open] summary{color:var(--acc)}
 .chk{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;min-height:44px;color:var(--dim)}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
 </style>
-<section class="scr" data-s="6" id="s5" hidden>
-  <h2>Temporizador</h2>
-  <p class="h">Para posición T o B. Pitido corto cada minuto y triple al cerrar. Sigue contando aunque cambies de pantalla.</p>
-  <div class="tim">
-    <div class="anaonly aface" id="fTD"></div>
-    <div class="clock" id="tD">0:00</div>
-    <div class="tst" id="tS">Listo</div>
-    <div class="tprog"><i id="tP"></i></div>
-    <div class="tbtn"><button class="p" id="tGo">Empezar</button><button id="tRs">Reiniciar</button></div>
-    <label class="chk"><input type="checkbox" id="pre" checked> Cuenta previa de 3 s</label>
-  </div>
-</section>
 
 <style>
 .dvbig{font:600 clamp(56px,17vw,calc(88px*var(--fs)))/.95 'Barlow Condensed',sans-serif;color:var(--acc);white-space:nowrap}
@@ -517,7 +568,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .lr.open{border-radius:8px;box-shadow:0 0 0 2px var(--acc);padding-left:8px;padding-right:4px}
 .lx{padding:4px 0 10px}
 </style>
-<section class="scr" data-s="7" id="sF" hidden>
+<section class="scr" data-s="4" id="sF" hidden>
   <div class="sh"><h2>Ficha y revelado</h2></div>
   <p class="h" id="fH"></p>
   <div class="card">
@@ -534,9 +585,17 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
     <label class="fld" id="dvOwnF"><span id="dvOwnL">Tu tiempo N (min)</span><input class="in num" id="dvOwn" inputmode="decimal" placeholder="—"></label>
     <label class="fld"><span>Factor por paso N</span><input class="in num" id="nf" inputmode="decimal"></label>
   </div>
-  <div id="hcBox"><span class="lab">HC-110 para esta película (tanque, 20 °C, en N)</span><div class="chips" id="hcC" style="margin-bottom:4px"></div><p class="small" id="hcN" style="margin:0 0 12px"></p></div>
+  <div id="hcBox"><span class="lab">HC-110 para esta película (tanque, 20 °C, en N)</span><div class="chips" id="hcC" style="margin-bottom:4px"></div><p class="small ex" id="hcN" style="margin:0 0 12px"></p></div>
   <p class="small" id="dvS" style="margin:-4px 0 12px"></p>
-  <label class="fld"><span>Notas (lugar, motivo)</span><textarea id="note" placeholder="—"></textarea></label>
+  <div class="card" style="margin:0 0 14px">
+    <span class="lab">Fecha y hora de la toma</span>
+    <p id="tkT" style="margin:0 0 8px"></p>
+    <div class="chips" style="margin-bottom:10px"><button class="chip" id="tkNow">Apuntar ahora</button></div>
+    <label class="fld" style="margin-bottom:8px"><span>Lugar</span><input class="in tin" id="place" placeholder="Nombre del sitio"></label>
+    <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocalizar</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">Ver en el mapa</a><button class="chip" id="geoX" hidden>Quitar</button></div>
+    <p class="small" id="geoT"></p>
+  </div>
+  <label class="fld"><span>Notas (motivo)</span><textarea id="note" placeholder="—"></textarea></label>
   <span class="lab">Ficha de la toma</span>
   <div class="ftxt" id="fTxt"></div>
   <div class="acts">
@@ -547,6 +606,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
   </div>
   <h3 class="t">Cuaderno de chasis</h3>
   <p class="small" style="margin:0" id="logH"></p>
+  <div class="bkn" id="bkNag" hidden><span id="bkNagT"></span><button id="bkNagB">Hacer copia</button></div>
   <div class="log" id="logL"></div>
   <div class="acts" id="logA">
     <a class="wa" id="waAll" target="_blank" rel="noopener">Enviar el cuaderno por WhatsApp</a>
@@ -555,10 +615,10 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
     <button id="clrLog">Vaciar cuaderno</button>
   </div>
 </section>
-<section class="scr" data-s="8" id="sR" hidden>
+<section class="scr" data-s="5" id="sR" hidden>
   <div class="sh"><h2>Revelado</h2></div>
   <p class="h" id="rvH"></p>
-  <div class="seg" id="rvTab"><button data-t="tim">Temporizador</button><button data-t="chem">Química</button></div>
+  <div class="seg s3" id="rvTab"><button data-t="tim">Temporizador</button><button data-t="chem">Química</button><button data-t="res">Resultado</button></div>
   <div id="rvTim">
     <div class="tim">
       <div class="tst" id="dxCur"></div>
@@ -567,7 +627,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
       <div class="dxagn" id="dxAgN"></div>
       <div class="tbtn"><button class="p" id="dxGo">Empezar</button><button id="dxRs">Reiniciar</button></div>
     </div>
-    <p class="small" id="dxSafe" hidden></p>
+    <p class="small ex" id="dxSafe" hidden></p>
     <div class="dxhd"><h3 class="t">Etapas</h3><button class="chip" id="dxEd">Ajustar</button></div>
     <div class="dxst" id="dxSt"></div>
     <ul class="card dxinfo">
@@ -579,8 +639,48 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
     </ul>
     <details class="dx" id="dxFi"><summary id="dxFiS">Ficha del chasis</summary><div class="ftxt" id="dxFt"></div><div class="acts"><a class="wa" id="dxWa" target="_blank" rel="noopener">Enviar esta ficha por WhatsApp</a></div></details>
   </div>
+  <div id="rvRes" hidden>
+    <button class="vidb vid" data-vid="resultado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Ver cómo funciona</button>
+    <p class="small ex" style="margin:0 0 12px">Marca cómo salió cada placa. Con eso la app ajusta tu EI y tu tiempo de revelado para las próximas.</p>
+    <details class="card rsg ex gb" id="rsG">
+      <summary><span class="zrs"><b>Cómo mirar el negativo</b><small>Qué es «finas», «bien» y «densas»</small></span></summary>
+      <p>Con el negativo seco, sobre una mesa de luz o al trasluz de una ventana. Recuerda que está invertido: <b>las sombras de la escena son las partes más claras del negativo y las luces, las más oscuras.</b></p>
+      <svg viewBox="0 0 335 88" class="lbx" role="img" aria-label="Negativo sobre la mesa de luz: de transparente a opaco"><rect x="0" y="0" width="335" height="88" rx="10" fill="#f3eee4"/><rect x="8" y="24" width="28" height="34" fill="#000" fill-opacity="0.04"/><text x="22" y="70" text-anchor="middle" class="lbt">0</text><rect x="37" y="24" width="28" height="34" fill="#000" fill-opacity="0.12"/><text x="51" y="70" text-anchor="middle" class="lbt">I</text><rect x="66" y="24" width="28" height="34" fill="#000" fill-opacity="0.20"/><text x="80" y="70" text-anchor="middle" class="lbt">II</text><rect x="95" y="24" width="28" height="34" fill="#000" fill-opacity="0.28"/><text x="109" y="70" text-anchor="middle" class="lbt">III</text><rect x="124" y="24" width="28" height="34" fill="#000" fill-opacity="0.36"/><text x="138" y="70" text-anchor="middle" class="lbt">IV</text><rect x="153" y="24" width="28" height="34" fill="#000" fill-opacity="0.44"/><text x="167" y="70" text-anchor="middle" class="lbt">V</text><rect x="182" y="24" width="28" height="34" fill="#000" fill-opacity="0.52"/><text x="196" y="70" text-anchor="middle" class="lbt">VI</text><rect x="211" y="24" width="28" height="34" fill="#000" fill-opacity="0.60"/><text x="225" y="70" text-anchor="middle" class="lbt">VII</text><rect x="240" y="24" width="28" height="34" fill="#000" fill-opacity="0.68"/><text x="254" y="70" text-anchor="middle" class="lbt">VIII</text><rect x="269" y="24" width="28" height="34" fill="#000" fill-opacity="0.76"/><text x="283" y="70" text-anchor="middle" class="lbt">IX</text><rect x="298" y="24" width="28" height="34" fill="#000" fill-opacity="0.84"/><text x="312" y="70" text-anchor="middle" class="lbt">X</text><rect x="94" y="23" width="30" height="36" fill="none" stroke="#e0892e" stroke-width="2.2" rx="2"/><rect x="239" y="23" width="30" height="36" fill="none" stroke="#e0892e" stroke-width="2.2" rx="2"/><text x="109" y="16" text-anchor="middle" class="lbt b">sombras</text><text x="254" y="16" text-anchor="middle" class="lbt b">luces</text><text x="8" y="83" class="lbt s">transparente</text><text x="327" y="83" text-anchor="end" class="lbt s">opaco</text></svg>
+      <h4>1. Sombras: mira primero</h4>
+      <p>Busca lo que colocaste en la zona III: la corteza de un árbol, una chaqueta oscura, la sombra de una roca. Compárala con el borde de la película, que no recibió luz.</p>
+      <svg viewBox="0 0 335 94" class="lbx" role="img" aria-label="Sombras en el negativo: finas, bien y densas"><g><rect x="6" y="4" width="102" height="66" rx="8" fill="#f3eee4"/><rect x="14" y="12" width="20" height="50" fill="#000" fill-opacity="0.05"/><rect x="40" y="12" width="60" height="50" fill="#000" fill-opacity="0.07"/><text x="13" y="69" class="lbt xs xxs">borde</text><text x="70" y="69" text-anchor="middle" class="lbt xs">III</text><text x="57" y="88" text-anchor="middle" class="lbl">Finas</text></g><g><rect x="116" y="4" width="102" height="66" rx="8" fill="#f3eee4"/><rect x="124" y="12" width="20" height="50" fill="#000" fill-opacity="0.05"/><rect x="150" y="12" width="60" height="50" fill="#000" fill-opacity="0.2"/><line x1="154" y1="62" x2="174" y2="14" stroke="#000" stroke-opacity="0.3" stroke-width="2.5"/><line x1="170" y1="62" x2="190" y2="14" stroke="#000" stroke-opacity="0.3" stroke-width="2.5"/><line x1="186" y1="62" x2="206" y2="14" stroke="#000" stroke-opacity="0.3" stroke-width="2.5"/><text x="123" y="69" class="lbt xs xxs">borde</text><text x="180" y="69" text-anchor="middle" class="lbt xs">III</text><text x="167" y="88" text-anchor="middle" class="lbl">Bien</text></g><g><rect x="226" y="4" width="102" height="66" rx="8" fill="#f3eee4"/><rect x="234" y="12" width="20" height="50" fill="#000" fill-opacity="0.05"/><rect x="260" y="12" width="60" height="50" fill="#000" fill-opacity="0.4"/><line x1="264" y1="62" x2="284" y2="14" stroke="#000" stroke-opacity="0.5" stroke-width="2.5"/><line x1="280" y1="62" x2="300" y2="14" stroke="#000" stroke-opacity="0.5" stroke-width="2.5"/><line x1="296" y1="62" x2="316" y2="14" stroke="#000" stroke-opacity="0.5" stroke-width="2.5"/><text x="233" y="69" class="lbt xs xxs">borde</text><text x="290" y="69" text-anchor="middle" class="lbt xs">III</text><text x="277" y="88" text-anchor="middle" class="lbl">Densas</text></g></svg>
+      <ul>
+        <li><b>Finas:</b> casi tan transparente como el borde y sin textura. Falta exposición.</li>
+        <li><b>Bien:</b> un gris muy claro, pero con textura y separado del borde.</li>
+        <li><b>Densas:</b> un gris evidente; hasta las sombras más profundas tienen densidad. Sobra exposición.</li>
+      </ul>
+      <h4>2. Luces: prueba del periódico</h4>
+      <p>Busca lo que querías en la zona VIII: una pared blanca con textura, nubes con detalle. Pon esa parte del negativo sobre un texto impreso.</p>
+      <svg viewBox="0 0 335 94" class="lbx" role="img" aria-label="Luces en el negativo sobre un texto: finas, bien y densas"><g><rect x="6" y="4" width="102" height="66" rx="8" fill="#f3eee4"/><text x="57" y="31" text-anchor="middle" class="lbn">Texto del</text><text x="57" y="51" text-anchor="middle" class="lbn">periódico</text><rect x="14" y="12" width="86" height="50" fill="#000" fill-opacity="0.5"/><text x="18" y="22" class="lbt xs w">VIII</text><text x="57" y="88" text-anchor="middle" class="lbl">Finas</text></g><g><rect x="116" y="4" width="102" height="66" rx="8" fill="#f3eee4"/><text x="167" y="31" text-anchor="middle" class="lbn">Texto del</text><text x="167" y="51" text-anchor="middle" class="lbn">periódico</text><rect x="124" y="12" width="86" height="50" fill="#000" fill-opacity="0.8"/><text x="128" y="22" class="lbt xs w">VIII</text><text x="167" y="88" text-anchor="middle" class="lbl">Bien</text></g><g><rect x="226" y="4" width="102" height="66" rx="8" fill="#f3eee4"/><text x="277" y="31" text-anchor="middle" class="lbn">Texto del</text><text x="277" y="51" text-anchor="middle" class="lbn">periódico</text><rect x="234" y="12" width="86" height="50" fill="#000" fill-opacity="0.95"/><text x="238" y="22" class="lbt xs w">VIII</text><text x="277" y="88" text-anchor="middle" class="lbl">Densas</text></g></svg>
+      <ul>
+        <li><b>Finas:</b> el texto se lee sin esfuerzo y las luces se ven grises. En la copia saldrán apagadas.</li>
+        <li><b>Bien:</b> el texto apenas se adivina, pero en la luz se ve textura.</li>
+        <li><b>Densas:</b> no se lee nada y la zona está casi negra. En la copia saldrán blancos empastados.</li>
+      </ul>
+      <p class="small">La exposición decide las sombras; el revelado, sobre todo las luces. Por eso la app mira primero las sombras: si también las luces salen finas, puede ser solo falta de exposición, no de revelado.</p>
+    </details>
+    <div id="rsL"></div>
+    <h3 class="t">Ajuste para las próximas placas</h3>
+    <div id="rsS"></div>
+    <details class="dx ex" id="rsX">
+      <summary>Ejemplos: qué hace la app con cada resultado</summary>
+      <ol class="rsx">
+        <li><b>Interior con poca luz, revelado en N+1.</b> La chaqueta oscura (III) tiene textura, pero la ventana (VIII) sale gris y a través se lee el periódico. <i>Sombras bien, luces finas:</i> falta revelado. La app alarga el tiempo.</li>
+        <li><b>Paisaje con sol duro, revelado en N−1.</b> El bosque (III) tiene detalle, pero las nubes (VIII) están casi negras. <i>Sombras bien, luces densas:</i> sobra revelado. La app lo acorta.</li>
+        <li><b>Todo el negativo claro.</b> El bosque es casi transparente y las nubes se ven grises. <i>Sombras finas, luces finas:</i> es solo falta de exposición (un error del fotómetro, del fuelle o de la reciprocidad). La app baja el EI y deja el revelado igual.</li>
+        <li><b>Sombras transparentes, luces bien.</b> <i>Sombras finas, luces bien:</i> falta exposición, y el revelado se pasó y lo compensó. Al exponer más, las luces subirán: la app baja el EI y acorta un poco el revelado.</li>
+        <li><b>Negativo muy oscuro, cuesta copiarlo.</b> <i>Sombras densas, luces densas:</i> sobra exposición. La app sube el EI y deja el revelado igual.</li>
+      </ol>
+      <p>Cada «finas» o «densas» cuenta como medio paso de EI en las sombras y un 20 % de revelado en las luces, ya descontado lo que viene de la exposición. La app hace la media de todas las placas que marques de la misma película (y del mismo revelador para el tiempo). Hacen falta al menos 2.</p>
+    </details>
+  </div>
   <div id="rvChem" hidden>
-    <p class="small" style="margin:0 0 12px">«1+n» es 1 parte de concentrado y n partes de agua. Prepara todos los baños a 20 °C; el revelador, lo más exacto posible.</p>
+    <p class="small ex" style="margin:0 0 12px">«1+n» es 1 parte de concentrado y n partes de agua. Prepara todos los baños a 20 °C; el revelador, lo más exacto posible.</p>
     <div class="card">
       <label class="fld" style="margin-bottom:6px"><span>Tanque</span><span class="sel"><select id="chTk"></select></span></label>
       <p class="small" id="chTkN" style="margin:0 0 12px" hidden></p>
@@ -591,7 +691,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
       <div class="chips" id="chVc" style="margin-bottom:10px"></div>
       <span class="lab">Formato de las placas</span>
       <div class="seg s3" id="chFm" style="margin-bottom:0"><button data-f="4x5">4×5</button><button data-f="5x7">5×7</button><button data-f="8x10">8×10</button></div>
-      <p class="small">Con «Otro», usa el volumen que pide tu tanque o bandeja para cubrir las placas (viene en sus instrucciones).</p>
+      <p class="small ex">Con «Otro», usa el volumen que pide tu tanque o bandeja para cubrir las placas (viene en sus instrucciones).</p>
     </div>
     <div id="chL"></div>
     <div class="acts"><button id="chCp" style="grid-column:1/-1">Copiar la lista de química</button></div>
@@ -789,6 +889,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 :root.red:not(.ana) .isod .it.on{text-shadow:none}
 :root:not(.ana):not(.red) .tbtn button:not(.p),:root:not(.ana):not(.red) .bot button:not(#bNext){background:linear-gradient(180deg,#232322,#171716);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #050505}
 </style>
+<div class="vov" id="vov" hidden role="dialog" aria-modal="true" aria-label="Vídeo"><div class="vbox"><video id="vEl" controls playsinline preload="metadata"></video><button class="vx" id="vX" aria-label="Cerrar">✕</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastT" style="flex:1"></span><button id="toastU">Deshacer</button></div>
 <nav class="bot" aria-label="Navegación"><div class="row">
   <button id="bBack" aria-label="Atrás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -800,7 +901,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 {
 const $=id=>document.getElementById(id);
 const LS='lfexpo.v2';
-const fmtN=(x,d=1)=>x.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
+const fmtN=(x,d=1)=>x.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0,useGrouping:false});
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:NaN};
 const lg=Math.log2;
 
@@ -879,20 +980,24 @@ const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
 
-const LANG='es',LANGF={es:'index.html',ro:'ro.html'};
-const STEPS=['Placa','Medida','Zonas','Fuelle','Filtros','Final','Tiempo','Ficha'];
-const SKIPPABLE={2:'zon',3:'bel',4:'fil'};
-const LAST=7,RES=5;
+const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
+const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
+const SKIPPABLE={2:['bel','fil']};
+const LAST=4,RES=3;
 let DL=null;/* descargas del visor de Claude (PDF del cuaderno) */
-const DEF={film:'hp5',fmt:'all',kind:'all',iso:400,mode:'t',tm:'1/2',nm:27,nt:30,ev:10,evref:'100',bm:'inf',fl:150,bv:{ext:175,delta:25,mag:0.25},cf:'0',pl:'0',nd:[],oev:0,pre:true,cIso:100,cP:1.3,red:false,fav:[],skip:{zon:false,bel:false,fil:false},step:0,seen:[0],z:{t:5,p:null,mode:'spot',dh:null,ht:8,es:null,eh:null,evr:'100',use:true,rm:'f',ft:'1/15',fs:'',fh:''},ver:3,hold:1,dv:{},dm:'tank',nf:1.4,own:{},note:'',log:[],place:'',loc:null,shot:null,dvHC:true,hcD:'B',hcOwn:{}};
+const DEF={film:'hp5',fmt:'all',kind:'all',iso:400,mode:'t',tm:'1/2',nm:27,nt:30,ev:10,evref:'100',bm:'inf',fl:150,bv:{ext:175,delta:25,mag:0.25},cf:'0',pl:'0',nd:[],oev:0,pre:true,cIso:100,cP:1.3,red:false,fav:[],skip:{zon:false,bel:false,fil:false},step:0,seen:[0],z:{t:5,p:null,mode:'spot',dh:null,ht:8,es:null,eh:null,evr:'100',use:true,rm:'f',ft:'1/15',fs:'',fh:''},ver:4,hold:1,dv:{},dm:'tank',nf:1.4,own:{},note:'',log:[],place:'',loc:null,shot:null,dvHC:true,hcD:'B',hcOwn:{}};
 let S;
+let FRESH=true;try{FRESH=!localStorage.getItem(LS)}catch(e){}
 try{
   const v2=JSON.parse(localStorage.getItem(LS)||'null');
   if(v2)S=Object.assign({},DEF,v2);
   else{const v1=JSON.parse(localStorage.getItem('lfexpo.v1')||'{}');S=Object.assign({},DEF);['film','fmt','kind','iso','mode','tm','nm','nt','ev','evref','fl','pre','cIso','cP','red','fav'].forEach(k=>{if(v1[k]!==undefined)S[k]=v1[k]})}
 }catch(e){S=Object.assign({},DEF)}
 S.bv=Object.assign({},DEF.bv,S.bv||{});S.skip=Object.assign({},DEF.skip,S.skip||{});S.z=Object.assign({},DEF.z,S.z||{});
-if(S.ver!==3){S.step=0;S.seen=[0];S.ver=3}
+if(S.ver===3){const m=[0,1,1,2,2,3,3,4,5];S.step=m[S.step]||0;S.seen=[...new Set((S.seen||[0]).map(x=>m[x]||0))];S.ver=4}
+else if(S.ver!==4){S.step=0;S.seen=[0];S.ver=4}
+if(!['b','i','p'].includes(S.lvl))S.lvl=FRESH?'b':'i';
+if(!['avg','pt','sh'].includes(S.mm)){const r=S.z.rm==='f'?S.z.fs:S.z.es;S.mm=S.skip.zon?'avg':(r!==''&&r!=null&&S.z.use?'sh':'pt')}
 if(!Array.isArray(S.fav))S.fav=[];if(!Array.isArray(S.log))S.log=[];S.dv=S.dv||{};S.own=S.own||{};S.hcOwn=S.hcOwn||{};if(!Array.isArray(S.nd))S.nd=[];if(!Array.isArray(S.seen))S.seen=[0];
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const film=()=>FILMS.find(f=>f.id===S.film)||FILMS[0];
@@ -977,7 +1082,7 @@ function chips(el,list,cur,on){
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="VAR" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
 const fname=f=>f.mk==='Papel'||f.mk==='Otra'?f.n:f.mk+' '+f.n;
 const short=f=>fname(f).replace(/\s*\(.*\)/,'');
-function setFilm(id){S.film=id;const f=film();S.iso=f.id==='cus'?num(S.cIso):f.iso;$('iso').value=fmtN(S.iso,1)}
+function setFilm(id){S.film=id;const f=film();S.iso=f.id==='cus'?num(S.cIso):(calEi(f.id)||f.iso);$('iso').value=fmtN(S.iso,1)}
 function buildFilm(){
   const ok=FILMS.filter(f=>(S.fmt==='all'||f.fm.split(' ').includes(S.fmt)||f.id==='cus')&&(S.kind==='all'||f.t===S.kind||f.id==='cus'));
   if(!ok.some(f=>f.id===S.film))setFilm(ok[0].id);
@@ -989,7 +1094,7 @@ function buildFilm(){
 }
 function buildFav(){
   const list=S.fav.map(id=>FILMS.find(f=>f.id===id)).filter(Boolean);
-  $('favC').innerHTML=list.length?list.map(f=>`<button class="chip${f.id===S.film?' on':''}" data-v="${f.id}">${STAR.replace('VAR','1')}${short(f)}</button>`).join(''):'<span class="small" style="margin:0 0 4px">Toca la estrella de una emulsión para tenerla aquí.</span>';
+  $('favC').innerHTML=list.length?list.map(f=>`<button class="chip${f.id===S.film?' on':''}" data-v="${f.id}">${STAR.replace('VAR','1')}${short(f)}</button>`).join(''):'<span class="small ex" style="margin:0 0 4px">Toca la estrella de una emulsión para tenerla aquí.</span>';
 }
 $('favC').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fmt='all';S.kind='all';setFilm(b.dataset.v);buildFilm();render()};
 function toggleFav(){const id=S.film;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];buildFilm();render()}
@@ -1025,6 +1130,7 @@ document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{unskip(b.datase
 
 /* Pintado */
 function render(typing){
+  S.skip.zon=S.mm==='avg';
   const c=calc(),f=c.f;
   /* material */
   $('custom').hidden=f.id!=='cus';
@@ -1033,15 +1139,16 @@ function render(typing){
   [...$('favC').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===S.film));
   const est=f.est||(f.r===GEN),fv=S.fav.includes(f.id);
   $('fInfo').innerHTML=`<div class="ch"><h3>${fname(f)}</h3><button class="star" id="favB" aria-pressed="${fv}" aria-label="${fv?'Quitar de favoritas':'Marcar como favorita'}" title="${fv?'Quitar de favoritas':'Marcar como favorita'}">${STAR.replace('VAR',fv?'1':'0')}</button></div>
-   <div class="tags"><span class="tag">ISO ${fmtN(f.id==='cus'?num(S.cIso):f.iso,1)}</span><span class="tag">${KIND[f.t]}</span><span class="tag">${SENS[f.s]}</span><span class="tag">${f.fm.split(' ').map(x=>x.replace('x','×')).join(' · ')}</span>${est?`<span class="tag est">${f.r.lim&&!f.r.gen?'Sin datos de reciprocidad':'Estimación'}</span>`:''}</div>
-   <p>${modelTxt(f)}</p><p class="d">${SRC[f.src]}.${f.note?' '+f.note:''}</p>`;
+   <div class="tags"><span class="tag">ISO ${fmtN(f.id==='cus'?num(S.cIso):f.iso,1)}</span><span class="tag">${KIND[f.t]}</span><span class="tag">${SENS[f.s]}</span><span class="tag">${f.fm.split(' ').map(x=>x.replace('x','×')).join(' · ')}</span>${calEi(f.id)?`<span class="tag own">Tu EI ${fmtN(calEi(f.id),1)}</span>`:''}${est?`<span class="tag est">${f.r.lim&&!f.r.gen?'Sin datos de reciprocidad':'Estimación'}</span>`:''}</div>
+   <p>${modelTxt(f)}</p><p class="d ex">${SRC[f.src]}.${f.note?' '+f.note:''}</p>`;
   $('favB').onclick=toggleFav;
   /* medición */
   $('mT1').setAttribute('aria-pressed',S.mode==='t');$('mE1').setAttribute('aria-pressed',S.mode==='e');
   $('modeT').hidden=S.mode!=='t';$('modeE').hidden=S.mode!=='e';
-  $('mZ').hidden=!c.zev;$('mT1').parentElement.classList.toggle('dim',c.zev);$('modeT').classList.toggle('dim',c.zev);$('modeE').classList.toggle('dim',c.zev);
-  if(c.zev)$('mZ').innerHTML=`Exposición tomada de <b>Zonas</b>: ${zRdTxt()}, sombra colocada en zona ${ZR[S.z.t]}. De esta pantalla solo cuentan el ISO del fotómetro y el diafragma de toma.`;
-  $('metH').textContent=c.zev?'La lectura de la sombra viene de Zonas.':(S.mode==='t'?`Lectura sin filtros, con el fotómetro a ISO ${fmtN(num(S.iso),1)}.`:'EV sin filtros. Pon el ISO al que mides o al que expones la placa.')+(S.skip.zon?'':S.z.mode==='spot'?' Con zonas: lectura puntual del punto que vas a colocar.':' Con zonas: lectura media de la escena.');
+  $('mZ').hidden=true;$('skZ').hidden=true;
+  $('s1').dataset.m=S.mm;[...$('mmSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mm));
+  $('mMeter').hidden=S.mm==='sh'&&c.zev;
+  $('metH').textContent=S.mm==='sh'?(c.zev?`Exposición calculada con tus lecturas: ${zRdTxt()}.`:S.z.use?'Puntual en la sombra y en la alta luz: la app calcula la exposición y el revelado (N).':'Exposición con la lectura del fotómetro. La sombra y la alta luz solo sirven para calcular el revelado (N).'):(S.mm==='avg'?'Una lectura media de la escena. ':'')+(S.mode==='t'?`Lectura sin filtros, con el fotómetro a ISO ${fmtN(num(S.iso),1)}.`:'EV sin filtros. Pon el ISO al que mides o al que expones la placa.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Con zonas: lectura puntual del punto que vas a colocar.':' Con zonas: lectura media de la escena.');
   /* reciprocidad que se aplica, visible en Medición */
   {const rr=filmR(f),ov=rOv(f),src=f.id==='cus'?['Tu exponente','']:ov&&ov.m!=='def'?['Elegida por ti','own']:est?[rr.lim&&!rr.gen?'Sin datos de reciprocidad':'Estimación','est']:['Datos del fabricante',''];
    const extra=(c.eb>0.02||Math.abs(c.fev)>0.02||Math.abs(c.zc)>0.02)?' (con zonas, fuelle y filtros)':'';
@@ -1071,7 +1178,7 @@ function render(typing){
   /* resultado */
   $('rT').textContent=fmtT(c.tc);
   $('rSub').innerHTML=`a <b>f/${apL(S.nt)}</b> · base ${fmtT(c.base)} · indicado ${fmtT(c.ind)}`;
-  const segs=[['Zonas',c.zc,'var(--c0)',S.skip.zon?'omitido':zLab()],['Fuelle',c.eb,'var(--c1)',S.skip.bel?'omitido':'×'+fmtN(c.bf,2)],['Filtros',c.fev,'var(--c2)',S.skip.fil?'omitido':'×'+fmtN(2**c.fev,c.fev>6?0:1)],['Reciprocidad',c.er,'var(--c3)',c.R.k==='nod'?'sin dato':'×'+fmtN(c.tc/c.ind,2)]];
+  const segs=[['Zonas',c.zc,'var(--c0)',S.skip.zon?'sin zonas':zLab()],['Fuelle',c.eb,'var(--c1)',S.skip.bel?'omitido':'×'+fmtN(c.bf,2)],['Filtros',c.fev,'var(--c2)',S.skip.fil?'omitido':'×'+fmtN(2**c.fev,c.fev>6?0:1)],['Reciprocidad',c.er,'var(--c3)',c.R.k==='nod'?'sin dato':'×'+fmtN(c.tc/c.ind,2)]];
   const pos=segs.reduce((a,s)=>a+Math.max(0,s[1]),0),tot=segs.reduce((a,s)=>a+s[1],0);
   $('bar').innerHTML=pos>0.02?segs.map(s=>`<i style="width:${Math.max(0,s[1])/pos*100}%;background:${s[2]}"></i>`).join(''):'';
   $('leg').innerHTML=segs.map(s=>`<div class="${Math.abs(s[1])<0.02?'z':''}"><i style="background:${s[2]}"></i><strong style="font-weight:500">${s[0]}</strong><span class="num">${s[3]}</span><b>${fmtEV(s[1])}</b></div>`).join('')+`<div><i></i><strong style="font-weight:600">Total</strong><span></span><b>${fmtEV(tot)} EV</b></div>`;
@@ -1082,7 +1189,7 @@ function render(typing){
   $('rFacts').innerHTML=fx.map(x=>`<div class="fact"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
   const w=[];
   if(c.R.k==='ext')w.push(['Fuera de la tabla del fabricante (llega a '+fmtT(c.R.max)+'): valor extrapolado, haz horquilla.']);
-  if(rOv(f))w.push(['Reciprocidad elegida por ti, sin datos del fabricante: haz horquilla las primeras veces (+⅔ y +1⅓).']);
+  if(rOv(f))w.push(['Reciprocidad elegida por ti, sin datos del fabricante: haz horquilla las primeras veces (+⅔ y +1⅓).','ex']);
   if(c.R.k==='est')w.push(['Este material no tiene datos de reciprocidad publicados para este tiempo: es una estimación, horquilla ±1 paso.']);
   if(c.R.k==='nod')w.push(['El fabricante no da corrección de exposición para este tiempo: no se añade nada; horquilla +⅓ y +⅔.']);
   if(f.cc&&c.ind>=f.cc[0])w.push([f.cc[1]+'.']);
@@ -1092,13 +1199,13 @@ function render(typing){
   if(!S.skip.fil){
     const warm=['16','21','23A','25'].includes(S.cf),yel=['3','8','11','12','15'].includes(S.cf);
     if((f.s==='ortho'||f.s==='paper')&&warm)w.push(['Esta emulsión casi no ve el naranja ni el rojo: con este filtro el factor real será muchísimo mayor. No es recomendable.']);
-    if((f.s==='ortho'||f.s==='paper')&&yel)w.push(['Factores pensados para pancromática; sobre ortocromática o papel el amarillo resta más luz. Prueba.']);
-    if(f.s==='opan'&&warm)w.push(['Ortopancromática: algo menos sensible al rojo, los filtros cálidos piden algo más que el valor nominal.']);
+    if((f.s==='ortho'||f.s==='paper')&&yel)w.push(['Factores pensados para pancromática; sobre ortocromática o papel el amarillo resta más luz. Prueba.','ex']);
+    if(f.s==='opan'&&warm)w.push(['Ortopancromática: algo menos sensible al rojo, los filtros cálidos piden algo más que el valor nominal.','ex']);
     if((f.t==='color'||f.t==='diapo')&&S.cf!=='0')w.push(['Filtro de contraste B/N sobre color: dominante muy fuerte.']);
     if(S.cf==='ir'&&f.s!=='ir')w.push(['El filtro IR solo tiene sentido con película infrarroja.']);
-    if(S.cf!=='0'&&S.cf!=='ir')w.push(['Al amanecer o atardecer los filtros rojos piden menos y los verdes más.','i']);
+    if(S.cf!=='0'&&S.cf!=='ir')w.push(['Al amanecer o atardecer los filtros rojos piden menos y los verdes más.','i ex']);
   }
-  if(f.s==='ir'&&(S.skip.fil||S.cf!=='ir'))w.push(['Sin filtro IR, la Rollei Infrared se comporta como una pancromática de ISO 400.','i']);
+  if(f.s==='ir'&&(S.skip.fil||S.cf!=='ir'))w.push(['Sin filtro IR, la Rollei Infrared se comporta como una pancromática de ISO 400.','i ex']);
   if(!S.skip.bel&&S.bm==='ext'&&num(S.bv.ext)<c.fl)w.push(['La extensión total no puede ser menor que la focal: revisa el dato.']);
   if(S.mode==='e'&&!isFinite(num(S.ev)))w.push(['Escribe un EV válido.']);
   $('rWarn').innerHTML=w.map(x=>`<li class="${x[1]||''}">${x[0]}</li>`).join('');
@@ -1107,8 +1214,8 @@ function render(typing){
   if(!T.on)showClock(c.tc);
   zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
-  isoSync();
-  {const d=$('zRd'),has=!!zEv();if(!d.dataset.init){d.open=S.zrdO!=null?S.zrdO:has;d.dataset.init='1'}$('zRdS').textContent=has?zRdTxt():(d.open?'Mide la sombra y la alta luz con el puntual.':'Plegadas · ábrelas si mides con el puntual');}
+  isoSync();bkRender();
+  $('zRd').open=true;
   save();
 }
 $('tb').onclick=e=>{const b=e.target.closest('button');if(b){S.nt=+b.dataset.k;$('nt').value=S.nt;render()}};
@@ -1124,6 +1231,7 @@ const zk=z=>Math.max(0,Math.min(10,Math.round(z)));
 const zf=z=>ZR[zk(z)]+(Math.abs(z-Math.round(z))>=0.15?' ('+fmtN(z,1)+')':'');
 let ZI=null,zView='z',zTapM='p',zBefore=false,zPt=null,zHi=null;
 function zRead(){
+  if(S.mm!=='sh')return{es:NaN,eh:NaN,iso:true};
   if(S.z.rm==='f'){const t=(TL.find(x=>x[0]===S.z.ft)||TL[18])[1],ev=k=>k===''||k==null?NaN:lg(apN(+k)**2/t);return{es:ev(S.z.fs),eh:ev(S.z.fh),iso:true}}
   return{es:num(S.z.es),eh:num(S.z.eh),iso:S.z.evr!=='100'};
 }
@@ -1168,6 +1276,7 @@ $('zCv').onclick=e=>{
 $('zView').onclick=e=>{const b=e.target.closest('button');if(b){zView=b.dataset.v;render()}};
 $('zTap').onclick=e=>{const b=e.target.closest('button');if(b){zTapM=b.dataset.v;render()}};
 $('zBefore').onclick=()=>{zBefore=!zBefore;render()};
+$('mmSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mm=b.dataset.m;render()};
 $('zmS').onclick=()=>{S.z.mode='spot';S.skip.zon=false;render()};
 $('zmM').onclick=()=>{S.z.mode='avg';S.skip.zon=false;render()};
 $('zScale').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;S.z.p=k;S.z.t=k;zPt=null;S.skip.zon=false;render()};
@@ -1201,7 +1310,7 @@ function zDraw(){
 }
 function zRender(c){
   const has=!!ZI;
-  $('skZ').hidden=!S.skip.zon;$('bZ').classList.toggle('dim',S.skip.zon);
+  $('skZ').hidden=true;
   $('zEmpty').hidden=has;$('zCv').hidden=!has;$('zTools').hidden=!has;
   [...$('zView').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===zView));
   [...$('zTap').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===zTapM));
@@ -1228,7 +1337,7 @@ function zRender(c){
   $('zPt').innerHTML=zev?`La sombra (${S.z.rm==='f'?'f/'+apL(+S.z.fs):'EV '+fmtN(es,1)}) sale en zona V con el puntual. Elige a qué zona la llevas.`:S.z.p==null?(S.z.mode==='spot'?'El punto que midas con el puntual sale en zona V; elige abajo a qué zona lo llevas.':'Toca en la foto o en la escala la zona que vas a colocar.'):`Punto elegido: <b>zona ${zf(S.z.p)}</b> en la foto${zPt?'':' (escala)'}.`;
   const zc=zComp(),other=S.z.mode==='spot'?(S.z.p==null?null:Math.round((S.z.t-S.z.p)*3)/3):S.z.t-5;
   $('zComp').textContent=(zc>0?'+':zc<0?'−':'±')+fmtN(Math.abs(zc),1);
-  $('zCompT').innerHTML=`<b>pasos</b> ${zev?'sobre la lectura de la sombra':S.z.mode==='spot'?'sobre la lectura puntual de ese punto':'sobre la lectura media de la escena'}. Se aplica en Medida.`;
+  $('zCompT').innerHTML=`<b>pasos</b> ${zev?'sobre la lectura de la sombra':S.z.mode==='spot'?'sobre la lectura puntual de ese punto':'sobre la lectura media de la escena'}.`;
   $('zAlt').textContent=zev?(S.z.use?'Esta lectura manda en la exposición.':''):other==null?'':S.z.mode==='spot'?`Con lectura media serían ${fmtEV(other)} pasos.`:`Con lectura puntual del punto serían ${fmtEV(other)} pasos.`;
   if(document.activeElement!==$('zDh'))$('zDh').value=isFinite(c.dh)?fmtN(c.dh,1):'';
   $('zHt').value=S.z.ht;
@@ -1252,7 +1361,7 @@ function clearSteps(list,msg){
   list.forEach(i=>RESET[i]());
   build();render();toast(msg);
 }
-document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{const i=+b.dataset.clr;clearSteps([i],'Opciones de '+STEPS[i].toLowerCase()+' borradas.')});
+document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{const l=b.dataset.clr.split(',').map(Number);clearSteps(l,'Opciones de '+STEPS[S.step].toLowerCase()+' borradas.')});
 $('clrAll').onclick=()=>{clearSteps([0,1,2,3,4],'Todo borrado. Favoritas y cuaderno guardados.');S.seen=[0];S.hold=1;S.note='';render()};
 $('toastU').onclick=()=>{if(!undo)return;const keep=S.step;S=Object.assign({},DEF,JSON.parse(undo.s));S.step=keep;ZI=undo.zi;zPt=undo.pt;zHi=undo.hi;undo=null;$('toast').hidden=true;build();render()};
 
@@ -1330,12 +1439,13 @@ function devInfo(c){
     else if(d[1]==null){base=d[2];note=' Kodak solo da este tiempo en bandeja.'}
     else{base=mid(d[1])*k*(S.dm==='tank'?1:0.85);if(S.dm!=='tank')note=' Agitación continua: −15 % sobre el tiempo de tanque, como indica Ilford.';if(Array.isArray(d[1]))note+=` Rango del fabricante: ${fmtMS(d[1][0]*k)}–${fmtMS(d[1][1]*k)}.`}
   }
+  const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Ajustado ×${fmtN(cf,2)} según tus negativos.`}
   const nf=num(S.nf)>0?num(S.nf):1.4;
   let N=0,why='Sin lectura de altas luces: revelado normal.',mult=1;
   if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} por zonas: la alta luz cae en ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (incluye +${fmtN(c.zg,1)} por reciprocidad)`:''} y la quieres en ${zHL(S.z.ht)}. ×${fmtN(nf,2)} por paso.`}
   else if(f.dev==='ktx'&&c.ind>0.1){const p=c.ind>=100?-30:c.ind<=1?-10*Math.log10(c.ind/0.1):-10-10*Math.log10(c.ind);mult=1+p/100;why=`Kodak por reciprocidad: ${Math.round(p)} % de tiempo.`}
-  else if(f.dev==='ilf'&&c.ind>10)why='Exposición larga: Ilford avisa de que el contraste puede subir. Mide la alta luz en Zonas para ajustar N.';
-  return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm]};
+  else if(f.dev==='ilf'&&c.ind>10)why='Exposición larga: Ilford avisa de que el contraste puede subir. Mide sombra y alta luz en Medición para ajustar N.';
+  return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf};
 }
 
 /* Chasis 1–24 */
@@ -1396,14 +1506,14 @@ function fichaRender(c,di){
     $('dvT').textContent=isFinite(di.time)?fmtMS(di.time):'—';
     $('dvL').innerHTML=`<b>${nLab(di.N)}</b> · ${di.name} · ${di.ml} · 20 °C${di.mult!==1&&isFinite(di.base)?` · N = ${fmtMS(di.base)}`:''}`;
     $('dvN').textContent=di.why;
-    $('dvS').textContent=(sel==='own'&&!isFinite(di.base)?'Escribe tu tiempo N en minutos. ':'')+di.src+di.note+' Los N± son un punto de partida (×1,4 por paso es lo habitual); ajústalo con tus pruebas.';
+    $('dvS').innerHTML=(sel==='own'&&!isFinite(di.base)?'Escribe tu tiempo N en minutos. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Los N± son un punto de partida (×1,4 por paso es lo habitual); ajústalo con tus pruebas.</span>';
   }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
   if(document.activeElement!==$('note'))$('note').value=S.note;
   const txt=fichaTxt(c,di);$('fTxt').textContent=txt.replace(/\*/g,'');$('waL').href=wa(txt);fichaRender.txt=txt;fichaRender.di=di;
   const g=groups();
-  $('logH').textContent=S.log.length?`${S.log.length} chasis ${S.log.length===1?'guardado':'guardados'}. Revela juntos los del mismo grupo. Toca un chasis para abrir el temporizador de revelado de su lote y ver su ficha.`:'Aún no has guardado ningún chasis.';
+  $('logH').innerHTML=S.log.length?`${S.log.length} chasis ${S.log.length===1?'guardado':'guardados'}.<span class="ex"> Revela juntos los del mismo grupo. Toca un chasis para abrir el temporizador de revelado de su lote y ver su ficha.</span>`:'Aún no has guardado ningún chasis.';
   const sw='<svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
-  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(e=>`<div class="lr${e.h===logOpen?' open':''}" id="lr-${e.h}"><button class="lrb" data-open="${e.h}" aria-label="Chasis ${e.h}: abrir el temporizador de revelado"><span>Chasis <b>${e.h}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ revelado</small>':''}</span>${sw}</button><button data-del="${e.h}" aria-label="Borrar chasis ${e.h}">✕</button></div>`).join('')}</div>`).join('');
+  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(e=>`<div class="lr${e.h===logOpen?' open':''}" id="lr-${e.h}"><button class="lrb" data-open="${e.h}" aria-label="Chasis ${e.h}: abrir el temporizador de revelado"><span>Chasis <b>${e.h}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ revelado</small>':''}${e.res?'<small class="rv">· evaluada</small>':''}</span>${sw}</button><button data-del="${e.h}" aria-label="Borrar chasis ${e.h}">✕</button></div>`).join('')}</div>`).join('');
   $('logA').hidden=!S.log.length;$('pdfB').hidden=!(DL||!window.claude);if(S.log.length)$('waAll').href=wa(logTxt());
 }
 $('dv').onchange=e=>{const f=film(),v=e.target.value;if(v.startsWith('hc:')){S.dvHC=true;S.hcD=v.slice(3)}else{S.dvHC=false;S.dv[f.id]=v==='own'?'own':+v}render()};
@@ -1421,7 +1531,7 @@ function saveEntry(){
   const code=nextCode();if(+code>(S.seq||0))S.seq=+code;
   const old=S.log.find(e=>e.h===S.hold&&!e.rv);if(!S.note.trim()&&old&&old.note)S.note=old.note;const note=S.note.trim();
   S.log=S.log.filter(e=>e.h!==S.hold);
-  S.log.push({code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} a f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),ts:Date.now()});
+  S.log.push({code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} a f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),ts:Date.now()});
   S.note='';$('note').value='';
 }
 $('svB').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry();render();toast(`Chasis ${S.hold} guardado en el cuaderno.`)};
@@ -1441,7 +1551,7 @@ function tkRender(){
   $('tkT').innerHTML=ts?`<b>${fmtDT(ts)}</b> · ${S.shot.src==='man'?'apuntada a mano':'al empezar la exposición'}`:'Se apunta sola al empezar la exposición con el temporizador.';
   if(document.activeElement!==$('place'))$('place').value=S.place||'';
   const l=S.loc;$('mapL').hidden=!l;$('geoX').hidden=!l;if(l)$('mapL').href=mapUrl(l);
-  if(!$('geoT').dataset.busy)$('geoT').textContent=l?`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}${l.acc?` (±${l.acc} m)`:''} · ${l.src==='foto'?'de la foto de Zonas':'GPS del móvil'}`:zGps?'La foto de Zonas trae coordenadas: pulsa Geolocalizar o usa las de la foto.':'';
+  if(!$('geoT').dataset.busy)$('geoT').textContent=l?`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}${l.acc?` (±${l.acc} m)`:''} · ${l.src==='foto'?'de la foto de Medición':'GPS del móvil'}`:zGps?'La foto de Medición trae coordenadas: pulsa Geolocalizar o usa las de la foto.':'';
 }
 $('tkNow').onclick=()=>{S.shot={h:S.hold,ts:Date.now(),src:'man'};render()};
 $('place').oninput=e=>{S.place=e.target.value;render(1)};
@@ -1490,11 +1600,11 @@ function live(c){
 /* Navegación por pantallas */
 function nav(){
   const st=S.step===REV?LAST:S.step,rv=S.step===REV;
-  $('steps').innerHTML=STEPS.map((n,i)=>{const k=SKIPPABLE[i];const cls=i===st?'cur':k&&S.skip[k]?'skip':S.seen.includes(i)?'done':'';return `<button class="${cls}" data-s="${i}" aria-label="${n}${k&&S.skip[k]?' (omitido)':''}"${i===st?' aria-current="step"':''}><i></i><span>${n}</span></button>`}).join('');
+  $('steps').innerHTML=STEPS.map((n,i)=>{const k=SKIPPABLE[i],sk=!!k&&k.every(x=>S.skip[x]);const cls=i===st?'cur':sk?'skip':S.seen.includes(i)?'done':'';return `<button class="${cls}" data-s="${i}" aria-label="${n}${sk?' (omitido)':''}"${i===st?' aria-current="step"':''}><i></i><span>${n}</span></button>`}).join('');
   $('bBack').style.visibility=st===0?'hidden':'visible';
   $('bSkip').hidden=rv||!SKIPPABLE[st];
   $('bNext').hidden=st===LAST;$('bBack').setAttribute('aria-label',rv?'Volver al cuaderno':'Atrás');
-  $('bNext').textContent=st===RES-1?'Ver resultado':st===RES?'Temporizador':st===RES+1?'Ficha y revelado':'Siguiente';
+  $('bNext').textContent=st===RES-1?'Ver resultado':st===RES?'Ficha y revelado':'Siguiente';
   const cur=$('steps').querySelector('.cur');if(cur)$('steps').scrollLeft=cur.offsetLeft-$('steps').offsetLeft-($('steps').clientWidth-cur.offsetWidth)/2;
   $('live').hidden=st===RES||rv;
 }
@@ -1515,7 +1625,7 @@ function go(n,dir){
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)};
 $('bNext').onclick=()=>go(S.step+1);
 $('bBack').onclick=()=>go(S.step-1);
-$('bSkip').onclick=()=>{const k=SKIPPABLE[S.step];if(k)S.skip[k]=true;go(S.step+1)};
+$('bSkip').onclick=()=>{const k=SKIPPABLE[S.step];if(k)k.forEach(x=>S.skip[x]=true);go(S.step+1)};
 /* Deslizar entre pantallas */
 let tx=0,ty=0,tOk=false;
 document.querySelector('main').addEventListener('touchstart',e=>{const t=e.target;tOk=!t.closest('input,select,.scroll,textarea,canvas,.zsc');tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
@@ -1627,7 +1737,7 @@ function pdfCuaderno(){
     const h0=((e.txt||'').split('\n')[0]||'').replace(/^\*[^*]*\*\s·\s/,'').replace(/\s*\(hora de la ficha\)/,'').trim()||dts(e);
     TR(x0+cw-10,yt-28,(it.s.n==null?'Color / papel':nLab(it.s.n).split(' ')[0])+' · '+h0+(e.rv?' · revelado':''),7.5,false,0.3);
     const fs=PDFM?9.6:10.4,lh=fs+3.4,iw=cw-28,maxY=yt-chh*0.8;let yy=yt-36-15,cut=false;
-    const rows=(e.txt||'').split('\n').slice(1).map(r=>({b:r.includes('*'),t:r.replace(/\*/g,'').replace(/\s*https?:\/\/\S+/g,'').trim()})).filter(r=>r.t);
+    const rows=(e.txt||'').split('\n').slice(1).map(r=>({b:r.includes('*'),t:r.replace(/\*/g,'').replace(/\s*https?:\/\/\S+/g,'').trim()})).filter(r=>r.t);if(e.res)rows.push({b:true,t:resTxt(e)});
     for(const r of rows){const ws=pdfWrap(r.t,fs,r.b,iw);for(let j=0;j<ws.length;j++){if(yy<maxY){cut=true;break}T(x0+10+(j?8:0),yy,ws[j],fs,r.b,r.b?0:0.15);yy-=lh}if(cut)break}
     if(cut)T(x0+10,maxY-2,'…',fs,false,0.3);
     let ny=cut?maxY-8:yy-4;L(x0+10,ny,x0+cw-10,ny,0.45,0.6);T(x0+10,ny-11,'Anotaciones',7.5,true,0.35);
@@ -1648,24 +1758,83 @@ function pdfCuaderno(){
   const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u;
 }
 try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d;render()},()=>{})}catch(e){}
+/* Guarda un archivo: en el visor de Claude con su descarga; fuera, con el menú de compartir o como descarga normal */
+async function fileOut(bytes,name,type,title,okMsg,errMsg){
+  if(DL){
+    try{const r=await DL.save({filename:name,data:bytes});if(r&&r.status==='saved'){toast(okMsg,false);return true}return false}
+    catch(e){const c=e&&e.code;if(c==='declined')return false;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: abre la página en el navegador o en el ordenador.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo en un momento.':errMsg,false);return false}
+  }
+  const file=new File([bytes],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(okMsg,false);return true;
+}
+const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 async function pdfSave(){
   if(!S.log.length)return;
   let bytes;try{bytes=pdfCuaderno()}catch(e){console.error(e);toast('No se pudo generar el PDF.',false);return}
-  const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`cuaderno-chasis-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.pdf`;
-  if(DL){
-    try{const r=await DL.save({filename:name,data:bytes});if(r&&r.status==='saved')toast('PDF guardado.',false)}
-    catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='host_unavailable'?'Esta app no puede guardar archivos: abre la página en el navegador o en el ordenador.':c==='rate_limited'?'Hay otra descarga pendiente; inténtalo en un momento.':'No se pudo guardar el PDF.',false)}
-    return;
-  }
-  /* fuera del visor de Claude (app independiente) */
-  const file=new File([bytes],name,{type:'application/pdf'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Cuaderno de chasis'});return}}catch(e){if(e&&e.name==='AbortError')return}
-  const u=URL.createObjectURL(file),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  await fileOut(bytes,`cuaderno-chasis-${ymd()}.pdf`,'application/pdf','Cuaderno de chasis','PDF guardado.','No se pudo guardar el PDF.');
 }
 $('pdfB').onclick=pdfSave;
 
+/* ---------- Copia de seguridad: todo lo guardado (cuaderno, favoritas, tiempos propios, ajustes) en un archivo ---------- */
+const BKAPP='exposicion-gf';
+const bkKey=e=>(e.ts||0)+'|'+e.h+'|'+(e.ex||'')+'|'+(e.k||'');
+function bkPending(){return S.log.filter(e=>!S.bk||(e.ts||0)>S.bk).length}
+function bkDate(ts){return new Date(ts).toLocaleDateString('es-ES')}
+function bkRender(){
+  const n=S.log.length,p=bkPending();
+  $('bkInfo').textContent=!n&&!S.bk?'Guarda el cuaderno, las favoritas y tus tiempos en un archivo, para no perderlos o pasarlos a otro móvil.':S.bk?(p?`Última copia: ${bkDate(S.bk)}. Chasis sin copia: ${p}.`:`Última copia: ${bkDate(S.bk)}. Está al día.`):`Sin copia todavía. Chasis que solo están en este móvil: ${n}.`;
+  $('bkNag').hidden=p<3;$('bkNagT').textContent=`Chasis sin copia de seguridad: ${p}`;
+}
+async function bkExport(){
+  const c=JSON.parse(JSON.stringify(S));delete c.tmr;
+  const now=Date.now(),data={app:BKAPP,tipo:'copia',v:1,fecha:new Date(now).toISOString(),chasis:S.log.length,S:c};
+  const bytes=new TextEncoder().encode(JSON.stringify(data,null,1));
+  if(await fileOut(bytes,`exposicion-gf-copia-${ymd()}.json`,'application/json','Exposición GF','Copia de seguridad guardada.','No se pudo guardar la copia.')){S.bk=now;save();bkRender()}
+}
+let bkIn=null;
+function bkAskClose(){bkIn=null;$('bkAsk').hidden=true;$('bkFile').value=''}
+$('bkExp').onclick=bkExport;$('bkNagB').onclick=bkExport;
+$('bkImp').onclick=()=>{bkAskClose();$('bkFile').click()};
+$('bkFile').onchange=()=>{
+  const f=$('bkFile').files[0];if(!f)return;
+  f.text().then(t=>{
+    let o=null;try{o=JSON.parse(t)}catch(e){}
+    if(!o||o.app!==BKAPP||!o.S||!Array.isArray(o.S.log)){toast('Ese archivo no es una copia de Exposición GF.',false);bkAskClose();return}
+    const have=new Set(S.log.map(bkKey)),codes=new Set(S.log.map(e=>e.code)),nl=o.S.log.filter(e=>!have.has(bkKey(e))),nw=nl.length,dup=nl.filter(e=>codes.has(e.code)).length;
+    bkIn=o;$('bkAsk').hidden=false;
+    $('bkAskT').textContent=`Copia del ${bkDate(Date.parse(o.fecha)||Date.now())}. Chasis en la copia: ${o.S.log.length}. Chasis que no están en este móvil: ${nw}.`+(dup?` Códigos de placa repetidos: ${dup}. Si los añades, recibirán un código nuevo: corrígelo en la placa.`:'');
+    $('bkAdd').disabled=!nw;$('bkAsk').scrollIntoView({block:'nearest',behavior:'smooth'});
+  }).catch(()=>{toast('No se pudo leer el archivo.',false);bkAskClose()});
+};
+$('bkNo').onclick=bkAskClose;
+$('bkAdd').onclick=()=>{
+  const B=bkIn&&bkIn.S;if(!B)return;
+  undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};
+  const have=new Set(S.log.map(bkKey)),codes=new Set(S.log.map(e=>e.code)),re=[];let n=0;
+  S.seq=Math.max(S.seq||0,...S.log.map(e=>+e.code||0),...B.log.map(e=>+e.code||0));
+  B.log.slice().sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(e=>{
+    if(have.has(bkKey(e)))return;const x=JSON.parse(JSON.stringify(e));
+    if(!x.code||codes.has(x.code)){const old=x.code;x.code=p5(++S.seq);if(old)re.push(old+'→'+x.code)}
+    codes.add(x.code);S.log.push(x);n++;
+  });
+  S.fav=[...new Set([...(S.fav||[]),...(Array.isArray(B.fav)?B.fav:[])])];
+  ['own','hcOwn','rov','dv'].forEach(k=>{if(B[k]&&typeof B[k]==='object')S[k]=Object.assign({},B[k],S[k]||{})});
+  if(B.cal&&typeof B.cal==='object'){const c=S.cal||{};S.cal={ei:Object.assign({},B.cal.ei,c.ei),dev:Object.assign({},B.cal.dev,c.dev)}}
+  bkAskClose();save();build();render();toast(`Chasis añadidos al cuaderno: ${n}.`+(re.length?` Códigos cambiados: ${re.join(', ')}.`:''));
+};
+$('bkRep').onclick=()=>{
+  const B=bkIn&&bkIn.S;if(!B)return;
+  try{
+    localStorage.setItem(LS+'.antes',JSON.stringify(S));
+    const r=Object.assign({},B,{lang:S.lang||LANG});if(r.ver===4)r.step=LAST;delete r.tmr;
+    localStorage.setItem(LS,JSON.stringify(r));sessionStorage.setItem('expgf.rest',String(B.log.length));
+  }catch(e){toast('No se pudo restaurar la copia.',false);return}
+  location.reload();
+};
+
 /* ---------- Revelado del lote: temporizador y química (se abre al tocar un chasis del cuaderno) ---------- */
-const REV=8;
+const REV=5;
 const DXS=[['pre','Prelavado'],['dev','Revelado'],['stop','Paro'],['fix','Fijado'],['hca','Clarificador'],['wash','Lavado final'],['wet','Humectante']];
 const DXDEF={pre:300,stop:60,fix:300,hca:120,wash:600,wet:30,on:{pre:false,preR:true,stop:true,fix:true,hca:true,wash:true,wet:true}};
 const DMF={tank:1,rot:0.85,tray:0.85};
@@ -1725,7 +1894,7 @@ function dxInfoRender(){
 function dxRender(){
   if(!DX.info)return;
   [...$('rvTab').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===DX.tab));
-  $('rvTim').hidden=DX.tab!=='tim';$('rvChem').hidden=DX.tab!=='chem';
+  $('rvTim').hidden=DX.tab!=='tim';$('rvChem').hidden=DX.tab!=='chem';$('rvRes').hidden=DX.tab!=='res';if(DX.tab==='res')rsRender();
   $('rvH').textContent=`Lote de ${DX.hs.length===1?'1 chasis':DX.hs.length+' chasis'} (${DX.hs.join(', ')}) · ${DX.info.film}${DX.st==='done'?' · revelado':''}`;
   if(DX.tab==='chem')chRender();
   dxInfoRender();
@@ -1789,6 +1958,71 @@ function dxPill(){
   p.setAttribute('aria-label','Abrir el revelado en marcha');
 }
 $('dxPill').onclick=()=>{if(DX.h!=null)dxOpen(DX.h)};
+/* ---------- Resultado del negativo: calibra tu EI y tu revelado con cómo salen las placas ---------- */
+const RES_K=0.5,RES_R=1.2;/* medio paso de EI por «finas/densas» en sombras; 20 % de revelado en luces */
+const RSL={'-1':'finas','0':'bien','1':'densas'};
+function entFid(e){if(e.dt&&e.dt.fid)return e.dt.fid;const n=e.dt&&e.dt.film;const f=FILMS.find(x=>fname(x)===n);return f?f.id:null}
+function devKey(n){return /^HC-110/.test(n||'')?'HC-110':(n||'')}
+function calEi(fid){const v=S.cal&&S.cal.ei&&S.cal.ei[fid];return v>0?v:null}
+function calCf(fid,n){const v=S.cal&&S.cal.dev&&S.cal.dev[fid+'|'+devKey(n)];return v>0?v:1}
+function eiRound(v){return ISOS.reduce((b,x)=>Math.abs(Math.log2(x/v))<Math.abs(Math.log2(b/v))?x:b)}
+function thirds(d){const th=Math.round(Math.abs(d)*3),w=Math.floor(th/3),r=th%3;return `${w||''}${r===1?'⅓':r===2?'⅔':''} ${th<3?'de paso':th===3?'paso':'pasos'}`}
+function rsDev(r){return Math.max(-2,Math.min(2,r.l-(r.s||0)))}
+/* lectura de cada placa: [sombras][luces] con -1 finas, 0 bien, 1 densas */
+const RSV={
+  '-1|-1':'<b>Falta exposición.</b> Las luces salen finas por eso mismo, no por el revelado. La app baja el EI y deja el revelado igual.',
+  '-1|0':'<b>Falta exposición</b>, y el revelado se pasó un poco y lo compensó. Al exponer más, las luces subirán: la app baja el EI y acorta un poco el revelado.',
+  '-1|1':'<b>Falta exposición y sobra bastante revelado:</b> aun con poca exposición, las luces salen densas. La app baja el EI y acorta el revelado.',
+  '0|-1':'<b>Exposición correcta, falta revelado.</b> La app alarga el tiempo.',
+  '0|0':'<b>Negativo correcto.</b> La app no cambia nada.',
+  '0|1':'<b>Exposición correcta, sobra revelado.</b> La app acorta el tiempo.',
+  '1|-1':'<b>Sobra exposición y falta bastante revelado:</b> aun con exposición de más, las luces salen finas. La app sube el EI y alarga el revelado.',
+  '1|0':'<b>Sobra exposición</b>, y el revelado se quedó corto y lo compensó. Al exponer menos, las luces bajarán: la app sube el EI y alarga un poco el revelado.',
+  '1|1':'<b>Sobra exposición.</b> Las luces salen densas por eso mismo, no por el revelado. La app sube el EI y deja el revelado igual.',
+  '-1|':'<b>Falta exposición:</b> la app baja el EI. Marca también las luces para ajustar el revelado.',
+  '0|':'<b>Exposición correcta.</b> Marca también las luces para ajustar el revelado.',
+  '1|':'<b>Sobra exposición:</b> la app sube el EI. Marca también las luces para ajustar el revelado.',
+  '|-1':'<b>Luces finas.</b> Marca también las sombras: así la app sabe si viene de la exposición o del revelado. Mientras, lo cuenta como falta de revelado.',
+  '|0':'<b>Luces bien.</b> Marca también las sombras para ajustar el EI.',
+  '|1':'<b>Luces densas.</b> Marca también las sombras: así la app sabe si viene de la exposición o del revelado. Mientras, lo cuenta como revelado de más.'};
+function rsVerdict(r){if(!r||(r.s==null&&r.l==null))return '';return RSV[(r.s==null?'':r.s)+'|'+(r.l==null?'':r.l)]||''}
+function resTxt(e){const r=e.res||{};return `Resultado: sombras ${r.s!=null?RSL[r.s]:'—'} · luces ${r.l!=null?RSL[r.l]:'—'}`}
+function calSuggest(fid,dev){
+  const es=S.log.filter(e=>e.res&&e.dt&&!e.dt.proc&&entFid(e)===fid);
+  const se=es.filter(e=>e.res.s!=null&&e.dt.ei>0),le=es.filter(e=>e.res.l!=null&&devKey(e.dt.dev)===devKey(dev));
+  const gm=a=>2**(a.reduce((s,x)=>s+Math.log2(x),0)/a.length);
+  const eir=se.length?gm(se.map(e=>e.dt.ei*2**(e.res.s*RES_K))):null;
+  return{ei:eir?eiRound(eir):null,eir,ne:se.length,cf:le.length?gm(le.map(e=>(e.dt.cf||1)*RES_R**(-rsDev(e.res)))):null,nl:le.length};
+}
+function rsLot(){return S.log.filter(e=>e.k===DX.k).sort((a,b)=>a.h-b.h)}
+function rsRender(){
+  const L=rsLot();
+  $('rsL').innerHTML=L.map(e=>{const r=e.res||{},sg=(k,v)=>`<div class="seg s3" data-rs="${e.h}|${k}">${['-1','0','1'].map(x=>`<button data-v="${x}" aria-pressed="${v!=null&&String(v)===x}">${{'-1':'Finas','0':'Bien','1':'Densas'}[x]}</button>`).join('')}</div>`;
+    return `<div class="card rsc"><div class="rsh"><b>Chasis ${e.h}</b><small class="pcode num">${e.code||''}</small><small>${esc(e.ex||'')}</small></div><span class="lab">Sombras · partes claras del negativo</span>${sg('s',r.s)}<span class="lab">Luces · partes oscuras del negativo</span>${sg('l',r.l)}${rsVerdict(e.res)?`<p class="rsv ex">${rsVerdict(e.res)}</p>`:''}</div>`}).join('');
+  {const g=$('rsG');if(!g.dataset.init){g.open=S.lvl==='b'||!S.log.some(x=>x.res);g.dataset.init='1'}}
+  const e0=L[0];if(!e0||!e0.dt||e0.dt.proc){$('rsS').innerHTML='<p class="small">Color, diapositiva y papel: el ajuste solo se calcula para blanco y negro.</p>';return}
+  const fid=entFid(e0),f=FILMS.find(x=>x.id===fid),dev=e0.dt.dev,s=calSuggest(fid,dev),nm=f?fname(f):e0.dt.film,out=[];
+  const curEi=calEi(fid)||(f?f.iso:e0.dt.ei),curCf=calCf(fid,dev),dn=devKey(dev);
+  if(s.ne<2)out.push(`<div class="card"><p><b>EI</b> · ${nm}</p><p class="small">Marca las sombras de al menos 2 placas de esta película. Llevas ${s.ne}.</p></div>`);
+  else{const d=Math.log2(s.ei/curEi);out.push(Math.abs(Math.log2(s.eir/curEi))<0.22||s.ei===curEi?`<div class="card"><p><b>EI ${fmtN(curEi,1)}</b> · ${nm}</p><p class="small">Coincide con lo que indican tus placas. Placas marcadas: ${s.ne}.</p></div>`:`<div class="card"><p><b>EI ${fmtN(s.ei,1)}</b> en lugar de ${fmtN(curEi,1)} · ${nm}</p><p class="small">${d<0?'Falta exposición: baja el EI':'Sobra exposición: sube el EI'} (${d>0?'+':'−'}${thirds(d)}). Placas marcadas: ${s.ne}.</p><div class="chips"><button class="chip" data-cal="ei" data-v="${s.ei}">Usar EI ${fmtN(s.ei,1)}</button></div></div>`)}
+  if(s.nl<2)out.push(`<div class="card"><p><b>Revelado</b> · ${dn}</p><p class="small">Marca las luces de al menos 2 placas reveladas en ${dn}. Llevas ${s.nl}.</p></div>`);
+  else{const r=s.cf/curCf,pc=Math.round((r-1)*100);out.push(Math.abs(pc)<5?`<div class="card"><p><b>Revelado</b> · ${dn}${curCf!==1?` · ×${fmtN(curCf,2)}`:''}</p><p class="small">Coincide con lo que indican tus placas. Placas marcadas: ${s.nl}.</p></div>`:`<div class="card"><p><b>Revelado ${pc>0?'+':'−'}${Math.abs(pc)} %</b> · ${dn}</p><p class="small">${pc>0?'Falta revelado: alarga el tiempo':'Sobra revelado: acorta el tiempo'}. Placas marcadas: ${s.nl}.</p><div class="chips"><button class="chip" data-cal="dev" data-v="${Math.round(s.cf*100)/100}" data-k="${fid}|${dn}">Aplicar ${pc>0?'+':'−'}${Math.abs(pc)} %</button></div></div>`)}
+  if(calEi(fid)||curCf!==1)out.push(`<p class="small">Ajuste en uso para ${nm}: ${calEi(fid)?'EI '+fmtN(calEi(fid),1):''}${calEi(fid)&&curCf!==1?' · ':''}${curCf!==1?'revelado ×'+fmtN(curCf,2)+' en '+dn:''}. <button class="chip" data-cal="off" data-f="${fid}" data-k="${fid}|${dn}">Quitar ajuste</button></p>`);
+  $('rsS').innerHTML=`<div class="rss">${out.join('')}</div>`;
+}
+$('rsL').onclick=e=>{const b=e.target.closest('[data-v]'),g=b&&b.closest('[data-rs]');if(!g)return;const[h,k]=g.dataset.rs.split('|'),en=rsLot().find(x=>x.h===+h);if(!en)return;
+  const v=+b.dataset.v;en.res=Object.assign({},en.res);en.res[k]=en.res[k]===v?null:v;if(en.res.s==null&&en.res.l==null)delete en.res;else en.res.ts=Date.now();save();rsRender();render()};
+$('rsS').onclick=e=>{const b=e.target.closest('[data-cal]');if(!b)return;S.cal=S.cal||{};S.cal.ei=S.cal.ei||{};S.cal.dev=S.cal.dev||{};
+  if(b.dataset.cal==='ei'){const fid=entFid(rsLot()[0]);S.cal.ei[fid]=+b.dataset.v;if(film().id===fid){S.iso=+b.dataset.v;$('iso').value=fmtN(S.iso,1)}toast(`EI ${fmtN(+b.dataset.v,1)} para las próximas placas.`,false)}
+  else if(b.dataset.cal==='dev'){const v=+b.dataset.v;if(Math.abs(v-1)<0.03)delete S.cal.dev[b.dataset.k];else S.cal.dev[b.dataset.k]=v;toast('Revelado ajustado para las próximas placas.',false)}
+  else{delete S.cal.ei[b.dataset.f];delete S.cal.dev[b.dataset.k];if(film().id===b.dataset.f){S.iso=film().iso;$('iso').value=fmtN(S.iso,1)}toast('Ajuste quitado.',false)}
+  save();rsRender();render()};
+/* Vídeos de ayuda (nivel Principiante): un archivo por idioma junto a la app */
+function vidOpen(name){const v=$('vEl');v.src=`videos/${name}-${LANG}.mp4`;$('vov').hidden=false;try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function vidClose(){const v=$('vEl');try{v.pause()}catch(e){}v.removeAttribute('src');v.load();$('vov').hidden=true}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(b)vidOpen(b.dataset.vid)});
+$('vX').onclick=vidClose;$('vov').onclick=e=>{if(e.target===$('vov'))vidClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vov').hidden)vidClose()});
 $('rvTab').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;DX.tab=b.dataset.t;dxRender()};
 $('dxAg').onchange=e=>{DX.ag=e.target.value;DX.aw=-1;dxClock()};
 $('dxMd').onchange=e=>{if(dxBusy())return;DX.info.dm=e.target.value;DX.ag=dxAgDef(DX.info);if(DX.st==='done')DX.st='idle';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s;dxRender()};
@@ -1878,7 +2112,7 @@ function chBuild(){
     else if(g.id==='pre')b={h:chRes([[V,'agua a 20 °C']])+`<p class="small">Jobo lo recomienda en rotación; Kodak y Jobo lo desaconsejan con XTOL. El agua puede salir teñida: es la capa antihalo y es normal.</p>`,t:`Prelavado: ${mlf(V)} de agua, ${clk(g.s)}`};
     else if(g.id==='wash')b={h:`<p class="small">Agua a la misma temperatura que los demás baños. Sin clarificador, Ilford propone llenar el tanque e invertirlo 5 veces, vaciar; llenar e invertir 10 veces, vaciar; y llenar e invertir 20 veces, vaciar.</p>`,t:`Lavado final: agua, ${clk(g.s)}`};
     else if(CHP[g.id])b=chBath(g.id,V,ch);else return;
-    k++;cards.push(`<div class="card chb"><div class="chh"><b>${k}. ${g.n}</b><span>${clk(g.s)}</span></div><p class="chq"><b>Qué es:</b> ${CHQ[g.id]}</p>${b.h}</div>`);txt.push(`${k}. ${b.t}`);
+    k++;cards.push(`<div class="card chb"><div class="chh"><b>${k}. ${g.n}</b><span>${clk(g.s)}</span></div><p class="chq ex"><b>Qué es:</b> ${CHQ[g.id]}</p>${b.h}</div>`);txt.push(`${k}. ${b.t}`);
     if(DX.info.proc)return;
   });
   return{h:cards.join(''),t:`Química para chasis ${DX.hs.join(', ')} (${mlf(V)} por baño)\n`+txt.join('\n')};
@@ -1986,7 +2220,9 @@ function isoSync(){const cur=num(S.iso),d=$('isoD');let i=isoList.findIndex(v=>M
   isoMark(i);d.setAttribute('aria-valuetext','ISO '+fmtN(cur,1));d.setAttribute('aria-valuenow',cur);
   const h=ish();if(Math.abs(d.scrollTop-i*h)>2&&!d.matches(':active')){isoLock=true;d.scrollTop=i*h;setTimeout(()=>isoLock=false,80)}}
 function isoPick(i){i=Math.max(0,Math.min(isoList.length-1,i));const v=isoList[i];if(Math.abs(v-num(S.iso))>1e-6){S.iso=v;$('iso').value=fmtN(v,1);render()}else isoSync()}
-$('isoD').addEventListener('scroll',()=>{if(isoLock)return;const d=$('isoD'),h=ish();isoMark(Math.round(d.scrollTop/h));clearTimeout(isoT);isoT=setTimeout(()=>isoPick(Math.round(d.scrollTop/ish())),140)},{passive:true});
+/* al ocultarse la pantalla el tambor vuelve arriba y dispara un desplazamiento: se ignora si no está a la vista */
+const isoVis=()=>{const d=$('isoD');return d.offsetParent!==null&&d.clientHeight>0};
+$('isoD').addEventListener('scroll',()=>{if(isoLock||!isoVis())return;const d=$('isoD'),h=ish();isoMark(Math.round(d.scrollTop/h));clearTimeout(isoT);isoT=setTimeout(()=>{if(isoVis())isoPick(Math.round(d.scrollTop/ish()))},140)},{passive:true});
 $('isoD').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)$('isoD').scrollTo({top:+it.dataset.i*ish(),behavior:'smooth'})});
 document.querySelector('.isobtn').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=isoList.findIndex(v=>Math.abs(v-num(S.iso))<1e-6);isoPick(i+ +b.dataset.d)};
 window.addEventListener('resize',()=>isoSync());
@@ -1995,6 +2231,13 @@ function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dial
 const setLook=v=>{S.look=v;document.documentElement.classList.toggle('ana',v==='ana');[...$('lookSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===v));save();anaSync();lcdDraw();isoSync()};
 const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)location.replace(LANGF[l])};
 $('langSeg').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)};
+const LVN={b:'Explicaciones abiertas y vídeos de ayuda en cada pantalla.',i:'Explicaciones en texto, sin vídeos.',p:'Solo controles y avisos imprescindibles. El «?» de arriba muestra las explicaciones.'};
+const setLv=(v,init)=>{S.lvl=v;const r=document.documentElement;['b','i','p'].forEach(k=>r.classList.toggle('lv-'+k,k===v));
+  [...$('lvSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===v));$('lvNote').textContent=LVN[v];
+  $('exBtn').hidden=v!=='p';if(v!=='p'){r.classList.remove('exon');$('exBtn').setAttribute('aria-pressed','false')}
+  document.querySelectorAll('details.gb').forEach(d=>{if(v==='b')d.open=true;else if(!init)d.open=false});save()};
+$('lvSeg').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)setLv(b.dataset.lv)};
+$('exBtn').onclick=()=>{const on=document.documentElement.classList.toggle('exon');$('exBtn').setAttribute('aria-pressed',on)};
 $('lookSeg').onclick=e=>{const b=e.target.closest('[data-look]');if(b)setLook(b.dataset.look)};
 /* Tamaño de letra propio: la app ignora el del móvil (text-size-adjust:none) y, si aun así el sistema agranda el texto, lo compensa */
 let TSK=1;
@@ -2038,15 +2281,15 @@ $('rcP').oninput=e=>{const v=num(e.target.value);if(v>=1&&v<=3)rcSet({p:v})};
 /* Arranque en la última pantalla usada */
 {S.seq=Math.max(S.seq||0,...S.log.map(e=>+e.code||0));S.log.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(e=>{if(!e.code)e.code=p5(++S.seq)})}
 isoBuild();
-$('zRd').addEventListener('toggle',()=>{S.zrdO=$('zRd').open;render(1)});
 setRed(!!S.red);
-if(LANG!=='es')S.lang=LANG;else if(!S.lang&&/^ro/i.test(navigator.language||''))S.lang='ro';
+if(LANG!=='es')S.lang=LANG;else if(!S.lang){const nl=(navigator.language||'es').toLowerCase();S.lang=!FRESH?'es':/^ro/.test(nl)?'ro':/^(es|ca|gl|eu)\b/.test(nl)?'es':'en'}
 if(S.lang&&S.lang!==LANG&&LANGF[S.lang]){save();location.replace(LANGF[S.lang])}
 [...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
-setLook(S.look==="dig"?"dig":"ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
+setLv(S.lvl,true);setLook(S.look==="dig"?"dig":"ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
 if(S.step===REV)S.step=LAST;
 document.querySelectorAll('.scr').forEach(s=>s.hidden=+s.dataset.s!==S.step);
 render();
+{const r=sessionStorage.getItem('expgf.rest');if(r!=null){sessionStorage.removeItem('expgf.rest');let prev=null;try{prev=localStorage.getItem(LS+'.antes')}catch(e){}if(prev)undo={s:prev,zi:ZI,pt:zPt,hi:zHi};toast(`Copia restaurada. Chasis en el cuaderno: ${S.log.length}.`,!!prev)}}
 
 }
 </script>
