@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Expunere pentru format mare</title>
+<meta name="claude:search" content="Calculator de expunere pentru aparat de format mare: alegi filmul, măsori lumina pe zone și adună burduful, filtrele și reciprocitatea, cu temporizator, developare și caiet de casete. Ecrane întunecate cu discuri analogice, în cinci pași. Asemănător unei aplicații de exponometru sau de timpi de developare.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Jost:wght@400;500;600&family=Oswald:wght@400;500&family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/fontsource-dseg7-classic/5.3.0/index.css" rel="stylesheet">
@@ -56,6 +57,7 @@ button{cursor:pointer}
 .sw[aria-checked=true] i{transform:translateX(22px);background:var(--on)}
 .seg.s4{grid-template-columns:repeat(4,1fr)}
 .tsn{color:var(--dim);font-size:calc(13px*var(--fs))}
+.ver{margin-left:6px;font-size:calc(12px*var(--fs));font-weight:500;color:var(--dim);letter-spacing:.02em;vertical-align:super}
 .vidb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;border-radius:14px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;font-size:calc(16px*var(--fs))}
 .vidb svg{width:22px;height:22px}
 .vov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px}
@@ -84,7 +86,7 @@ button{cursor:pointer}
 .ico svg,.bri svg{width:22px;height:22px}
 .steps{max-width:600px;margin:6px auto 0;display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
 .steps::-webkit-scrollbar{display:none}
-.steps button{flex:1 0 auto;min-width:52px;height:44px;border:0;background:none;padding:0 3px;display:flex;flex-direction:column;justify-content:center;gap:5px;color:var(--dim);font-size:calc(13px*var(--fs));line-height:1}
+.steps button{flex:1 0 auto;min-width:52px;height:44px;border:0;background:none;padding:0 3px;display:flex;flex-direction:column;justify-content:center;gap:5px;color:var(--dim);font-size:min(calc(13px*var(--fs)),3.4vw);line-height:1}
 .steps i{display:block;height:5px;border-radius:3px;background:var(--line)}
 .steps span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .steps .done i{background:var(--acc)}
@@ -98,7 +100,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div class="row">
-    <div class="brand">Exposición GF<small>Plăci 4×5 · 5×7 · 8×10</small></div>
+    <div class="brand">Exposición GF<span class="ver" id="verT"></span><small>Plăci 4×5 · 5×7 · 8×10</small></div>
     <div class="ctl">
       <button class="ico exb" id="exBtn" aria-pressed="false" aria-label="Arată explicațiile" title="Arată explicațiile" hidden>?</button>
       <button class="ico" id="setBtn" aria-expanded="false" aria-controls="setP" aria-label="Setări de ecran" title="Setări de ecran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
@@ -225,6 +227,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 
 <section class="scr" data-s="0" id="s0">
   <div class="sh"><h2>Material</h2><button class="clr" data-clr="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Șterge opțiunile</button></div>
+  <button class="vidb vid" data-vid="app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Video: cum funcționează aplicația</button>
   <p class="h ex">Filmul sau foaia de hârtie încărcată în casetă.</p>
   <span class="lab">Casetă<span class="ex"> (numărul de pe spate). Cele marcate cu punct sunt deja în caiet: atinge-le pentru a le vedea.</span></span>
   <div class="hold" id="holdC"></div>
@@ -244,6 +247,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 
 <section class="scr" data-s="1" id="s1" hidden>
   <div class="sh"><h2>Măsurare</h2><button class="clr" data-clr="1,2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Șterge opțiunile</button></div>
+  <button class="vidb vid" data-vid="luz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Video: măsurarea luminii</button>
   <div class="seg s3 mmseg" id="mmSeg"><button data-m="avg">Medie</button><button data-m="pt">Un punct</button><button data-m="sh">Umbră și lumină</button></div>
   <p class="h ex" id="metH"></p>
   <div class="zbanner" id="mZ" hidden></div>
@@ -400,6 +404,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 
 <section class="scr" data-s="2" id="s2" hidden>
   <div class="sh"><h2>Corecții</h2><button class="clr" data-clr="3,4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Șterge opțiunile</button></div>
+  <button class="vidb vid" data-vid="tiempo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Video: de ce crește timpul</button>
   <p class="h ex">Burduful și filtrele prelungesc expunerea. La infinit și fără filtre nu schimbă nimic.</p>
   <h3 class="t">Burduf</h3>
   <p class="small ex" style="margin:0 0 10px">La focalizare aproape, lumina se distribuie pe o suprafață mai mare: factor = (extensie ÷ focală)².</p>
@@ -980,6 +985,7 @@ const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
 
+const APPV='1.1';
 const LANG='ro',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placă','Măsurare','Corecții','Expunere','Fișă'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1744,7 +1750,7 @@ function pdfCuaderno(){
     for(let ly=ny-27,k=0;ly>yt-chh+9&&k<6;ly-=16,k++)L(x0+10,ly,x0+cw-10,ly,0.82,0.4);
   });
   /* pie con número de página */
-  pages.forEach((p,i)=>{ops=p;T(M,16,'Exposición GF',7,false,0.5);TR(PW-M,16,`pagina ${i+1} din ${pages.length}`,7,false,0.5)});
+  pages.forEach((p,i)=>{ops=p;T(M,16,'Exposición GF v'+APPV,7,false,0.5);TR(PW-M,16,`pagina ${i+1} din ${pages.length}`,7,false,0.5)});
   /* ensamblado del archivo */
   const objs=['<< /Type /Catalog /Pages 2 0 R >>',null,`<< /Type /Font /Subtype /Type1 /BaseFont /${PDFM?'Courier':'Helvetica'} /Encoding /WinAnsiEncoding >>`,`<< /Type /Font /Subtype /Type1 /BaseFont /${PDFM?'Courier-Bold':'Helvetica-Bold'} /Encoding /WinAnsiEncoding >>`],kids=[];
   pages.forEach(p=>{const st=p.join('\n');objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const cn=objs.length;objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cn} 0 R >>`);kids.push(objs.length+' 0 R')});
@@ -1788,7 +1794,7 @@ function bkRender(){
 }
 async function bkExport(){
   const c=JSON.parse(JSON.stringify(S));delete c.tmr;
-  const now=Date.now(),data={app:BKAPP,tipo:'copia',v:1,fecha:new Date(now).toISOString(),chasis:S.log.length,S:c};
+  const now=Date.now(),data={app:BKAPP,tipo:'copia',v:1,appv:APPV,fecha:new Date(now).toISOString(),chasis:S.log.length,S:c};
   const bytes=new TextEncoder().encode(JSON.stringify(data,null,1));
   if(await fileOut(bytes,`exposicion-gf-copie-${ymd()}.json`,'application/json','Exposición GF','Copia de siguranță a fost salvată.','Copia nu a putut fi salvată.')){S.bk=now;save();bkRender()}
 }
@@ -2229,7 +2235,7 @@ window.addEventListener('resize',()=>isoSync());
 $('isoD').addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-num(S.iso))<1e-6);isoPick(i+k)});
 function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dialDraw(id)});gaugeDraw()}
 const setLook=v=>{S.look=v;document.documentElement.classList.toggle('ana',v==='ana');[...$('lookSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===v));save();anaSync();lcdDraw();isoSync()};
-const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)location.replace(LANGF[l])};
+const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)(window.gfLeave||(x=>location.replace(LANGF[x])))(l)};
 $('langSeg').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)};
 const LVN={b:'Explicații deschise și videoclipuri de ajutor pe fiecare ecran.',i:'Explicații în text, fără videoclipuri.',p:'Doar comenzi și avertizări esențiale. «?» de sus arată explicațiile.'};
 const setLv=(v,init)=>{S.lvl=v;const r=document.documentElement;['b','i','p'].forEach(k=>r.classList.toggle('lv-'+k,k===v));
@@ -2285,11 +2291,31 @@ setRed(!!S.red);
 if(LANG!=='es')S.lang=LANG;else if(!S.lang){const nl=(navigator.language||'es').toLowerCase();S.lang=!FRESH?'es':/^ro/.test(nl)?'ro':/^(es|ca|gl|eu)\b/.test(nl)?'es':'în'}
 if(S.lang&&S.lang!==LANG&&LANGF[S.lang]){save();location.replace(LANGF[S.lang])}
 [...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
-setLv(S.lvl,true);setLook(S.look==="dig"?"dig":"ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
+$('verT').textContent='v'+APPV;setLv(S.lvl,true);setLook(S.look==="dig"?"dig":"ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
 if(S.step===REV)S.step=LAST;
 document.querySelectorAll('.scr').forEach(s=>s.hidden=+s.dataset.s!==S.step);
 render();
 {const r=sessionStorage.getItem('expgf.rest');if(r!=null){sessionStorage.removeItem('expgf.rest');let prev=null;try{prev=localStorage.getItem(LS+'.antes')}catch(e){}if(prev)undo={s:prev,zi:ZI,pt:zPt,hi:zHi};toast(`Copie restaurată. Casete în caiet: ${S.log.length}.`,!!prev)}}
+
+/* Botón atrás de Android con la app instalada: cierra el vídeo o los ajustes, o vuelve un paso.
+   En Placa avisa, y la segunda pulsación sale de la app. */
+(function(){
+  if(!history.pushState||(S.lang&&S.lang!==LANG&&LANGF[S.lang]))return;
+  let trapped=false,leaving=null;
+  const trap=()=>{if(trapped)return;try{history.pushState({gf:1},'');trapped=true}catch(e){}};
+  try{history.replaceState({gf:0},'')}catch(e){}
+  trap();
+  document.addEventListener('click',trap,true);
+  addEventListener('popstate',()=>{
+    trapped=false;
+    if(leaving){const l=leaving;leaving=null;location.replace(LANGF[l]);return}
+    if(!$('vov').hidden){vidClose();trap();return}
+    if(!$('setP').hidden){setOpen(false);trap();return}
+    if(S.step>0){go(S.step-1);trap();return}
+    toast('Apasă înapoi încă o dată ca să ieși',false);
+  });
+  window.gfLeave=l=>{if(trapped){leaving=l;history.back()}else location.replace(LANGF[l])};
+})();
 
 }
 </script>
