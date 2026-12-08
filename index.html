@@ -330,6 +330,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .zcard{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .zcard p{margin:0}
 #s1[data-m="avg"] [data-mm]:not([data-mm~="avg"]),#s1[data-m="pt"] [data-mm]:not([data-mm~="pt"]),#s1[data-m="sh"] [data-mm]:not([data-mm~="sh"]){display:none!important}
+#s1[data-m="sh"] .grid2>.fld:has(#zHt){grid-column:1/-1}
 #zRd>summary{display:none}
 .mmseg{margin:0 0 10px}
 .mmseg button{line-height:1.15}
@@ -361,7 +362,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <p class="small ex" data-mm="pt" style="margin:0 0 10px">Con las lecturas de sombra y alta luz se calcula solo. Si no, toca una alta luz en la foto o escribe cuántos pasos está por encima del punto colocado.</p>
     <div class="grid2">
       <label class="fld" data-mm="pt"><span>Alta luz sobre el punto (pasos)</span><input class="in num" id="zDh" inputmode="decimal" placeholder="—"></label>
-      <label class="fld"><span>La quieres en</span><span class="sel"><select id="zHt" class="num"></select></span></label>
+      <label class="fld"><span>Alta luz: la quieres en</span><span class="sel"><select id="zHt" class="num"></select></span></label>
     </div>
     <div class="card zcard"><div class="zbig num" id="zN">—</div><p id="zNT"></p></div>
     </div>
@@ -381,8 +382,9 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <ol>
         <li>A 1/15, la sombra pide f/8 y la alta luz f/64: 6 pasos de diferencia.</li>
         <li>Colocas la sombra en III, así que la alta luz cae en IX.</li>
-        <li>La quieres en VIII: hace falta N−1.</li>
+        <li>Quieres la alta luz en VIII: hace falta N−1.</li>
         <li>En exposiciones largas suma el contraste extra que da la reciprocidad.</li>
+        <li>Si hiciera falta más de N+2 o de N−2, se queda en el límite y te dice a qué zona mover la sombra.</li>
         <li>En Ficha lo pasa a minutos: ÷1,4 por cada paso de N− y ×1,4 por cada paso de N+. HC-110 B a 6:30 en N−1 queda en unos 4:39.</li>
       </ol>
       <p><b>Solo funciona si mides sombra y alta luz.</b> Sin las dos lecturas, la app deja el revelado en N.</p>
@@ -390,7 +392,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <ul>
         <li><b>Contacto o papel de grado fijo:</b> úsalo siempre, con N− y con N+. A tamaño 1:1 el grano no importa y en la copia corriges poco. Calibra el tiempo N positivando por contacto: suele pedir algo más que el tiempo del fabricante.</li>
         <li><b>Ampliadora con multigrado:</b> útil igualmente. Así los filtros te sirven para afinar, no para rescatar negativos.</li>
-        <li><b>Escáner:</b> sobre todo N−. Pon «La quieres en» VII½ o VII para tener un negativo algo más suave; el contraste lo subes en el ordenador. N+ casi nunca hace falta.</li>
+        <li><b>Escáner:</b> sobre todo N−. Pon «Alta luz: la quieres en» VII½ o VII para tener un negativo algo más suave; el contraste lo subes en el ordenador. N+ casi nunca hace falta.</li>
         <li><b>Si vas a copiar y también escanear:</b> revela pensando en la copia. Un negativo que copia bien se escanea sin problema.</li>
         <li><b>Procesos alternativos</b> (platino-paladio, papel salado): piden negativos mucho más densos, a menudo el equivalente a N+2 o más. Calibra un tiempo propio para ese proceso.</li>
       </ul>

@@ -330,6 +330,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .zcard{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .zcard p{margin:0}
 #s1[data-m="avg"] [data-mm]:not([data-mm~="avg"]),#s1[data-m="pt"] [data-mm]:not([data-mm~="pt"]),#s1[data-m="sh"] [data-mm]:not([data-mm~="sh"]){display:none!important}
+#s1[data-m="sh"] .grid2>.fld:has(#zHt){grid-column:1/-1}
 #zRd>summary{display:none}
 .mmseg{margin:0 0 10px}
 .mmseg button{line-height:1.15}
@@ -361,7 +362,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <p class="small ex" data-mm="pt" style="margin:0 0 10px">Cu citirile de umbră și lumină înaltă se calculează singur. Altfel, atinge o lumină înaltă în fotografie sau scrie câte trepte este deasupra punctului plasat.</p>
     <div class="grid2">
       <label class="fld" data-mm="pt"><span>Lumina înaltă peste punct (trepte)</span><input class="in num" id="zDh" inputmode="decimal" placeholder="—"></label>
-      <label class="fld"><span>O vrei în</span><span class="sel"><select id="zHt" class="num"></select></span></label>
+      <label class="fld"><span>Lumina înaltă: o vrei în</span><span class="sel"><select id="zHt" class="num"></select></span></label>
     </div>
     <div class="card zcard"><div class="zbig num" id="zN">—</div><p id="zNT"></p></div>
     </div>
@@ -381,8 +382,9 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <ol>
         <li>La 1/15, umbra cere f/8 și lumina înaltă f/64: 6 trepte diferență.</li>
         <li>Plasezi umbra în III, deci lumina înaltă cade în IX.</li>
-        <li>O vrei în VIII: e nevoie de N−1.</li>
+        <li>Vrei lumina înaltă în VIII: e nevoie de N−1.</li>
         <li>La expuneri lungi adaugă contrastul suplimentar dat de reciprocitate.</li>
+        <li>Dacă ar fi nevoie de mai mult de N+2 sau N−2, rămâne la limită și îți spune în ce zonă să muți umbra.</li>
         <li>În Fișă îl transformă în minute: ÷1,4 pentru fiecare treaptă de N− și ×1,4 pentru fiecare treaptă de N+. HC-110 B la 6:30 în N−1 rămâne la circa 4:39.</li>
       </ol>
       <p><b>Funcționează doar dacă măsori umbra și lumina înaltă.</b> Fără cele două citiri, aplicația lasă developarea în N.</p>
@@ -390,7 +392,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <ul>
         <li><b>Contact sau hârtie cu gradație fixă:</b> folosește-l mereu, cu N− și cu N+. La 1:1 granulația nu contează, iar la copiere corectezi puțin. Calibrează timpul N făcând copii prin contact: de obicei cere ceva mai mult decât timpul producătorului.</li>
         <li><b>Aparat de mărit cu hârtie multigrad:</b> util la fel. Astfel filtrele îți servesc pentru reglaj fin, nu pentru a salva negative.</li>
-        <li><b>Scaner:</b> mai ales N−. Pune «O vrei în» la VII½ sau VII pentru un negativ ceva mai moale; contrastul îl urci pe calculator. N+ nu e aproape niciodată necesar.</li>
+        <li><b>Scaner:</b> mai ales N−. Pune «Lumina înaltă: o vrei în» la VII½ sau VII pentru un negativ ceva mai moale; contrastul îl urci pe calculator. N+ nu e aproape niciodată necesar.</li>
         <li><b>Dacă vei copia și vei și scana:</b> developează gândindu-te la copie. Un negativ care se copiază bine se scanează fără probleme.</li>
         <li><b>Procese alternative</b> (platină-paladiu, hârtie sărată): cer negative mult mai dense, adesea echivalentul lui N+2 sau mai mult. Calibrează un timp propriu pentru acel proces.</li>
       </ul>

@@ -330,6 +330,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .zcard{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
 .zcard p{margin:0}
 #s1[data-m="avg"] [data-mm]:not([data-mm~="avg"]),#s1[data-m="pt"] [data-mm]:not([data-mm~="pt"]),#s1[data-m="sh"] [data-mm]:not([data-mm~="sh"]){display:none!important}
+#s1[data-m="sh"] .grid2>.fld:has(#zHt){grid-column:1/-1}
 #zRd>summary{display:none}
 .mmseg{margin:0 0 10px}
 .mmseg button{line-height:1.15}
@@ -361,7 +362,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <p class="small ex" data-mm="pt" style="margin:0 0 10px">With shadow and highlight readings it is calculated automatically. Otherwise, tap a highlight in the photo or type how many stops it is above the placed point.</p>
     <div class="grid2">
       <label class="fld" data-mm="pt"><span>Highlight above the point (stops)</span><input class="in num" id="zDh" inputmode="decimal" placeholder="—"></label>
-      <label class="fld"><span>You want it in</span><span class="sel"><select id="zHt" class="num"></select></span></label>
+      <label class="fld"><span>Highlight: you want it in</span><span class="sel"><select id="zHt" class="num"></select></span></label>
     </div>
     <div class="card zcard"><div class="zbig num" id="zN">—</div><p id="zNT"></p></div>
     </div>
@@ -381,8 +382,9 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <ol>
         <li>At 1/15, the shadow reads f/8 and the highlight f/64: 6 stops apart.</li>
         <li>You place the shadow in III, so the highlight falls in IX.</li>
-        <li>You want it in VIII: N−1 is needed.</li>
+        <li>You want the highlight in VIII: it needs N−1.</li>
         <li>In long exposures it adds the extra contrast that reciprocity brings.</li>
+        <li>If it would need more than N+2 or N−2, it stays at the limit and tells you which zone to move the shadow to.</li>
         <li>In Record it converts it to minutes: ÷1.4 for each step of N− and ×1.4 for each step of N+. HC-110 B at 6:30 in N−1 ends up at about 4:39.</li>
       </ol>
       <p><b>Only works if you meter shadow and highlight.</b> Without both readings, the app leaves development at N.</p>
@@ -390,7 +392,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       <ul>
         <li><b>Contact print or graded paper:</b> use it always, with N− and with N+. At 1:1 grain doesn’t matter and you correct little in the print. Calibrate the N time by contact printing: it usually needs a bit more than the manufacturer’s time.</li>
         <li><b>Enlarger with multigrade:</b> useful anyway. That way filters help you fine-tune, not rescue negatives.</li>
-        <li><b>Scanner:</b> mostly N−. Set «You want it in» to VII½ or VII for a somewhat softer negative; you add contrast on the computer. N+ is almost never needed.</li>
+        <li><b>Scanner:</b> mostly N−. Set «Highlight: you want it in» to VII½ or VII for a somewhat softer negative; you add contrast on the computer. N+ is almost never needed.</li>
         <li><b>If you will print and also scan:</b> develop with the print in mind. A negative that prints well scans without problems.</li>
         <li><b>Alternative processes</b> (platinum-palladium, salt paper): they need much denser negatives, often the equivalent of N+2 or more. Calibrate your own time for that process.</li>
       </ul>
