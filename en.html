@@ -974,7 +974,7 @@ const FILMS=[
  {id:'f200',mk:'Foma',n:'Fomapan 200 Creative (Arista EDU 200)',iso:200,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,3],[10,90],[100,1800]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
  {id:'f400',mk:'Foma',n:'Fomapan 400 Action (Arista EDU 400)',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
  {id:'r320',mk:'Foma',n:'Retropan 320 Soft',iso:320,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'fomac',est:1},
- {id:'fo400',mk:'Foma',n:'Ortho 400',iso:400,t:'bn',s:'ortho',fm:'4x5 5x7 8x10 9x12 13x18',r:GEN,src:'gen',note:'Orthochromatic: can be loaded under a dark red safelight.'},
+ {id:'fo400',mk:'Foma',n:'Ortho 400',iso:400,t:'bn',s:'ortho',fm:'4x5 5x7 8x10 9x12 13x18',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'foma',note:'Orthochromatic: Foma allows an orange safelight (585 nm or longer), brief and indirect. Never green.'},
  {id:'velvia',mk:'Fujifilm',n:'Velvia 100',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[60,60],[120,151.2],[240,339.4],[480,762]]},src:'fuv',cc:[120,'CC2.5M from 2 min'],note:'In sheets only outside the US and with irregular stock.'},
  {id:'provia',mk:'Fujifilm',n:'Provia 100F',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[128,128],[240,302.4]]},src:'fup',cc:[240,'CC2.5G at 4 min; Fuji does not recommend 8 min'],note:'Irregular stock.'},
  {id:'cs400',mk:'CineStill',n:'400D',iso:400,t:'color',s:'color',fm:'4x5',r:{p:1.3},src:'cs'},
@@ -987,14 +987,14 @@ const FILMS=[
  {id:'shd100',mk:'Lucky',g:'Lucky Film',n:'SHD 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'shd400',mk:'Lucky',g:'Lucky Film',n:'SHD 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'lke6',mk:'Lucky',g:'Lucky Film',n:'E-6 Slide 100 (FuLeKangSong 100)',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:GEN,src:'gen'},
- {id:'washw',mk:'Washi',g:'Film Washi',n:'W (on paper)',iso:25,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Orthochromatic: can be loaded under a red safelight.'},
- {id:'washk',mk:'Washi',g:'Film Washi',n:'K (on paper)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
- {id:'washg',mk:'Washi',g:'Film Washi',n:'G (X-ray, double emulsion)',iso:80,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'X-ray film with emulsion on both sides.'},
+ {id:'washw',mk:'Washi',g:'Film Washi',n:'W (on paper)',iso:25,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Orthochromatic: red safelight (575 nm). The EI depends on the developer (3 to 25, see Development): in direct sun use the high value, in diffuse light the low one.'},
+ {id:'washk',mk:'Washi',g:'Film Washi',n:'K (on paper)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Panchromatic: handle it in total darkness.'},
+ {id:'washg',mk:'Washi',g:'Film Washi',n:'G (X-ray, double emulsion)',iso:80,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'X-ray film with emulsion on both sides. Red safelight (575 nm).'},
  {id:'rlp100',mk:'Reflx Lab',g:'Reflx Lab / Lucky',n:'Pro 100',iso:100,t:'color',s:'color',fm:'4x5 5x7 8x10',r:GEN,src:'gen',full:1},
  {id:'fortc200',mk:'Fortuna',g:'Reflx Lab / Lucky',n:'C200 (Lucky Color C200)',iso:200,t:'color',s:'color',fm:'4x5',r:GEN,src:'gen',full:1},
  {id:'catx80',mk:'CatLABS',n:'X Film 80 Mk II',iso:80,t:'bn',s:'pan',fm:'4x5 8x10',r:GEN,src:'gen'},
  {id:'ast100',mk:'Astrum',g:'Astrum / Svema',n:'Foto 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
- {id:'ast400',mk:'Astrum',g:'Astrum / Svema',n:'Foto 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'ast400',mk:'Astrum',g:'Astrum / Svema',n:'Foto 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Users say it performs below ISO 400: run a test.'},
  {id:'ast200',mk:'Astrum',g:'Astrum / Svema',n:'Foto 200',iso:200,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'astfn64',mk:'Astrum',g:'Astrum / Svema',n:'FN-64',iso:64,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'astir',mk:'Astrum',g:'Astrum / Svema',n:'Infrared',iso:400,t:'bn',s:'ir',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Approximate ISO. With an infrared filter, run tests.'},
@@ -1015,7 +1015,7 @@ const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
 
-const APPV='1.3';
+const APPV='1.4';
 const LANG='en',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Sheet','Metering','Corrections','Exposure','Record'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1445,9 +1445,16 @@ const DEV={
  rpx25:{s:'rol',d:[['R09 / Rodinal 1+25',6],['Rollei Supergrain 1+12',5.5],['Tetenal Ultrafin Plus 1+4',5]]},
  ro25:{s:'rol',d:[['R09 Spezial 1+31',6],['ID-11 1+1',8],['D-76 1+1',8],['Perceptol stock',10],['T-Max 1+4',7],['Spur Acurol-N 1+70',11]]},
  rir:{s:'rol',d:[['Rollei Supergrain 1+12',7],['R09 / Rodinal 1+25',10.5],['R09 / Rodinal 1+50',22],['ID-11 / D-76 stock',10.83],['XTOL 1+1',17],['Perceptol 1+1',10]]},
- gp3:{s:'sh',d:[['D-76 stock',9],['D-76 1+1',14],['Ilfosol 3 1+9',8],['XTOL stock',7.5],['XTOL 1+1',10]]}
+ gp3:{s:'sh',d:[['D-76 stock',9],['D-76 1+1',14],['Ilfosol 3 1+9',8],['XTOL stock',7.5],['XTOL 1+1',10]]},
+ fo400:{s:'foma',d:[['Fomadon P',[9.5,10.5]],['Fomadon LQN 1+10',[8.5,10]],['Fomadon R09 1+50',[10,12]],['Fomadon Excel',7],['XTOL stock',7],['ID-11 / D-76 stock',[7,8]],['Microphen stock',[8,9]],['Perceptol stock',[9,10]],['Ultrafin Plus 1+4',[7,8]],['Ultrafin Liquid 1+20',[13,14.5]]]},
+ shd100:{s:'lk1',d:[['D-76 / LK HB-17',5],['D-76 1+1',12]]},
+ shd400:{s:'lk4',d:[['D-76',7]]},
+ washw:{s:'washw',d:[['Eukobrom 1+1 · EI 12–25',null,3],['PQ Universal 1+1 · EI 12–25',null,3],['PQ Universal 1+9 · EI 3–6',null,3],['HC-110 1+100 · EI 6–12',null,4],['Rodinal 1+50 · EI 3',null,4]]},
+ washk:{s:'wash',d:[['Ultrafin 1+10',8],['Rodinal 1+25',6],['D-76 1+1',7],['Ilfosol 3 1+9',5],['Ilfotec LC29 1+19',5.5]]},
+ washg:{s:'wash',d:[['Ultrafin 1+10',3.5],['D-76 1+1',4],['Rodinal 1+25',5.5],['Ilfosol 3 1+9',6],['Ilfotec LC29 1+19',6]]},
+ catx80:{s:'cat',d:[['ID-11 / D-76 stock',8],['ID-11 / D-76 1+1',11],['Rodinal 1+50',9],['XTOL 1+1',8.5],['Ilfosol 3 1+14',8],['Ilfotec DD-X 1+4',8.5],['T-Max 1+4',6.5],['Pyrocat HD 1+1+100',12]]}
 };
-const DSRC={ilf:'Ilford, data sheet: tank at 20 °C (Ilford states the curve also applies to sheet film)',ilfo:'Ilford, Ortho Plus data sheet: normal contrast, tank at 20 °C; the middle of the range is used',ktx:'Kodak F-4017: Tri-X 320 sheets at 20 °C, large tank or tray',ktm:'Kodak F-4016: T-Max sheets at 20 °C, large tank or tray',foma:'Foma, product data sheet: tank at 20 °C; the middle of the range is used',berg:'Bergger, Pancro 400 data sheet (gamma 0.70, 20 °C)',adox:'Adox: 35/120 times with −10 % for sheet film, as Adox advises (gamma 0.65)',rol:'Rollei, data sheet (20 °C)',sh:'Distributor’s guide for Shanghai 100 (20 °C)'};
+const DSRC={ilf:'Ilford, data sheet: tank at 20 °C (Ilford states the curve also applies to sheet film)',ilfo:'Ilford, Ortho Plus data sheet: normal contrast, tank at 20 °C; the middle of the range is used',ktx:'Kodak F-4017: Tri-X 320 sheets at 20 °C, large tank or tray',ktm:'Kodak F-4016: T-Max sheets at 20 °C, large tank or tray',foma:'Foma, product data sheet: tank at 20 °C; the middle of the range is used',berg:'Bergger, Pancro 400 data sheet (gamma 0.70, 20 °C)',adox:'Adox: 35/120 times with −10 % for sheet film, as Adox advises (gamma 0.65)',rol:'Rollei, data sheet (20 °C)',sh:'Distributor’s guide for Shanghai 100 (20 °C)',lk1:'Lucky, SHD100 data sheet: 5 min at 20 °C, dilution not stated; D-76 1+1 from NT Photoworks, UK distributor',lk4:'Lucky, New SHD400 data sheet: 20 °C, dilution not stated',washw:'Film Washi, W data sheet: tray with paper developer at 20 °C; the EI changes with the developer',wash:'Film Washi, data sheet (20 °C)',cat:'Reflx Lab, CatLABS X Film 80 development chart (20 °C)'};
 const DM={tank:'tank',tray:'tray',rot:'rotary'};
 const fmtMS=m=>{const s=Math.round(m*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* Kodak HC-110 para cualquier película. Dilución desde el concentrado; el tiempo es proporcional a la dilución (D ×1,25, E ×1,5, H ×2, F ×2,5 sobre B) */
@@ -1455,10 +1462,10 @@ const HCD=[['A','1+15',16],['C','1+19',20],['B','1+31',32],['D','1+39',40],['E',
 const HC={
  hp5:{b:6.5,s:'ilfhc'},fp4:{b:8,s:'ilfhc'},d100:{b:6,s:'ilfhc'},panf:{b:4,s:'ilfhc'},orth:{b:[6,8],s:'ilfhc'},
  txp:{b:4.25,t:3.25,s:'khc'},ek100:{b:9.5,t:7.5,s:'khc'},ek400:{b:8.5,t:7.5,s:'khc'},
- berg:{b:9,s:'berg'},chs:{b:5.5,k:0.9,x:{D:7,E:9},s:'adox'},rpx25:{b:5,s:'rol'},rir:{b:5,s:'rol'},gp3:{b:7.5,s:'sh'}
+ berg:{b:9,s:'berg'},chs:{b:5.5,k:0.9,x:{D:7,E:9},s:'adox'},rpx25:{b:5,s:'rol'},rir:{b:5,s:'rol'},gp3:{b:7.5,s:'sh'},catx80:{b:6.5,s:'cat'}
 };
-const HCSRC={ilfhc:'Ilford does not publish HC-110 times: its Ilfotec HC 1+31 is used, usually treated as equivalent to dilution B (approximation)',khc:'Kodak HC-110: sheets at 20 °C, large tank or tray',berg:'Bergger, Pancro 400 data sheet: dilution B',adox:'Adox: B, D and E published for 35/120, with −10 % for sheet film',rol:'Rollei, data sheet: dilution B',sh:'Distributor’s guide for Shanghai 100: 1+31'};
-const HCNO={f100:'Freestyle (Arista = Foma) marks dilution B as not recommended: the time is too short.',f200:'Freestyle (Arista = Foma) marks dilution B as not recommended: the time is too short.',f400:'Foma does not publish HC-110 times.',r320:'Foma does not publish HC-110 times.',ro25:'Rollei does not publish HC-110 times for this film.',cus:'Custom film: no published time.'};
+const HCSRC={ilfhc:'Ilford does not publish HC-110 times: its Ilfotec HC 1+31 is used, usually treated as equivalent to dilution B (approximation)',khc:'Kodak HC-110: sheets at 20 °C, large tank or tray',berg:'Bergger, Pancro 400 data sheet: dilution B',adox:'Adox: B, D and E published for 35/120, with −10 % for sheet film',rol:'Rollei, data sheet: dilution B',sh:'Distributor’s guide for Shanghai 100: 1+31',cat:'Reflx Lab, CatLABS X Film 80 chart: dilution B'};
+const HCNO={f100:'Freestyle (Arista = Foma) marks dilution B as not recommended: the time is too short.',f200:'Freestyle (Arista = Foma) marks dilution B as not recommended: the time is too short.',f400:'Foma does not publish HC-110 times.',r320:'Foma does not publish HC-110 times.',ro25:'Rollei does not publish HC-110 times for this film.',cus:'Custom film: no published time.',fo400:'Foma does not publish HC-110 times.',shd100:'Lucky does not publish HC-110 times.',shd400:'Lucky does not publish HC-110 times.',washk:'Film Washi gives HC-110 B only at 24 °C (5 min), and the app works at 20 °C.',washw:'For W, Film Washi gives HC-110 1+100 in a tray: pick it from the developer list.',washg:'Film Washi does not publish HC-110 times.',ast100:'Astrum does not publish development times.',ast200:'Astrum does not publish development times.',ast400:'Astrum does not publish development times.',astfn64:'Astrum does not publish development times.',astir:'Astrum does not publish development times.'};
 const hcR=d=>(HCD.find(x=>x[0]===d)||HCD[2])[2];
 /* Tiempo de tanque en cada dilución para una película: dato del fabricante, tu tiempo o calculado desde B */
 function hcTimes(f){
@@ -1498,7 +1505,7 @@ function devInfo(c){
     const d=D.d[Math.min(+sel,D.d.length-1)],k=D.k||1,mid=v=>Array.isArray(v)?(v[0]+v[1])/2:v;
     name=d[0];src=DSRC[D.s]+'.';
     if(S.dm==='tray'&&d[2]!=null)base=d[2];
-    else if(d[1]==null){base=d[2];note=' Kodak only gives this time for tray.'}
+    else if(d[1]==null){base=d[2];note=' The manufacturer only gives this time for tray.'}
     else{base=mid(d[1])*k*(S.dm==='tank'?1:0.85);if(S.dm!=='tank')note=' Continuous agitation: −15 % on the tank time, as Ilford advises.';if(Array.isArray(d[1]))note+=` Manufacturer range: ${fmtMS(d[1][0]*k)}–${fmtMS(d[1][1]*k)}.`}
   }
   const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Adjusted ×${fmtN(cf,2)} from your negatives.`}

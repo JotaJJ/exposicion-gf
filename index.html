@@ -974,7 +974,7 @@ const FILMS=[
  {id:'f200',mk:'Foma',n:'Fomapan 200 Creative (Arista EDU 200)',iso:200,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,3],[10,90],[100,1800]]},src:'foma',note:'Muchos usuarios encuentran esta tabla exagerada: haz una prueba.'},
  {id:'f400',mk:'Foma',n:'Fomapan 400 Action (Arista EDU 400)',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'foma',note:'Muchos usuarios encuentran esta tabla exagerada: haz una prueba.'},
  {id:'r320',mk:'Foma',n:'Retropan 320 Soft',iso:320,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'fomac',est:1},
- {id:'fo400',mk:'Foma',n:'Ortho 400',iso:400,t:'bn',s:'ortho',fm:'4x5 5x7 8x10 9x12 13x18',r:GEN,src:'gen',note:'Ortocromática: se puede cargar con luz roja oscura.'},
+ {id:'fo400',mk:'Foma',n:'Ortho 400',iso:400,t:'bn',s:'ortho',fm:'4x5 5x7 8x10 9x12 13x18',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'foma',note:'Ortocromática: Foma admite luz de seguridad naranja (585 nm o más), breve e indirecta. Nunca verde.'},
  {id:'velvia',mk:'Fujifilm',n:'Velvia 100',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[60,60],[120,151.2],[240,339.4],[480,762]]},src:'fuv',cc:[120,'CC2.5M a partir de 2 min'],note:'En placas solo fuera de EE. UU. y con existencias irregulares.'},
  {id:'provia',mk:'Fujifilm',n:'Provia 100F',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[128,128],[240,302.4]]},src:'fup',cc:[240,'CC2.5G a 4 min; Fuji no recomienda 8 min'],note:'Existencias irregulares.'},
  {id:'cs400',mk:'CineStill',n:'400D',iso:400,t:'color',s:'color',fm:'4x5',r:{p:1.3},src:'cs'},
@@ -987,14 +987,14 @@ const FILMS=[
  {id:'shd100',mk:'Lucky',g:'Lucky Film',n:'SHD 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'shd400',mk:'Lucky',g:'Lucky Film',n:'SHD 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'lke6',mk:'Lucky',g:'Lucky Film',n:'E-6 Slide 100 (FuLeKangSong 100)',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:GEN,src:'gen'},
- {id:'washw',mk:'Washi',g:'Film Washi',n:'W (sobre papel)',iso:25,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Ortocromática: se puede cargar con luz roja.'},
- {id:'washk',mk:'Washi',g:'Film Washi',n:'K (sobre papel)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
- {id:'washg',mk:'Washi',g:'Film Washi',n:'G (rayos X, doble emulsión)',iso:80,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Película de rayos X con emulsión por las dos caras.'},
+ {id:'washw',mk:'Washi',g:'Film Washi',n:'W (sobre papel)',iso:25,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Ortocromática: luz de seguridad roja (575 nm). El EI depende del revelador (de 3 a 25, míralo en Revelado): con sol directo usa el valor alto y con luz difusa el bajo.'},
+ {id:'washk',mk:'Washi',g:'Film Washi',n:'K (sobre papel)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Pancromática: manipúlala en oscuridad total.'},
+ {id:'washg',mk:'Washi',g:'Film Washi',n:'G (rayos X, doble emulsión)',iso:80,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Película de rayos X con emulsión por las dos caras. Luz de seguridad roja (575 nm).'},
  {id:'rlp100',mk:'Reflx Lab',g:'Reflx Lab / Lucky',n:'Pro 100',iso:100,t:'color',s:'color',fm:'4x5 5x7 8x10',r:GEN,src:'gen',full:1},
  {id:'fortc200',mk:'Fortuna',g:'Reflx Lab / Lucky',n:'C200 (Lucky Color C200)',iso:200,t:'color',s:'color',fm:'4x5',r:GEN,src:'gen',full:1},
  {id:'catx80',mk:'CatLABS',n:'X Film 80 Mk II',iso:80,t:'bn',s:'pan',fm:'4x5 8x10',r:GEN,src:'gen'},
  {id:'ast100',mk:'Astrum',g:'Astrum / Svema',n:'Foto 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
- {id:'ast400',mk:'Astrum',g:'Astrum / Svema',n:'Foto 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'ast400',mk:'Astrum',g:'Astrum / Svema',n:'Foto 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Usuarios dicen que rinde por debajo de ISO 400: haz una prueba.'},
  {id:'ast200',mk:'Astrum',g:'Astrum / Svema',n:'Foto 200',iso:200,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'astfn64',mk:'Astrum',g:'Astrum / Svema',n:'FN-64',iso:64,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
  {id:'astir',mk:'Astrum',g:'Astrum / Svema',n:'Infrared',iso:400,t:'bn',s:'ir',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'ISO aproximado. Con filtro infrarrojo, haz pruebas.'},
@@ -1015,7 +1015,7 @@ const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
 
-const APPV='1.3';
+const APPV='1.4';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1445,9 +1445,16 @@ const DEV={
  rpx25:{s:'rol',d:[['R09 / Rodinal 1+25',6],['Rollei Supergrain 1+12',5.5],['Tetenal Ultrafin Plus 1+4',5]]},
  ro25:{s:'rol',d:[['R09 Spezial 1+31',6],['ID-11 1+1',8],['D-76 1+1',8],['Perceptol stock',10],['T-Max 1+4',7],['Spur Acurol-N 1+70',11]]},
  rir:{s:'rol',d:[['Rollei Supergrain 1+12',7],['R09 / Rodinal 1+25',10.5],['R09 / Rodinal 1+50',22],['ID-11 / D-76 stock',10.83],['XTOL 1+1',17],['Perceptol 1+1',10]]},
- gp3:{s:'sh',d:[['D-76 stock',9],['D-76 1+1',14],['Ilfosol 3 1+9',8],['XTOL stock',7.5],['XTOL 1+1',10]]}
+ gp3:{s:'sh',d:[['D-76 stock',9],['D-76 1+1',14],['Ilfosol 3 1+9',8],['XTOL stock',7.5],['XTOL 1+1',10]]},
+ fo400:{s:'foma',d:[['Fomadon P',[9.5,10.5]],['Fomadon LQN 1+10',[8.5,10]],['Fomadon R09 1+50',[10,12]],['Fomadon Excel',7],['XTOL stock',7],['ID-11 / D-76 stock',[7,8]],['Microphen stock',[8,9]],['Perceptol stock',[9,10]],['Ultrafin Plus 1+4',[7,8]],['Ultrafin Liquid 1+20',[13,14.5]]]},
+ shd100:{s:'lk1',d:[['D-76 / LK HB-17',5],['D-76 1+1',12]]},
+ shd400:{s:'lk4',d:[['D-76',7]]},
+ washw:{s:'washw',d:[['Eukobrom 1+1 · EI 12–25',null,3],['PQ Universal 1+1 · EI 12–25',null,3],['PQ Universal 1+9 · EI 3–6',null,3],['HC-110 1+100 · EI 6–12',null,4],['Rodinal 1+50 · EI 3',null,4]]},
+ washk:{s:'wash',d:[['Ultrafin 1+10',8],['Rodinal 1+25',6],['D-76 1+1',7],['Ilfosol 3 1+9',5],['Ilfotec LC29 1+19',5.5]]},
+ washg:{s:'wash',d:[['Ultrafin 1+10',3.5],['D-76 1+1',4],['Rodinal 1+25',5.5],['Ilfosol 3 1+9',6],['Ilfotec LC29 1+19',6]]},
+ catx80:{s:'cat',d:[['ID-11 / D-76 stock',8],['ID-11 / D-76 1+1',11],['Rodinal 1+50',9],['XTOL 1+1',8.5],['Ilfosol 3 1+14',8],['Ilfotec DD-X 1+4',8.5],['T-Max 1+4',6.5],['Pyrocat HD 1+1+100',12]]}
 };
-const DSRC={ilf:'Ilford, ficha técnica: tanque a 20 °C (Ilford indica que la curva vale también para placas)',ilfo:'Ilford, ficha Ortho Plus: contraste normal, tanque a 20 °C; se usa el centro del rango',ktx:'Kodak F-4017: Tri-X 320 en hojas a 20 °C, tanque grande o bandeja',ktm:'Kodak F-4016: T-Max en hojas a 20 °C, tanque grande o bandeja',foma:'Foma, ficha del producto: tanque a 20 °C; se usa el centro del rango',berg:'Bergger, ficha Pancro 400 (gamma 0,70, 20 °C)',adox:'Adox: tiempos de 35/120 con −10 % para placas, como indica Adox (gamma 0,65)',rol:'Rollei, ficha técnica (20 °C)',sh:'Guía del distribuidor para Shanghai 100 (20 °C)'};
+const DSRC={ilf:'Ilford, ficha técnica: tanque a 20 °C (Ilford indica que la curva vale también para placas)',ilfo:'Ilford, ficha Ortho Plus: contraste normal, tanque a 20 °C; se usa el centro del rango',ktx:'Kodak F-4017: Tri-X 320 en hojas a 20 °C, tanque grande o bandeja',ktm:'Kodak F-4016: T-Max en hojas a 20 °C, tanque grande o bandeja',foma:'Foma, ficha del producto: tanque a 20 °C; se usa el centro del rango',berg:'Bergger, ficha Pancro 400 (gamma 0,70, 20 °C)',adox:'Adox: tiempos de 35/120 con −10 % para placas, como indica Adox (gamma 0,65)',rol:'Rollei, ficha técnica (20 °C)',sh:'Guía del distribuidor para Shanghai 100 (20 °C)',lk1:'Lucky, ficha SHD100: 5 min a 20 °C sin indicar la dilución; D-76 1+1 según NT Photoworks, distribuidor en Reino Unido',lk4:'Lucky, ficha New SHD400: 20 °C, sin indicar la dilución',washw:'Film Washi, ficha W: bandeja con revelador de papel a 20 °C; el EI cambia con el revelador',wash:'Film Washi, ficha técnica (20 °C)',cat:'Reflx Lab, tabla de revelado de CatLABS X Film 80 (20 °C)'};
 const DM={tank:'tanque',tray:'bandeja',rot:'rotativo'};
 const fmtMS=m=>{const s=Math.round(m*60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* Kodak HC-110 para cualquier película. Dilución desde el concentrado; el tiempo es proporcional a la dilución (D ×1,25, E ×1,5, H ×2, F ×2,5 sobre B) */
@@ -1455,10 +1462,10 @@ const HCD=[['A','1+15',16],['C','1+19',20],['B','1+31',32],['D','1+39',40],['E',
 const HC={
  hp5:{b:6.5,s:'ilfhc'},fp4:{b:8,s:'ilfhc'},d100:{b:6,s:'ilfhc'},panf:{b:4,s:'ilfhc'},orth:{b:[6,8],s:'ilfhc'},
  txp:{b:4.25,t:3.25,s:'khc'},ek100:{b:9.5,t:7.5,s:'khc'},ek400:{b:8.5,t:7.5,s:'khc'},
- berg:{b:9,s:'berg'},chs:{b:5.5,k:0.9,x:{D:7,E:9},s:'adox'},rpx25:{b:5,s:'rol'},rir:{b:5,s:'rol'},gp3:{b:7.5,s:'sh'}
+ berg:{b:9,s:'berg'},chs:{b:5.5,k:0.9,x:{D:7,E:9},s:'adox'},rpx25:{b:5,s:'rol'},rir:{b:5,s:'rol'},gp3:{b:7.5,s:'sh'},catx80:{b:6.5,s:'cat'}
 };
-const HCSRC={ilfhc:'Ilford no publica tiempos con HC-110: se usa su Ilfotec HC 1+31, que suele tratarse como equivalente de la dilución B (aproximación)',khc:'Kodak HC-110: hojas a 20 °C, tanque grande o bandeja',berg:'Bergger, ficha Pancro 400: dilución B',adox:'Adox: B, D y E publicados para 35/120, con −10 % para placas',rol:'Rollei, ficha técnica: dilución B',sh:'Guía del distribuidor de Shanghai 100: 1+31'};
-const HCNO={f100:'Freestyle (Arista = Foma) marca la dilución B como no recomendada: el tiempo sale demasiado corto.',f200:'Freestyle (Arista = Foma) marca la dilución B como no recomendada: el tiempo sale demasiado corto.',f400:'Foma no publica tiempos con HC-110.',r320:'Foma no publica tiempos con HC-110.',ro25:'Rollei no publica tiempos con HC-110 para esta película.',cus:'Película personalizada: sin tiempo publicado.'};
+const HCSRC={ilfhc:'Ilford no publica tiempos con HC-110: se usa su Ilfotec HC 1+31, que suele tratarse como equivalente de la dilución B (aproximación)',khc:'Kodak HC-110: hojas a 20 °C, tanque grande o bandeja',berg:'Bergger, ficha Pancro 400: dilución B',adox:'Adox: B, D y E publicados para 35/120, con −10 % para placas',rol:'Rollei, ficha técnica: dilución B',sh:'Guía del distribuidor de Shanghai 100: 1+31',cat:'Reflx Lab, tabla de CatLABS X Film 80: dilución B'};
+const HCNO={f100:'Freestyle (Arista = Foma) marca la dilución B como no recomendada: el tiempo sale demasiado corto.',f200:'Freestyle (Arista = Foma) marca la dilución B como no recomendada: el tiempo sale demasiado corto.',f400:'Foma no publica tiempos con HC-110.',r320:'Foma no publica tiempos con HC-110.',ro25:'Rollei no publica tiempos con HC-110 para esta película.',cus:'Película personalizada: sin tiempo publicado.',fo400:'Foma no publica tiempos con HC-110.',shd100:'Lucky no publica tiempos con HC-110.',shd400:'Lucky no publica tiempos con HC-110.',washk:'Film Washi da HC-110 B solo a 24 °C (5 min) y la app trabaja a 20 °C.',washw:'Para W, Film Washi da HC-110 1+100 en bandeja: elígelo en la lista de reveladores.',washg:'Film Washi no publica tiempos con HC-110.',ast100:'Astrum no publica tiempos de revelado.',ast200:'Astrum no publica tiempos de revelado.',ast400:'Astrum no publica tiempos de revelado.',astfn64:'Astrum no publica tiempos de revelado.',astir:'Astrum no publica tiempos de revelado.'};
 const hcR=d=>(HCD.find(x=>x[0]===d)||HCD[2])[2];
 /* Tiempo de tanque en cada dilución para una película: dato del fabricante, tu tiempo o calculado desde B */
 function hcTimes(f){
@@ -1498,7 +1505,7 @@ function devInfo(c){
     const d=D.d[Math.min(+sel,D.d.length-1)],k=D.k||1,mid=v=>Array.isArray(v)?(v[0]+v[1])/2:v;
     name=d[0];src=DSRC[D.s]+'.';
     if(S.dm==='tray'&&d[2]!=null)base=d[2];
-    else if(d[1]==null){base=d[2];note=' Kodak solo da este tiempo en bandeja.'}
+    else if(d[1]==null){base=d[2];note=' El fabricante solo da este tiempo en bandeja.'}
     else{base=mid(d[1])*k*(S.dm==='tank'?1:0.85);if(S.dm!=='tank')note=' Agitación continua: −15 % sobre el tiempo de tanque, como indica Ilford.';if(Array.isArray(d[1]))note+=` Rango del fabricante: ${fmtMS(d[1][0]*k)}–${fmtMS(d[1][1]*k)}.`}
   }
   const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Ajustado ×${fmtN(cf,2)} según tus negativos.`}
