@@ -1043,6 +1043,7 @@ const film=()=>FILMS.find(f=>f.id===S.film)||FILMS[0];
 function fmtT(t){
   if(!isFinite(t))return '—';
   if(t<0.25)return '1/'+Math.round(1/t)+' s';
+  if(t<1)return fmtN(t,2)+' s';
   if(t<10)return fmtN(t,1)+' s';
   if(t<59.5)return Math.round(t)+' s';
   if(t<3600){let m=Math.floor(t/60),s=Math.round(t-m*60);if(s===60){m++;s=0}return m+' min'+(s?' '+s+' s':'')}
