@@ -866,6 +866,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 /* Rodillo de ISO: se ven el valor elegido, el anterior y el siguiente */
 .isof>span{display:block}
 .isodw{position:relative;margin-top:2px}
+#mMeter.mT #evG,#mMeter.mT #evL{display:none!important}
 .isonotes{margin:10px 0 22px}.isonotes p{margin:0}.isonotes p+p{margin-top:8px}
 .isolk{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--dim);padding:0}
 .isolk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1206,8 +1207,11 @@ $('film').onchange=e=>{setFilm(e.target.value);buildFav();fShow();render()};
 [['tm','tm'],['nm','nm',1],['nt','nt',1],['evref','evref']].forEach(([id,k,n])=>{$(id).onchange=e=>{S[k]=n?+e.target.value:e.target.value;render()}});
 [['ev','ev'],['iso','iso'],['fl','fl','bel'],['oev','oev','fil'],['cIso','cIso'],['cP','cP']].forEach(([id,k,sk])=>{$(id).oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S[k]=v;if(sk)unskip(sk);if(id==='cIso'&&S.film==='cus'){S.iso=v;$('iso').value=fmtN(v,1)}render(1)}}});
 $('bv').oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S.bv[S.bm]=v;unskip('bel');render(1)}};
-$('mT1').onclick=()=>{S.mode='t';render()};
-$('mE1').onclick=()=>{S.mode='e';render()};
+/* Tiempo y diafragma ↔ Valor EV: la misma lectura en las dos pestañas */
+const evMeter=()=>{const t=(TL.find(x=>x[0]===S.tm)||TL[27])[1],N=2**(S.nm/6);return Math.log2(N*N/t)};
+const evRefOff=()=>S.evref==='100'?lg(mIsoV()/100):0;
+$('mT1').onclick=()=>{if(S.mode==='e'){const e=num(S.ev);if(isFinite(e)){const N=2**(S.nm/6),t=N*N/2**(e+evRefOff());S.tm=TL.reduce((a,x)=>Math.abs(lg(x[1]/t))<Math.abs(lg(a[1]/t))?x:a)[0];$('tm').value=S.tm}}S.mode='t';render()};
+$('mE1').onclick=()=>{if(S.mode==='t'){S.ev=Math.round((evMeter()-evRefOff())*10)/10;$('ev').value=fmtN(S.ev,2)}S.mode='e';render()};
 $('pre').onchange=e=>{S.pre=e.target.checked;save()};
 document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{unskip(b.dataset.un);render()});
 
@@ -1233,7 +1237,7 @@ function render(typing){
   $('favB').onclick=toggleFav;
   /* medición */
   $('mT1').setAttribute('aria-pressed',S.mode==='t');$('mE1').setAttribute('aria-pressed',S.mode==='e');
-  $('modeT').hidden=S.mode!=='t';$('modeE').hidden=S.mode!=='e';
+  $('modeT').hidden=S.mode!=='t';$('modeE').hidden=S.mode!=='e';$('mMeter').classList.toggle('mT',S.mode==='t');
   $('mZ').hidden=true;$('skZ').hidden=true;
   $('s1').dataset.m=S.mm;[...$('mmSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mm));
   $('mMeter').hidden=S.mm==='sh'&&c.zev;
@@ -1242,7 +1246,7 @@ function render(typing){
    else if(Math.abs(M-E)>1e-6)L.push('Con EV referido a ISO 100, la ISO del fotómetro no cuenta.');
    else if(Math.abs(lg(boxIso(f)/E))>0.05)L.push(`Pon tu fotómetro a ISO ${fmtN(E,1)}, el EI elegido en Placa. Si lo tienes a otra ISO, abre el candado y gira esta rueda a esa ISO.`);
    $('isoN').textContent=L.join(' ');$('isoN').hidden=!L.length}
-  $('metH').textContent=S.mm==='sh'?(c.zev?`Exposición calculada con tus lecturas: ${zRdTxt()}.`:S.z.use?'Puntual en la sombra y en la alta luz: la app calcula la exposición y el revelado (N).':'Exposición con la lectura del fotómetro. La sombra y la alta luz solo sirven para calcular el revelado (N).'):(S.mm==='avg'?'Una lectura media de la escena. ':'')+(S.mode==='t'?`Lectura sin filtros, con el fotómetro a ISO ${fmtN(num(S.iso),1)}.`:'EV sin filtros. Pon el ISO al que mides o al que expones la placa.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Con zonas: lectura puntual del punto que vas a colocar.':' Con zonas: lectura media de la escena.');
+  $('metH').textContent=S.mm==='sh'?(c.zev?`Exposición calculada con tus lecturas: ${zRdTxt()}.`:S.z.use?'Puntual en la sombra y en la alta luz: la app calcula la exposición y el revelado (N).':'Exposición con la lectura del fotómetro. La sombra y la alta luz solo sirven para calcular el revelado (N).'):(S.mm==='avg'?'Una lectura media de la escena. ':'')+(S.mode==='t'?`Lectura sin filtros, con el fotómetro a ISO ${fmtN(mIsoV(),1)}.`:'EV sin filtros, tal como lo da el fotómetro.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Con zonas: lectura puntual del punto que vas a colocar.':' Con zonas: lectura media de la escena.');
   /* reciprocidad que se aplica, visible en Medición */
   {const rr=filmR(f),ov=rOv(f),src=f.id==='cus'?['Tu exponente','']:ov&&ov.m!=='def'?['Elegida por ti','own']:est?[rr.lim&&!rr.gen?'Sin datos de reciprocidad':'Estimación','est']:['Datos del fabricante',''];
    const extra=(c.eb>0.02||Math.abs(c.fev)>0.02||Math.abs(c.zc)>0.02)?' (con zonas, fuelle y filtros)':'';

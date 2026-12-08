@@ -866,6 +866,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 /* Rodillo de ISO: se ven el valor elegido, el anterior y el siguiente */
 .isof>span{display:block}
 .isodw{position:relative;margin-top:2px}
+#mMeter.mT #evG,#mMeter.mT #evL{display:none!important}
 .isonotes{margin:10px 0 22px}.isonotes p{margin:0}.isonotes p+p{margin-top:8px}
 .isolk{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--dim);padding:0}
 .isolk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1206,8 +1207,11 @@ $('film').onchange=e=>{setFilm(e.target.value);buildFav();fShow();render()};
 [['tm','tm'],['nm','nm',1],['nt','nt',1],['evref','evref']].forEach(([id,k,n])=>{$(id).onchange=e=>{S[k]=n?+e.target.value:e.target.value;render()}});
 [['ev','ev'],['iso','iso'],['fl','fl','bel'],['oev','oev','fil'],['cIso','cIso'],['cP','cP']].forEach(([id,k,sk])=>{$(id).oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S[k]=v;if(sk)unskip(sk);if(id==='cIso'&&S.film==='cus'){S.iso=v;$('iso').value=fmtN(v,1)}render(1)}}});
 $('bv').oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S.bv[S.bm]=v;unskip('bel');render(1)}};
-$('mT1').onclick=()=>{S.mode='t';render()};
-$('mE1').onclick=()=>{S.mode='e';render()};
+/* Tiempo y diafragma ↔ Valor EV: la misma lectura en las dos pestañas */
+const evMeter=()=>{const t=(TL.find(x=>x[0]===S.tm)||TL[27])[1],N=2**(S.nm/6);return Math.log2(N*N/t)};
+const evRefOff=()=>S.evref==='100'?lg(mIsoV()/100):0;
+$('mT1').onclick=()=>{if(S.mode==='e'){const e=num(S.ev);if(isFinite(e)){const N=2**(S.nm/6),t=N*N/2**(e+evRefOff());S.tm=TL.reduce((a,x)=>Math.abs(lg(x[1]/t))<Math.abs(lg(a[1]/t))?x:a)[0];$('tm').value=S.tm}}S.mode='t';render()};
+$('mE1').onclick=()=>{if(S.mode==='t'){S.ev=Math.round((evMeter()-evRefOff())*10)/10;$('ev').value=fmtN(S.ev,2)}S.mode='e';render()};
 $('pre').onchange=e=>{S.pre=e.target.checked;save()};
 document.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{unskip(b.dataset.un);render()});
 
@@ -1233,7 +1237,7 @@ function render(typing){
   $('favB').onclick=toggleFav;
   /* medición */
   $('mT1').setAttribute('aria-pressed',S.mode==='t');$('mE1').setAttribute('aria-pressed',S.mode==='e');
-  $('modeT').hidden=S.mode!=='t';$('modeE').hidden=S.mode!=='e';
+  $('modeT').hidden=S.mode!=='t';$('modeE').hidden=S.mode!=='e';$('mMeter').classList.toggle('mT',S.mode==='t');
   $('mZ').hidden=true;$('skZ').hidden=true;
   $('s1').dataset.m=S.mm;[...$('mmSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mm));
   $('mMeter').hidden=S.mm==='sh'&&c.zev;
@@ -1242,7 +1246,7 @@ function render(typing){
    else if(Math.abs(M-E)>1e-6)L.push('Cu EV raportat la ISO 100, ISO-ul exponometrului nu contează.');
    else if(Math.abs(lg(boxIso(f)/E))>0.05)L.push(`Pune exponometrul la ISO ${fmtN(E,1)}, EI-ul ales la Placă. Dacă îl ai la alt ISO, deschide lacătul și rotește această roată la acel ISO.`);
    $('isoN').textContent=L.join(' ');$('isoN').hidden=!L.length}
-  $('metH').textContent=S.mm==='sh'?(c.zev?`Expunere calculată din citirile tale: ${zRdTxt()}.`:S.z.use?'Spot pe umbră și pe lumina înaltă: aplicația calculează expunerea și developarea (N).':'Expunere după citirea exponometrului. Umbra și lumina înaltă servesc doar la calculul developării (N).'):(S.mm==='avg'?'O citire medie a scenei. ':'')+(S.mode==='t'?`Citire fără filtre, cu exponometrul la ISO ${fmtN(num(S.iso),1)}.`:'EV fără filtre. Pune ISO-ul la care măsori sau la care expui placa.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Cu zone: citire spot a punctului pe care îl vei plasa.':' Cu zone: citire medie a scenei.');
+  $('metH').textContent=S.mm==='sh'?(c.zev?`Expunere calculată din citirile tale: ${zRdTxt()}.`:S.z.use?'Spot pe umbră și pe lumina înaltă: aplicația calculează expunerea și developarea (N).':'Expunere după citirea exponometrului. Umbra și lumina înaltă servesc doar la calculul developării (N).'):(S.mm==='avg'?'O citire medie a scenei. ':'')+(S.mode==='t'?`Citire fără filtre, cu exponometrul la ISO ${fmtN(mIsoV(),1)}.`:'EV fără filtre, așa cum îl dă exponometrul.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Cu zone: citire spot a punctului pe care îl vei plasa.':' Cu zone: citire medie a scenei.');
   /* reciprocidad que se aplica, visible en Medición */
   {const rr=filmR(f),ov=rOv(f),src=f.id==='cus'?['Exponentul tău','']:ov&&ov.m!=='def'?['Aleasă de tine','own']:est?[rr.lim&&!rr.gen?'Fără date de reciprocitate':'Estimare','est']:['Datele producătorului',''];
    const extra=(c.eb>0.02||Math.abs(c.fev)>0.02||Math.abs(c.zc)>0.02)?' (cu zone, burduf și filtre)':'';
