@@ -313,8 +313,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <div class="fld isof"><span id="isoL">ISO del fotómetro</span><div class="isodw"><button type="button" class="isolk" id="isoLk"></button><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO del fotómetro"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO menor">−</button><button type="button" data-d="1" aria-label="ISO mayor">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
     <label class="fld"><span>Diafragma de toma</span><span class="sel"><select id="nt" class="num"></select></span></label>
   </div>
-  <p class="small ex" style="margin:8px 0 0">Por defecto, el EI elegido en Placa. Cámbiala solo si tu fotómetro está a otra ISO: toca el candado y la app suma o resta la diferencia.</p>
-  <p class="small" id="isoN" hidden style="margin:8px 0 0"></p>
+  <div class="isonotes"><p class="small ex">Por defecto, el EI elegido en Placa. Cámbiala solo si tu fotómetro está a otra ISO: toca el candado y la app suma o resta la diferencia.</p><p class="small" id="isoN" hidden></p></div>
   </div>
 
 <style>
@@ -867,6 +866,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 /* Rodillo de ISO: se ven el valor elegido, el anterior y el siguiente */
 .isof>span{display:block}
 .isodw{position:relative;margin-top:2px}
+.isonotes{margin:10px 0 22px}.isonotes p{margin:0}.isonotes p+p{margin-top:8px}
 .isolk{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--dim);padding:0}
 .isolk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .isolk[aria-pressed="false"]{color:var(--acc);border-color:var(--acc)}
