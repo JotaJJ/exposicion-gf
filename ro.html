@@ -172,6 +172,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .star svg{width:26px;height:26px}
 .star[aria-pressed=true]{color:var(--acc)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tags .tag{max-width:100%;white-space:normal}
 .tag{font-size:calc(13px*var(--fs));border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--dim);white-space:nowrap}
 .tag.est{border-color:var(--warn);color:var(--warn)}
 .tag.own{border-color:var(--acc);color:var(--acc)}
@@ -254,6 +255,9 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <label class="fld"><span>ISO nominal</span><input class="in num" id="cIso" inputmode="decimal" value="100"></label>
     <label class="fld"><span>Exponent P (Tc = Tm^P)</span><input class="in num" id="cP" inputmode="decimal" value="1,3"></label>
   </div>
+  <label class="fld"><span>EI: sensibilitatea la care expui</span><span class="sel"><select id="eiS" class="num"></select></span></label>
+  <p class="small" id="eiN" hidden style="margin:-4px 0 12px"></p>
+  <p class="small ex" style="margin:-4px 0 12px">Implicit, ISO-ul de pe cutie. Coboară-l pentru mai multă expunere și urcă-l ca să forțezi. Developarea nu se schimbă: o decizi tu.</p>
   <div class="card" id="fInfo"></div>
   <button class="clrall" id="clrAll">Șterge tot și începe o placă nouă</button>
   <p class="small ex">Revine la valorile inițiale în toți pașii. Favoritele tale se păstrează.</p>
@@ -306,12 +310,10 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <p class="small anaonly ex">Rotește discurile cu degetul sau folosește − și +. Cifrele sunt trepte întregi, iar liniuțele scurte, treimi de treaptă. Secundele sunt în chihlimbariu.</p>
   </div>
   <div class="grid2">
-    <div class="fld isof"><span id="isoL">ISO / EI al exponometrului</span><div class="isodw"><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO-ul exponometrului"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO mai mic">−</button><button type="button" data-d="1" aria-label="ISO mai mare">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
+    <div class="fld isof"><span id="isoL">ISO-ul exponometrului</span><div class="isodw"><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO-ul exponometrului"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO mai mic">−</button><button type="button" data-d="1" aria-label="ISO mai mare">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
     <label class="fld"><span>Diafragma de expunere</span><span class="sel"><select id="nt" class="num"></select></span></label>
   </div>
-  <button class="chip" id="mIsoB" aria-pressed="false" aria-controls="mIsoF" style="width:100%;margin-top:12px">Exponometrul meu e la alt ISO</button>
-  <p class="small ex" style="margin:6px 0 0">Dacă exponometrul tău nu ajunge la sensibilitatea dorită sau preferi să măsori la ISO-ul de pe cutie și să forțezi sau să scazi sensibilitatea de aici.</p>
-  <label class="fld" id="mIsoF" hidden style="margin-top:10px"><span>ISO-ul exponometrului</span><span class="sel"><select id="mIso" class="num"></select></span></label>
+  <p class="small ex" style="margin:8px 0 0">Implicit, EI-ul ales la Placă. Schimbă-l doar dacă exponometrul tău e la alt ISO: aplicația adaugă sau scade diferența.</p>
   <p class="small" id="isoN" hidden style="margin:8px 0 0"></p>
   </div>
 
@@ -1088,6 +1090,11 @@ function devTxt(f,t){
   return null;
 }
 
+/* Sensibilidades de la rueda y de Placa */
+const ISOS=[0.8,1,1.2,1.6,2,2.5,3,4,5,6,8,10,12,16,20,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800];
+const boxIso=f=>f.id==='cus'?num(S.cIso):f.iso;
+/* «2 pasos», «⅔ de paso», «1 paso», «1⅓ pasos» */
+const pasosT=x=>{const n=Math.round(Math.abs(x)*3),w=Math.floor(n/3),r=n%3,t=(w||'')+(r===1?'⅓':r===2?'⅔':'');return n<3?t+' de treaptă':n===3?'1 treaptă':t+' trepte'};
 const mIsoV=()=>S.mIso>0?S.mIso:(num(S.iso)||100);
 function calc(){
   const f=film(),r=filmR(f);
@@ -1208,6 +1215,12 @@ function render(typing){
   [...$('fmtC').children].forEach(b=>b.classList.toggle('on',b.dataset.v===S.fmt));
   [...$('kindC').children].forEach(b=>b.classList.toggle('on',b.dataset.v===S.kind));
   [...$('favC').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===S.film));
+  {const bx=boxIso(f),E=num(S.iso)||bx,l=ISOS.slice();if(!l.some(v=>Math.abs(v-E)<1e-6)){l.push(E);l.sort((a,b)=>a-b)}
+   $('eiS').innerHTML=l.map(v=>`<option value="${v}"${Math.abs(v-E)<1e-6?' selected':''}>${fmtN(v,1)}${Math.abs(v-bx)<1e-6?' (cutie)':''}</option>`).join('');
+   const fe=lg(bx/E),ce=calEi(f.id);let t='';
+   if(Math.abs(fe)>0.05)t=`EI ${fmtN(E,1)} la film de ISO ${fmtN(bx,1)}: ${fe>0?'supraexpui':'subexpui'} ${pasosT(fe)}${fe>0?' (scazi sensibilitatea).':' (forțezi).'}`;
+   if(ce&&Math.abs(ce-E)<1e-6)t+=(t?' ':'')+'Este EI-ul tău calibrat cu negativele tale.';
+   $('eiN').textContent=t;$('eiN').hidden=!t}
   const est=f.est||(f.r===GEN),fv=S.fav.includes(f.id);
   $('fInfo').innerHTML=`<div class="ch"><h3>${fname(f)}</h3><button class="star" id="favB" aria-pressed="${fv}" aria-label="${fv?'Scoate din favorite':'Marchează ca favorit'}" title="${fv?'Scoate din favorite':'Marchează ca favorit'}">${STAR.replace('VAR',fv?'1':'0')}</button></div>
    <div class="tags"><span class="tag">ISO ${fmtN(f.id==='cus'?num(S.cIso):f.iso,1)}</span><span class="tag">${KIND[f.t]}</span><span class="tag">${SENS[f.s]}</span><span class="tag">${f.fm.split(' ').map(x=>FML[x]||x.replace('x','×')).join(' · ')}</span>${calEi(f.id)?`<span class="tag own">EI-ul tău ${fmtN(calEi(f.id),1)}</span>`:''}${est?`<span class="tag est">${f.r.lim&&!f.r.gen?'Fără date de reciprocitate':'Estimare'}</span>`:''}</div>
@@ -1219,11 +1232,11 @@ function render(typing){
   $('mZ').hidden=true;$('skZ').hidden=true;
   $('s1').dataset.m=S.mm;[...$('mmSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mm));
   $('mMeter').hidden=S.mm==='sh'&&c.zev;
-  {const mOn=S.mIso>0,E=num(S.iso)||100,f=c.f,L=[];$('mIsoB').setAttribute('aria-pressed',mOn);$('mIsoF').hidden=!mOn;$('isoL').textContent=mOn?'ISO / EI al filmului':'ISO / EI al exponometrului';
-   if(mOn){const l=ISOS.slice();if(!l.some(v=>Math.abs(v-S.mIso)<1e-6)){l.push(S.mIso);l.sort((a,b)=>a-b)}$('mIso').innerHTML=l.map(v=>`<option value="${v}"${Math.abs(v-S.mIso)<1e-6?' selected':''}>${fmtN(v,1)}</option>`).join('');
-     L.push(Math.abs(c.eio)>0.01?`Exponometru la ISO ${fmtN(S.mIso,1)} și film la EI ${fmtN(E,1)}: aplicația adaugă ${fmtEV(c.eio)} trepte la citire.`:Math.abs(S.mIso-E)>1e-6?'Cu EV raportat la ISO 100, ISO-ul exponometrului nu contează.':'Exponometru și EI egale: citirea se folosește ca atare.')}
-   const fe=lg(f.iso/E);if(f.id!=='cus'&&f.t!=='papel'&&Math.abs(fe)>0.1&&calEi(f.id)!==E){const evAbs=c.zev?(S.z.rm!=='f'&&S.z.evr==='100'):(S.mode==='e'&&S.evref==='100');L.push(`EI ${fmtN(E,1)} cu film de ISO ${fmtN(f.iso,1)}: ${fmtEV(fe)} trepte de expunere.${mOn||evAbs?'':` Pune și exponometrul la ${fmtN(E,1)} sau bifează «Exponometrul meu e la alt ISO».`} Dacă forțezi sau scazi sensibilitatea, ajustează developarea.`)}
-   $('isoN').innerHTML=L.map(esc).join('<br>');$('isoN').hidden=!L.length}
+  {const E=num(S.iso)||100,M=mIsoV(),L=[];
+   if(Math.abs(c.eio)>0.01)L.push(`Exponometru la ISO ${fmtN(M,1)} și film la EI ${fmtN(E,1)}: aplicația corectează citirea cu ${c.eio>0?'+':'−'}${pasosT(c.eio)}.`);
+   else if(Math.abs(M-E)>1e-6)L.push('Cu EV raportat la ISO 100, ISO-ul exponometrului nu contează.');
+   else if(Math.abs(lg(boxIso(f)/E))>0.05)L.push(`Pune exponometrul la ISO ${fmtN(E,1)}, EI-ul ales la Placă. Dacă îl ai la alt ISO, rotește această roată la acel ISO.`);
+   $('isoN').textContent=L.join(' ');$('isoN').hidden=!L.length}
   $('metH').textContent=S.mm==='sh'?(c.zev?`Expunere calculată din citirile tale: ${zRdTxt()}.`:S.z.use?'Spot pe umbră și pe lumina înaltă: aplicația calculează expunerea și developarea (N).':'Expunere după citirea exponometrului. Umbra și lumina înaltă servesc doar la calculul developării (N).'):(S.mm==='avg'?'O citire medie a scenei. ':'')+(S.mode==='t'?`Citire fără filtre, cu exponometrul la ISO ${fmtN(num(S.iso),1)}.`:'EV fără filtre. Pune ISO-ul la care măsori sau la care expui placa.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Cu zone: citire spot a punctului pe care îl vei plasa.':' Cu zone: citire medie a scenei.');
   /* reciprocidad que se aplica, visible en Medición */
   {const rr=filmR(f),ov=rOv(f),src=f.id==='cus'?['Exponentul tău','']:ov&&ov.m!=='def'?['Aleasă de tine','own']:est?[rr.lim&&!rr.gen?'Fără date de reciprocitate':'Estimare','est']:['Datele producătorului',''];
@@ -1355,8 +1368,7 @@ $('zCv').onclick=e=>{
 $('zView').onclick=e=>{const b=e.target.closest('button');if(b){zView=b.dataset.v;render()}};
 $('zTap').onclick=e=>{const b=e.target.closest('button');if(b){zTapM=b.dataset.v;render()}};
 $('zBefore').onclick=()=>{zBefore=!zBefore;render()};
-$('mIsoB').onclick=()=>{S.mIso=S.mIso>0?null:(num(S.iso)||100);render()};
-$('mIso').onchange=e=>{S.mIso=+e.target.value;render()};
+$('eiS').onchange=e=>{S.iso=+e.target.value;$('iso').value=fmtN(S.iso,1);if(S.mIso>0&&Math.abs(S.mIso-S.iso)<1e-6)S.mIso=null;render()};
 $('mmSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mm=b.dataset.m;render()};
 $('zmS').onclick=()=>{S.z.mode='spot';S.skip.zon=false;render()};
 $('zmM').onclick=()=>{S.z.mode='avg';S.skip.zon=false;render()};
@@ -1430,7 +1442,7 @@ function zRender(c){
 /* Borrar opciones por paso y borrar todo, con deshacer */
 const RESET={
   0:()=>{S.fmt='all';S.kind='all';S.cIso=DEF.cIso;S.cP=DEF.cP;S.film='';setFilm(DEF.film);S.place='';S.loc=null;S.shot=null},
-  1:()=>{Object.assign(S,{mode:'t',tm:DEF.tm,nm:DEF.nm,nt:DEF.nt,ev:DEF.ev,evref:DEF.evref});const f=film();S.iso=f.id==='cus'?num(S.cIso):f.iso;S.mIso=null},
+  1:()=>{Object.assign(S,{mode:'t',tm:DEF.tm,nm:DEF.nm,nt:DEF.nt,ev:DEF.ev,evref:DEF.evref});S.mIso=null},
   2:()=>{S.z=Object.assign({},DEF.z);S.skip.zon=false;ZI=null;zPt=null;zHi=null;zView='z';zTapM='p';zBefore=false},
   3:()=>{S.bm=DEF.bm;S.fl=DEF.fl;S.bv=Object.assign({},DEF.bv);S.skip.bel=false},
   4:()=>{S.cf='0';S.pl='0';S.nd=[];S.oev=0;S.skip.fil=false}
@@ -1554,7 +1566,7 @@ function fichaTxt(c,di,code){
   const f=c.f,d=new Date(),L=[];
   const sh=shotTs();L.push(`*Caseta ${S.hold} · Placă ${code||nextCode()}* · ${sh?fmtDT(sh):fmtDT(d.getTime())+' (ora fișei)'}`);
   const lp=locTxt();if(lp)L.push('Loc: '+lp);
-  L.push(`Film: ${fname(f)} (EI ${fmtN(num(S.iso),1)})`);
+  L.push(`Film: ${fname(f)} (EI ${fmtN(num(S.iso),1)}${Math.abs(lg(boxIso(f)/num(S.iso)))>0.05?` · ISO ${fmtN(boxIso(f),1)}`:''})`);
   if(c.zev)L.push(`Măsurare: ${zRdTxt()} (exponometru la ISO ${fmtN(mIsoV(),1)}) · expunere la f/${apL(S.nt)}`);
   else L.push(`Măsurare: ${S.mode==='t'?S.tm.replace(/^(1\/\d+)$/,'$1 s')+' la f/'+apL(S.nm):'EV '+fmtN(num(S.ev),1)} → expunere f/${apL(S.nt)}`);
   if(Math.abs(c.eio)>0.01)L.push(`EI ${fmtN(num(S.iso),1)} cu exponometrul la ISO ${fmtN(mIsoV(),1)}: ${fmtEV(c.eio)} EV`);
@@ -2300,22 +2312,21 @@ function lcdDraw(){
 function ghostSet(el){const t=el.textContent.trim();if(/^[\d:]+$/.test(t))el.dataset.gh=t.replace(/\d/g,'8');else delete el.dataset.gh}
 ['tD','dxClk','dvT'].forEach(id=>{const el=$(id);if(!el)return;new MutationObserver(()=>ghostSet(el)).observe(el,{childList:true,characterData:true,subtree:true});ghostSet(el)});
 /* Rodillo vertical de ISO */
-const ISOS=[0.8,1,1.2,1.6,2,2.5,3,4,5,6,8,10,12,16,20,25,32,40,50,64,80,100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800];
 let isoList=[],isoT=0,isoLock=false;const ish=()=>{const it=$('isoD').querySelector('.it');return it&&it.offsetHeight||48};
-function isoBuild(){const cur=num(S.iso);isoList=ISOS.slice();if(isFinite(cur)&&cur>0&&!isoList.some(v=>Math.abs(v-cur)<1e-6)){isoList.push(cur);isoList.sort((a,b)=>a-b)}
+function isoBuild(){const cur=mIsoV();isoList=ISOS.slice();if(isFinite(cur)&&cur>0&&!isoList.some(v=>Math.abs(v-cur)<1e-6)){isoList.push(cur);isoList.sort((a,b)=>a-b)}
   $('isoD').innerHTML='<div class="pad"></div>'+isoList.map((v,i)=>`<div class="it" data-i="${i}">${fmtN(v,1)}</div>`).join('')+'<div class="pad"></div>'}
 function isoMark(i){[...$('isoD').querySelectorAll('.it')].forEach(e=>e.classList.toggle('on',+e.dataset.i===i))}
-function isoSync(){const cur=num(S.iso),d=$('isoD');let i=isoList.findIndex(v=>Math.abs(v-cur)<1e-6);if(i<0){isoBuild();i=isoList.findIndex(v=>Math.abs(v-cur)<1e-6)}
+function isoSync(){const cur=mIsoV(),d=$('isoD');let i=isoList.findIndex(v=>Math.abs(v-cur)<1e-6);if(i<0){isoBuild();i=isoList.findIndex(v=>Math.abs(v-cur)<1e-6)}
   isoMark(i);d.setAttribute('aria-valuetext','ISO '+fmtN(cur,1));d.setAttribute('aria-valuenow',cur);
   const h=ish();if(Math.abs(d.scrollTop-i*h)>2&&!d.matches(':active')){isoLock=true;d.scrollTop=i*h;setTimeout(()=>isoLock=false,80)}}
-function isoPick(i){i=Math.max(0,Math.min(isoList.length-1,i));const v=isoList[i];if(Math.abs(v-num(S.iso))>1e-6){S.iso=v;$('iso').value=fmtN(v,1);render()}else isoSync()}
+function isoPick(i){i=Math.max(0,Math.min(isoList.length-1,i));const v=isoList[i];if(Math.abs(v-mIsoV())>1e-6){S.mIso=Math.abs(v-num(S.iso))<1e-6?null:v;render()}else isoSync()}
 /* al ocultarse la pantalla el tambor vuelve arriba y dispara un desplazamiento: se ignora si no está a la vista */
 const isoVis=()=>{const d=$('isoD');return d.offsetParent!==null&&d.clientHeight>0};
 $('isoD').addEventListener('scroll',()=>{if(isoLock||!isoVis())return;const d=$('isoD'),h=ish();isoMark(Math.round(d.scrollTop/h));clearTimeout(isoT);isoT=setTimeout(()=>{if(isoVis())isoPick(Math.round(d.scrollTop/ish()))},140)},{passive:true});
 $('isoD').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)$('isoD').scrollTo({top:+it.dataset.i*ish(),behavior:'smooth'})});
-document.querySelector('.isobtn').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=isoList.findIndex(v=>Math.abs(v-num(S.iso))<1e-6);isoPick(i+ +b.dataset.d)};
+document.querySelector('.isobtn').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+ +b.dataset.d)};
 window.addEventListener('resize',()=>isoSync());
-$('isoD').addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-num(S.iso))<1e-6);isoPick(i+k)});
+$('isoD').addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+k)});
 function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dialDraw(id)});gaugeDraw()}
 const setLook=v=>{S.look=v;document.documentElement.classList.toggle('ana',v==='ana');[...$('lookSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===v));save();anaSync();lcdDraw();isoSync()};
 const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)(window.gfLeave||(x=>location.replace(LANGF[x])))(l)};
