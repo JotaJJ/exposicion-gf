@@ -68,7 +68,7 @@ button{cursor:pointer}
 .fsbox{width:100%;max-width:640px;height:92%;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding:12px 16px 0}
 .fshd{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:calc(19px*var(--fs))}
 .fsx{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font-size:18px}
-.fsq{margin-top:10px;padding:0 14px;text-align:left;font-size:calc(16px*var(--fs))}
+.fsbox .fsq{margin-top:10px;padding:0 14px;text-align:left;font-size:calc(16px*var(--fs))}
 .fsl{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:8px -16px 0;padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
 .fsg{position:sticky;top:0;z-index:1;background:var(--bg);margin-top:6px;padding:14px 0 7px;border-bottom:2px solid var(--acc);color:var(--acc);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:calc(13px*var(--fs))}
 .fso{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left}
@@ -114,7 +114,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <div class="row">
-    <div class="brand">Exposición GF<span class="ver" id="verT"></span><small>Sheets 4×5 · 5×7 · 8×10</small></div>
+    <div class="brand">Exposición GF<span class="ver" id="verT"></span><small>Sheets up to 8×10</small></div>
     <div class="ctl">
       <button class="ico exb" id="exBtn" aria-pressed="false" aria-label="Show explanations" title="Show explanations" hidden>?</button>
       <button class="ico" id="setBtn" aria-expanded="false" aria-controls="setP" aria-label="Display settings" title="Display settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
@@ -709,7 +709,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
       </div>
       <div class="chips" id="chVc" style="margin-bottom:10px"></div>
       <span class="lab">Sheet format</span>
-      <div class="seg s3" id="chFm" style="margin-bottom:0"><button data-f="4x5">4×5</button><button data-f="5x7">5×7</button><button data-f="8x10">8×10</button></div>
+      <div class="seg s4" id="chFm" style="margin-bottom:0"><button data-f="4x5">4×5</button><button data-f="5x7">5×7</button><button data-f="8x10">8×10</button><button data-f="3x4">3¼×4¼</button><button data-f="9x12">9×12 cm</button><button data-f="13x18">13×18 cm</button><button data-f="18x24">18×24 cm</button></div>
       <p class="small ex">With «Other», use the volume your tank or tray needs to cover the sheets (it is in its instructions).</p>
     </div>
     <div id="chL"></div>
@@ -958,36 +958,51 @@ const SRC={
 };
 const GEN={lim:1,gen:1};
 const FILMS=[
- {id:'hp5',mk:'Ilford',n:'HP5 Plus',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{p:1.31},src:'ilf',dev:'ilf'},
- {id:'fp4',mk:'Ilford',n:'FP4 Plus',iso:125,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{p:1.26},src:'ilf',dev:'ilf'},
- {id:'d100',mk:'Ilford',n:'Delta 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{p:1.26},src:'ilf',dev:'ilf'},
+ {id:'hp5',mk:'Ilford',n:'HP5 Plus',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18',r:{p:1.31},src:'ilf',dev:'ilf'},
+ {id:'fp4',mk:'Ilford',n:'FP4 Plus',iso:125,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18',r:{p:1.26},src:'ilf',dev:'ilf'},
+ {id:'d100',mk:'Ilford',n:'Delta 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18',r:{p:1.26},src:'ilf',dev:'ilf'},
  {id:'panf',mk:'Ilford',n:'Pan F Plus',iso:50,t:'bn',s:'pan',fm:'4x5 8x10',r:{p:1.33},src:'ilf',dev:'ilf',note:'In sheets since May 2026.'},
  {id:'orth',mk:'Ilford',n:'Ortho Plus',iso:80,t:'bn',s:'ortho',fm:'4x5 8x10',r:{p:1.25},src:'ilf',dev:'ilf',note:'ISO 80 in daylight, 40 with tungsten. Load under red light.'},
- {id:'txp',mk:'Kodak',n:'Tri-X 320 (TXP)',iso:320,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{tab:[[0.1,0.1],[1,2],[10,50],[100,1200]]},src:'ktx',dev:'ktx'},
- {id:'ek100',mk:'Kodak',n:'Ektapan 100 (formerly T-Max 100)',iso:100,t:'bn',s:'pan',fm:'4x5',r:{tab:[[0.1,0.1],[1,1.26],[10,15],[100,200]]},src:'ktm',dev:'ktm'},
- {id:'ek400',mk:'Kodak',n:'Ektapan 400 (formerly T-Max 400)',iso:400,t:'bn',s:'pan',fm:'4x5',r:{tab:[[1,1],[10,12.6],[100,300]]},src:'ktm',dev:'ktm'},
- {id:'ecp160',mk:'Kodak',n:'Ektacolor Pro 160 (formerly Portra 160)',iso:160,t:'color',s:'color',fm:'4x5 8x10',r:GEN,src:'kcn'},
  {id:'ecp400',mk:'Kodak',n:'Ektacolor Pro 400 (formerly Portra 400)',iso:400,t:'color',s:'color',fm:'4x5 8x10',r:GEN,src:'kcn'},
+ {id:'txp',mk:'Kodak',n:'Tri-X 320 (TXP)',iso:320,t:'bn',s:'pan',fm:'4x5 8x10',r:{tab:[[0.1,0.1],[1,2],[10,50],[100,1200]]},src:'ktx',dev:'ktx'},
+ {id:'ecp160',mk:'Kodak',n:'Ektacolor Pro 160 (formerly Portra 160)',iso:160,t:'color',s:'color',fm:'4x5 8x10',r:GEN,src:'kcn'},
  {id:'ektar',mk:'Kodak',n:'Ektar 100',iso:100,t:'color',s:'color',fm:'4x5 8x10',r:GEN,src:'kcn'},
  {id:'e100',mk:'Kodak',n:'Ektachrome E100',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{lim:10},src:'ke1',cc:[120,'CC10R from 120 s']},
- {id:'provia',mk:'Fujifilm',n:'Provia 100F',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[128,128],[240,302.4]]},src:'fup',cc:[240,'CC2.5G at 4 min; Fuji does not recommend 8 min'],note:'Irregular stock.'},
+ {id:'ek400',mk:'Kodak',n:'Ektapan 400 (formerly T-Max 400)',iso:400,t:'bn',s:'pan',fm:'4x5 8x10',r:{tab:[[1,1],[10,12.6],[100,300]]},src:'ktm',dev:'ktm'},
+ {id:'ek100',mk:'Kodak',n:'Ektapan 100 (formerly T-Max 100)',iso:100,t:'bn',s:'pan',fm:'4x5 8x10',r:{tab:[[0.1,0.1],[1,1.26],[10,15],[100,200]]},src:'ktm',dev:'ktm'},
+ {id:'f100',mk:'Foma',n:'Fomapan 100 Classic (Arista EDU 100)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,2],[10,80],[100,1600]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
+ {id:'f200',mk:'Foma',n:'Fomapan 200 Creative (Arista EDU 200)',iso:200,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,3],[10,90],[100,1800]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
+ {id:'f400',mk:'Foma',n:'Fomapan 400 Action (Arista EDU 400)',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18 18x24',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
+ {id:'r320',mk:'Foma',n:'Retropan 320 Soft',iso:320,t:'bn',s:'pan',fm:'4x5 5x7 8x10 9x12 13x18',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'fomac',est:1},
+ {id:'fo400',mk:'Foma',n:'Ortho 400',iso:400,t:'bn',s:'ortho',fm:'4x5 5x7 8x10 9x12 13x18',r:GEN,src:'gen',note:'Orthochromatic: can be loaded under a dark red safelight.'},
  {id:'velvia',mk:'Fujifilm',n:'Velvia 100',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[60,60],[120,151.2],[240,339.4],[480,762]]},src:'fuv',cc:[120,'CC2.5M from 2 min'],note:'In sheets only outside the US and with irregular stock.'},
- {id:'f100',mk:'Foma',n:'Fomapan 100 Classic (Arista EDU 100)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{tab:[[0.5,0.5],[1,2],[10,80],[100,1600]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
- {id:'f200',mk:'Foma',n:'Fomapan 200 Creative (Arista EDU 200)',iso:200,t:'bn',s:'pan',fm:'4x5 8x10',r:{tab:[[0.5,0.5],[1,3],[10,90],[100,1800]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
- {id:'f400',mk:'Foma',n:'Fomapan 400 Action (Arista EDU 400)',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'foma',note:'Many users find this table exaggerated: test it.'},
- {id:'r320',mk:'Foma',n:'Retropan 320 Soft',iso:320,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{tab:[[0.5,0.5],[1,1.5],[10,60],[100,800]]},src:'fomac',est:1},
- {id:'berg',mk:'Bergger',n:'Pancro 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{tab:[[0.5,0.5],[1,1.414],[10,24.6],[60,240]]},src:'berg'},
- {id:'chs',mk:'Adox',n:'CHS 100 II',iso:100,t:'bn',s:'opan',fm:'4x5 5x7 8x10',r:{tab:[[1,1],[2,3],[4,8],[8,20],[15,45],[30,120],[60,390]]},src:'adox'},
+ {id:'provia',mk:'Fujifilm',n:'Provia 100F',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:{tab:[[128,128],[240,302.4]]},src:'fup',cc:[240,'CC2.5G at 4 min; Fuji does not recommend 8 min'],note:'Irregular stock.'},
+ {id:'cs400',mk:'CineStill',n:'400D',iso:400,t:'color',s:'color',fm:'4x5',r:{p:1.3},src:'cs'},
+ {id:'gp3',mk:'Shanghai',n:'GP3 100',iso:100,t:'bn',s:'pan',fm:'3x4 4x5 5x7 8x10',r:GEN,src:'gen',note:'Users describe very marked reciprocity failure: test before an important shot.'},
+ {id:'berg',mk:'Bergger',n:'Pancro 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10 13x18',r:{tab:[[0.5,0.5],[1,1.414],[10,24.6],[60,240]]},src:'berg'},
+ {id:'chs',mk:'Adox',n:'CHS 100 II',iso:100,t:'bn',s:'opan',fm:'4x5 5x7 8x10 9x12 13x18',r:{tab:[[1,1],[2,3],[4,8],[8,20],[15,45],[30,120],[60,390]]},src:'adox'},
  {id:'rpx25',mk:'Rollei',n:'RPX 25',iso:25,t:'bn',s:'pan',fm:'4x5',r:{tab:[[1,1],[2,3],[10,20],[20,50]]},src:'rpx'},
  {id:'ro25',mk:'Rollei',n:'Ortho 25 Plus',iso:25,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:{tab:[[1,1],[2,3],[10,20],[20,50]]},src:'rpxp',est:1},
  {id:'rir',mk:'Rollei',n:'Infrared 400',iso:400,t:'bn',s:'ir',fm:'4x5',r:GEN,src:'gen',note:'ISO 400 without filter; with a 715 nm filter Rollei gives a real speed of ISO 25.'},
- {id:'gp3',mk:'Shanghai',n:'GP3 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Users describe very marked reciprocity failure: test before an important shot.'},
- {id:'cs400',mk:'CineStill',n:'400D',iso:400,t:'color',s:'color',fm:'4x5',r:{p:1.3},src:'cs'},
- {id:'opt200',mk:'Optik Oldschool',n:'OptiColour 200',iso:200,t:'color',s:'color',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'shd100',mk:'Lucky',g:'Lucky Film',n:'SHD 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'shd400',mk:'Lucky',g:'Lucky Film',n:'SHD 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'lke6',mk:'Lucky',g:'Lucky Film',n:'E-6 Slide 100 (FuLeKangSong 100)',iso:100,t:'diapo',s:'color',fm:'4x5 8x10',r:GEN,src:'gen'},
+ {id:'washw',mk:'Washi',g:'Film Washi',n:'W (on paper)',iso:25,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Orthochromatic: can be loaded under a red safelight.'},
+ {id:'washk',mk:'Washi',g:'Film Washi',n:'K (on paper)',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'washg',mk:'Washi',g:'Film Washi',n:'G (X-ray, double emulsion)',iso:80,t:'bn',s:'ortho',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'X-ray film with emulsion on both sides.'},
+ {id:'rlp100',mk:'Reflx Lab',g:'Reflx Lab / Lucky',n:'Pro 100',iso:100,t:'color',s:'color',fm:'4x5 5x7 8x10',r:GEN,src:'gen',full:1},
+ {id:'fortc200',mk:'Fortuna',g:'Reflx Lab / Lucky',n:'C200 (Lucky Color C200)',iso:200,t:'color',s:'color',fm:'4x5',r:GEN,src:'gen',full:1},
+ {id:'catx80',mk:'CatLABS',n:'X Film 80 Mk II',iso:80,t:'bn',s:'pan',fm:'4x5 8x10',r:GEN,src:'gen'},
+ {id:'ast100',mk:'Astrum',g:'Astrum / Svema',n:'Foto 100',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'ast400',mk:'Astrum',g:'Astrum / Svema',n:'Foto 400',iso:400,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'ast200',mk:'Astrum',g:'Astrum / Svema',n:'Foto 200',iso:200,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'astfn64',mk:'Astrum',g:'Astrum / Svema',n:'FN-64',iso:64,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:GEN,src:'gen'},
+ {id:'astir',mk:'Astrum',g:'Astrum / Svema',n:'Infrared',iso:400,t:'bn',s:'ir',fm:'4x5 5x7 8x10',r:GEN,src:'gen',note:'Approximate ISO. With an infrared filter, run tests.'},
+ {id:'opt200',mk:'Optik Oldschool',n:'OptiColour 200',iso:200,t:'color',s:'color',fm:'4x5',r:GEN,src:'gen'},
+ {id:'mg',mk:'Paper',n:'Ilford Multigrade RC (paper negative)',iso:3,t:'papel',s:'paper',fm:'4x5 5x7 8x10',r:{none:1},src:'harm',note:'Paper negative for contact printing.'},
  {id:'hdp',mk:'Paper',n:'Harman Direct Positive FB',iso:3,t:'papel',s:'paper',fm:'4x5 5x7 8x10',r:{none:1},src:'harm',note:'Direct positive: less exposure gives a darker image.'},
  {id:'imago',mk:'Paper',n:'Imago Direct Positive Paper',iso:4,t:'papel',s:'paper',fm:'4x5 5x7 8x10',r:{none:1},src:'imago',note:'ISO by light (Imago): 3 at dawn or dusk, 4 in sun, 4–5 sun with clouds, 5–6 overcast.'},
- {id:'fpan',mk:'Paper',n:'Fomaspeed PAN (panchromatic)',iso:15,t:'papel',s:'ppan',fm:'4x5 5x7 8x10',r:{lim:1},src:'fpan',est:1,note:'Designed for direct positive reversal (photobooth, pinhole) or as a paper negative. Being panchromatic, load the holder in total darkness. Cut it to the holder size.'},
- {id:'mg',mk:'Paper',n:'Ilford Multigrade RC (paper negative)',iso:3,t:'papel',s:'paper',fm:'4x5 5x7 8x10',r:{none:1},src:'harm',note:'Paper negative for contact printing.'},
+ {id:'fpan',mk:'Paper',n:'Fomaspeed PAN (panchromatic)',iso:15,t:'papel',s:'ppan',fm:'5x7 8x10',r:{lim:1},src:'fpan',est:1,note:'Designed for direct positive reversal (photobooth, pinhole) or as a paper negative. Being panchromatic, load the holder in total darkness. Cut it to the holder size.'},
  {id:'cus',mk:'Other',n:'Custom film',iso:100,t:'bn',s:'pan',fm:'4x5 5x7 8x10',r:{p:1.3},src:'cus'}
 ];
 const SENS={pan:'Panchromatic',ortho:'Orthochromatic: does not see red',opan:'Orthopanchromatic',ir:'Near infrared',paper:'Paper: sees blue and green',ppan:'Panchromatic paper',color:'Colour'};
@@ -1000,7 +1015,7 @@ const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
 
-const APPV='1.2';
+const APPV='1.3';
 const LANG='en',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Sheet','Metering','Corrections','Exposure','Record'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1109,9 +1124,9 @@ function buildFilm(){
   if(!ok.some(f=>f.id===S.film))setFilm(ok[0].id);
   const fav=ok.filter(f=>S.fav.includes(f.id)),rest=ok.filter(f=>!S.fav.includes(f.id));
   const op=f=>`<option value="${f.id}"${f.id===S.film?' selected':''}>${fname(f)} · ISO ${f.iso}</option>`;
-  const mks=[...new Set(rest.map(f=>f.mk))];
-  $('film').innerHTML=(fav.length?'<optgroup label="Favoritas">'+fav.map(op).join('')+'</optgroup>':'')+mks.map(m=>`<optgroup label="${m}">`+rest.filter(f=>f.mk===m).map(op).join('')+'</optgroup>').join('');
-  FG=(fav.length?[['Favourites',fav,1]]:[]).concat(mks.map(m=>[m,rest.filter(f=>f.mk===m),0]));
+  const grp=f=>f.g||f.mk,mks=[...new Set(rest.map(grp))];
+  $('film').innerHTML=(fav.length?'<optgroup label="Favoritas">'+fav.map(op).join('')+'</optgroup>':'')+mks.map(m=>`<optgroup label="${m}">`+rest.filter(f=>grp(f)===m).map(op).join('')+'</optgroup>').join('');
+  FG=(fav.length?[['Favourites',fav,1]]:[]).concat(mks.map(m=>[m,rest.filter(f=>grp(f)===m),0]));
   buildFav();fShow();
 }
 /* Lista propia de emulsiones: la nativa de Android no separa bien los fabricantes */
@@ -1125,7 +1140,7 @@ function fList(q){
     const items=list.filter(f=>!qq||nq(fname(f)).includes(qq));
     if(!items.length)continue;
     h+=`<div class="fsg">${esc(lab)}</div>`+items.map(f=>{
-      const full=isFav||f.mk==='Paper'||f.mk==='Other'?fname(f):f.n,m=/^(.*?)\s*\((.*)\)\s*$/.exec(full);
+      const full=isFav||f.full||f.mk==='Paper'||f.mk==='Other'?fname(f):f.n,m=/^(.*?)\s*\((.*)\)\s*$/.exec(full);
       const sub=[S.kind==='all'?KINDL[f.t]:'',m?m[2]:''].filter(Boolean).join(' · ');
       return `<button type="button" class="fso${f.id===S.film?' on':''}" data-f="${f.id}" aria-pressed="${f.id===S.film}"><span class="fn"><b>${esc(m?m[1]:full)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="fi">ISO ${f.iso}</span></button>`}).join('');
   }
@@ -1147,7 +1162,7 @@ $('favC').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fmt='all
 function toggleFav(){const id=S.film;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];buildFilm();render()}
 function opts(el,list,cur){el.innerHTML=list.map(([v,l])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${l}</option>`).join('')}
 function build(){
-  chips($('fmtC'),[['all','All'],['4x5','4×5'],['5x7','5×7'],['8x10','8×10']],S.fmt,v=>{S.fmt=v;buildFilm()});
+  chips($('fmtC'),[['all','All'],['4x5','4×5'],['5x7','5×7'],['8x10','8×10'],['9x12','9×12 cm'],['13x18','13×18 cm'],['18x24','18×24 cm'],['3x4','3¼×4¼']],S.fmt,v=>{S.fmt=v;buildFilm()});
   chips($('kindC'),[['all','All'],['bn','B&W'],['color','Colour'],['diapo','Slide'],['papel','Paper']],S.kind,v=>{S.kind=v;buildFilm()});
   buildFilm();
   /* Pasos completos con ●; tercios con ⅓ y ⅔ desde el paso completo anterior */
@@ -1186,7 +1201,7 @@ function render(typing){
   [...$('favC').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.v===S.film));
   const est=f.est||(f.r===GEN),fv=S.fav.includes(f.id);
   $('fInfo').innerHTML=`<div class="ch"><h3>${fname(f)}</h3><button class="star" id="favB" aria-pressed="${fv}" aria-label="${fv?'Remove from favourites':'Mark as favourite'}" title="${fv?'Remove from favourites':'Mark as favourite'}">${STAR.replace('VAR',fv?'1':'0')}</button></div>
-   <div class="tags"><span class="tag">ISO ${fmtN(f.id==='cus'?num(S.cIso):f.iso,1)}</span><span class="tag">${KIND[f.t]}</span><span class="tag">${SENS[f.s]}</span><span class="tag">${f.fm.split(' ').map(x=>x.replace('x','×')).join(' · ')}</span>${calEi(f.id)?`<span class="tag own">Your EI ${fmtN(calEi(f.id),1)}</span>`:''}${est?`<span class="tag est">${f.r.lim&&!f.r.gen?'No reciprocity data':'Estimate'}</span>`:''}</div>
+   <div class="tags"><span class="tag">ISO ${fmtN(f.id==='cus'?num(S.cIso):f.iso,1)}</span><span class="tag">${KIND[f.t]}</span><span class="tag">${SENS[f.s]}</span><span class="tag">${f.fm.split(' ').map(x=>FML[x]||x.replace('x','×')).join(' · ')}</span>${calEi(f.id)?`<span class="tag own">Your EI ${fmtN(calEi(f.id),1)}</span>`:''}${est?`<span class="tag est">${f.r.lim&&!f.r.gen?'No reciprocity data':'Estimate'}</span>`:''}</div>
    <p>${modelTxt(f)}</p><p class="d ex">${SRC[f.src]}.${f.note?' '+f.note:''}</p>`;
   $('favB').onclick=toggleFav;
   /* medición */
@@ -1252,7 +1267,7 @@ function render(typing){
     if(S.cf==='ir'&&f.s!=='ir')w.push(['The IR filter only makes sense with infrared film.']);
     if(S.cf!=='0'&&S.cf!=='ir')w.push(['At dawn or dusk red filters need less and green ones more.','i ex']);
   }
-  if(f.s==='ir'&&(S.skip.fil||S.cf!=='ir'))w.push(['Without an IR filter, Rollei Infrared behaves like an ISO 400 panchromatic film.','i ex']);
+  if(f.s==='ir'&&(S.skip.fil||S.cf!=='ir'))w.push([f.id==='rir'?'Without an IR filter, Rollei Infrared behaves like an ISO 400 panchromatic film.':'Without an IR filter you won’t get the infrared effect.','i ex']);
   if(!S.skip.bel&&S.bm==='ext'&&num(S.bv.ext)<c.fl)w.push(['Total extension cannot be less than the focal length: check the value.']);
   if(S.mode==='e'&&!isFinite(num(S.ev)))w.push(['Enter a valid EV.']);
   $('rWarn').innerHTML=w.map(x=>`<li class="${x[1]||''}">${x[0]}</li>`).join('');
@@ -2108,7 +2123,7 @@ const CHQ={
   pre:'water at process temperature. It brings the drum and film to temperature and soaks the emulsion, so the developer acts evenly over the whole sheet from the first turn.',
   wash:'water that removes the fixer left in the emulsion. If fixer remains, over the years the negative yellows and stains.',
   wet:'a wetting agent that breaks the water’s surface tension so it runs off in a sheet and the sheet dries without drops or marks. It is the last bath and is not rinsed.'};
-const FMA={'4x5':20,'5x7':35,'8x10':80},FML={'4x5':'4×5','5x7':'5×7','8x10':'8×10'};
+const FMA={'4x5':20,'5x7':35,'8x10':80,'3x4':13.8,'9x12':16.7,'13x18':36.3,'18x24':67},FML={'4x5':'4×5','5x7':'5×7','8x10':'8×10','3x4':'3¼×4¼','9x12':'9×12 cm','13x18':'13×18 cm','18x24':'18×24 cm'};
 /* Tanques Jobo para placas: volumen mínimo en rotación según Jobo y sus distribuidores */
 const TKS=[['otro','Other or tray'],['j2520','Jobo 2520 + 2509N',270,'4x5',6,'6 sheets 4×5. By inversion it needs 1275 ml.'],['j2550','Jobo 2550 + 2 × 2509N',640,'4x5',12,'12 sheets 4×5.'],['e3010','Jobo Expert 3010',210,'4x5',10,'10 sheets 4×5.'],['e3006','Jobo Expert 3006',210,'4x5',6,'6 sheets 4×5 or 5×7.'],['e3005','Jobo Expert 3005',270,'8x10',5,'5 sheets 5×7 or 8×10.']];
 function chS(){const d={v:500,tk:'otro',fm:FMA[S.fmt]?S.fmt:'4x5',hc:'conc',stop:'ilf',fix:'ilf',hca:'ilf',wet:'ilf',n:{}};if(!S.chem)S.chem={};for(const k in d)if(S.chem[k]==null)S.chem[k]=d[k];return S.chem}
