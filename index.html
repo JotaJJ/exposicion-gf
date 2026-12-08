@@ -310,10 +310,10 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <p class="small anaonly ex">Gira los diales con el dedo o usa − y +. Las cifras son pasos completos y las rayitas cortas, tercios de paso. Los segundos van en ámbar.</p>
   </div>
   <div class="grid2">
-    <div class="fld isof"><span id="isoL">ISO del fotómetro</span><div class="isodw"><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO del fotómetro"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO menor">−</button><button type="button" data-d="1" aria-label="ISO mayor">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
+    <div class="fld isof"><span id="isoL">ISO del fotómetro</span><div class="isodw"><button type="button" class="isolk" id="isoLk"></button><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO del fotómetro"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO menor">−</button><button type="button" data-d="1" aria-label="ISO mayor">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
     <label class="fld"><span>Diafragma de toma</span><span class="sel"><select id="nt" class="num"></select></span></label>
   </div>
-  <p class="small ex" style="margin:8px 0 0">Por defecto, el EI elegido en Placa. Cámbiala solo si tu fotómetro está a otra ISO: la app suma o resta la diferencia.</p>
+  <p class="small ex" style="margin:8px 0 0">Por defecto, el EI elegido en Placa. Cámbiala solo si tu fotómetro está a otra ISO: toca el candado y la app suma o resta la diferencia.</p>
   <p class="small" id="isoN" hidden style="margin:8px 0 0"></p>
   </div>
 
@@ -867,6 +867,11 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 /* Rodillo de ISO: se ven el valor elegido, el anterior y el siguiente */
 .isof>span{display:block}
 .isodw{position:relative;margin-top:2px}
+.isolk{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--dim);padding:0}
+.isolk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.isolk[aria-pressed="false"]{color:var(--acc);border-color:var(--acc)}
+.isod.lk{overflow:hidden;pointer-events:none}
+.isod.lk .it:not(.on){opacity:.35}
 .isod{height:144px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border:1px solid var(--line);border-radius:14px;background:var(--pan);outline-offset:3px}
 .isod::-webkit-scrollbar{display:none}
 .isod .pad{height:48px}
@@ -1235,7 +1240,7 @@ function render(typing){
   {const E=num(S.iso)||100,M=mIsoV(),L=[];
    if(Math.abs(c.eio)>0.01)L.push(`Fotómetro a ISO ${fmtN(M,1)} y película a EI ${fmtN(E,1)}: la app corrige la lectura en ${c.eio>0?'+':'−'}${pasosT(c.eio)}.`);
    else if(Math.abs(M-E)>1e-6)L.push('Con EV referido a ISO 100, la ISO del fotómetro no cuenta.');
-   else if(Math.abs(lg(boxIso(f)/E))>0.05)L.push(`Pon tu fotómetro a ISO ${fmtN(E,1)}, el EI elegido en Placa. Si lo tienes a otra ISO, gira esta rueda a esa ISO.`);
+   else if(Math.abs(lg(boxIso(f)/E))>0.05)L.push(`Pon tu fotómetro a ISO ${fmtN(E,1)}, el EI elegido en Placa. Si lo tienes a otra ISO, abre el candado y gira esta rueda a esa ISO.`);
    $('isoN').textContent=L.join(' ');$('isoN').hidden=!L.length}
   $('metH').textContent=S.mm==='sh'?(c.zev?`Exposición calculada con tus lecturas: ${zRdTxt()}.`:S.z.use?'Puntual en la sombra y en la alta luz: la app calcula la exposición y el revelado (N).':'Exposición con la lectura del fotómetro. La sombra y la alta luz solo sirven para calcular el revelado (N).'):(S.mm==='avg'?'Una lectura media de la escena. ':'')+(S.mode==='t'?`Lectura sin filtros, con el fotómetro a ISO ${fmtN(num(S.iso),1)}.`:'EV sin filtros. Pon el ISO al que mides o al que expones la placa.')+(S.mm==='avg'?'':S.z.mode==='spot'?' Con zonas: lectura puntual del punto que vas a colocar.':' Con zonas: lectura media de la escena.');
   /* reciprocidad que se aplica, visible en Medición */
@@ -1303,7 +1308,7 @@ function render(typing){
   if(!T.on)showClock(c.tc);
   zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
-  isoSync();bkRender();
+  isoSync();isoLkRender();bkRender();
   $('zRd').open=true;
   save();
 }
@@ -2319,14 +2324,20 @@ function isoMark(i){[...$('isoD').querySelectorAll('.it')].forEach(e=>e.classLis
 function isoSync(){const cur=mIsoV(),d=$('isoD');let i=isoList.findIndex(v=>Math.abs(v-cur)<1e-6);if(i<0){isoBuild();i=isoList.findIndex(v=>Math.abs(v-cur)<1e-6)}
   isoMark(i);d.setAttribute('aria-valuetext','ISO '+fmtN(cur,1));d.setAttribute('aria-valuenow',cur);
   const h=ish();if(Math.abs(d.scrollTop-i*h)>2&&!d.matches(':active')){isoLock=true;d.scrollTop=i*h;setTimeout(()=>isoLock=false,80)}}
-function isoPick(i){i=Math.max(0,Math.min(isoList.length-1,i));const v=isoList[i];if(Math.abs(v-mIsoV())>1e-6){S.mIso=Math.abs(v-num(S.iso))<1e-6?null:v;render()}else isoSync()}
+/* Candado de la ISO del fotómetro: cerrado por defecto para no cambiarla sin querer al desplazar la pantalla */
+const isoLocked=()=>S.isoLk!==false;
+const LKC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',LKO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>';
+function isoLkRender(){const l=isoLocked(),b=$('isoLk');b.innerHTML=l?LKC:LKO;b.setAttribute('aria-pressed',l);const t=l?'Desbloquear la ISO del fotómetro':'Bloquear la ISO del fotómetro';b.setAttribute('aria-label',t);b.title=t;$('isoD').classList.toggle('lk',l);$('isoD').setAttribute('aria-disabled',l);document.querySelectorAll('.isobtn button').forEach(x=>x.disabled=l)}
+$('isoLk').onclick=()=>{S.isoLk=!isoLocked();isoLkRender();save();if(!isoLocked())toast('ISO del fotómetro desbloqueada: gira la rueda y vuelve a cerrar el candado.',false)};
+document.querySelector('.isodw').addEventListener('click',e=>{if(isoLocked()&&!e.target.closest('#isoLk'))toast('Toca el candado para cambiar la ISO del fotómetro.',false)});
+function isoPick(i){if(isoLocked()){isoSync();return}i=Math.max(0,Math.min(isoList.length-1,i));const v=isoList[i];if(Math.abs(v-mIsoV())>1e-6){S.mIso=Math.abs(v-num(S.iso))<1e-6?null:v;render()}else isoSync()}
 /* al ocultarse la pantalla el tambor vuelve arriba y dispara un desplazamiento: se ignora si no está a la vista */
 const isoVis=()=>{const d=$('isoD');return d.offsetParent!==null&&d.clientHeight>0};
-$('isoD').addEventListener('scroll',()=>{if(isoLock||!isoVis())return;const d=$('isoD'),h=ish();isoMark(Math.round(d.scrollTop/h));clearTimeout(isoT);isoT=setTimeout(()=>{if(isoVis())isoPick(Math.round(d.scrollTop/ish()))},140)},{passive:true});
+$('isoD').addEventListener('scroll',()=>{if(isoLock||isoLocked()||!isoVis())return;const d=$('isoD'),h=ish();isoMark(Math.round(d.scrollTop/h));clearTimeout(isoT);isoT=setTimeout(()=>{if(isoVis())isoPick(Math.round(d.scrollTop/ish()))},140)},{passive:true});
 $('isoD').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)$('isoD').scrollTo({top:+it.dataset.i*ish(),behavior:'smooth'})});
 document.querySelector('.isobtn').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+ +b.dataset.d)};
 window.addEventListener('resize',()=>isoSync());
-$('isoD').addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+k)});
+$('isoD').addEventListener('keydown',e=>{if(isoLocked())return;const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+k)});
 function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dialDraw(id)});gaugeDraw()}
 const setLook=v=>{S.look=v;document.documentElement.classList.toggle('ana',v==='ana');[...$('lookSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===v));save();anaSync();lcdDraw();isoSync()};
 const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)(window.gfLeave||(x=>location.replace(LANGF[x])))(l)};
