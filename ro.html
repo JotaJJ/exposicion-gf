@@ -1101,13 +1101,13 @@ function calc(){
   const ind=base*bf*2**fev;
   const R=recip(r,ind);
   /* Contraste por reciprocidad: la sombra (menos luz) pierde más que la alta luz */
-  const dh=zDh();let zg=0,zN=null;
+  const dh=zDh();let zg=0,zN=null,zNr=null;
   if(!S.skip.zon&&isFinite(dh)){
     const spot=zev||S.z.mode==='spot',pv=spot?base0:(S.z.p==null?null:base0*2**(5-S.z.p));
     if(pv!=null){const Rg=t=>{const q=recip(r,t);return q.k==='nod'?0:lg(q.tc/t)};const tz=pv*bf*2**fev;zg=Math.max(0,Rg(tz)-Rg(tz/2**dh))}
-    zN=Math.round((S.z.ht-(S.z.t+dh+zg))*2)/2;
+    zNr=Math.round((S.z.ht-(S.z.t+dh+zg))*2)/2;zN=Math.max(-2,Math.min(2,zNr));
   }
-  return{f,r,base,bf,fev,ind,R,tc:R.tc,eb:lg(bf),er:lg(R.tc/ind),fl,zc,zev,dh,zg,zN};
+  return{f,r,base,bf,fev,ind,R,tc:R.tc,eb:lg(bf),er:lg(R.tc/ind),fl,zc,zev,dh,zg,zN,zNr};
 }
 
 /* Controles */
@@ -1308,6 +1308,9 @@ function zComp(){
 function zLab(){if(zEv())return (S.z.rm==='f'?'umbră f/'+apL(+S.z.fs):'umbră EV '+fmtN(zRead().es,1))+' → '+ZR[S.z.t];return S.z.mode==='spot'?'V → '+ZR[S.z.t]:S.z.p==null?'fără punct':ZR[zk(S.z.p)]+' → '+ZR[S.z.t]}
 function zShift(){return S.z.p==null?0:S.z.t-S.z.p}
 function zNval(){return calc().zN}
+/* N corto (N+2) y zona de sombra con la que el revelado llega a la alta luz elegida sin pasar de N±2 */
+const nS=n=>nLab(n).split(' ')[0];
+function zSug(c){const dir=c.zNr>2?1:-1;for(let t=S.z.t+dir;t>=0&&t<S.z.ht;t+=dir){const m=Math.round((S.z.ht-(t+c.dh+c.zg))*2)/2;if(Math.abs(m)<=2)return{t,n:m}}return null}
 function nLab(n){const a=Math.abs(n),fr=a%1?'½':'',w=Math.floor(a);const v=(w||!fr?w:'')+fr;return n===0?'N (normal)':n>0?'N+'+v+' (expansiune)':'N−'+v+' (contracție)'}
 function zLoad(file){
   if(!file)return;
@@ -1405,7 +1408,7 @@ function zRender(c){
   $('zHt').value=S.z.ht;
   const n=c.zN;
   if(n==null){$('zN').textContent='—';$('zNT').textContent='Nicio lumină înaltă aleasă.'}
-  else{const at=S.z.t+c.dh;$('zN').textContent=n===0?'N':nLab(n).split(' ')[0];$('zNT').textContent=`După plasare, lumina înaltă cade în zona ${zf(at)}${c.zg>0.05?` iar reciprocitatea o urcă la ${zf(at+c.zg)} (+${fmtN(c.zg,1)}, estimare)`:''}; o vrei în ${zHL(S.z.ht)}. ${n===0?'Developare normală.':n>0?'Expansiune: prelungește developarea.':'Contracție: scurtează developarea.'} Timpul apare în Fișă.`}
+  else{const at=S.z.t+c.dh;$('zN').textContent=n===0?'N':nLab(n).split(' ')[0];$('zNT').textContent=`După plasare, lumina înaltă cade în zona ${zf(at)}${c.zg>0.05?` iar reciprocitatea o urcă la ${zf(at+c.zg)} (+${fmtN(c.zg,1)}, estimare)`:''}; o vrei în ${zHL(S.z.ht)}. ${c.zNr!==n?(sg=>`Ar fi nevoie de ${nS(c.zNr)}, dar developarea nu dă atât: se folosește ${nS(n)}. ${sg?`${sg.t>S.z.t?'Urcă':'Coboară'} umbra în zona ${ZR[sg.t]} ca să ajungi cu ${nS(sg.n)}.`:n>0?'Alege o zonă mai joasă pentru lumina înaltă.':'Alege o zonă mai înaltă pentru lumina înaltă.'}`)(zSug(c)):n===0?'Developare normală.':n>0?'Expansiune: prelungește developarea.':'Contracție: scurtează developarea.'} Timpul apare în Fișă.`}
 }
 
 /* Borrar opciones por paso y borrar todo, con deshacer */
@@ -1511,7 +1514,7 @@ function devInfo(c){
   const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Ajustat ×${fmtN(cf,2)} după negativele tale.`}
   const nf=num(S.nf)>0?num(S.nf):1.4;
   let N=0,why='Fără citire a luminilor înalte: developare normală.',mult=1;
-  if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} după zone: lumina înaltă cade în ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (include +${fmtN(c.zg,1)} prin reciprocitate)`:''} și o vrei în ${zHL(S.z.ht)}. ×${fmtN(nf,2)} pe treaptă.`}
+  if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} după zone: lumina înaltă cade în ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (include +${fmtN(c.zg,1)} prin reciprocitate)`:''} și o vrei în ${zHL(S.z.ht)}.${c.zNr!==N?` Ar fi nevoie de ${nS(c.zNr)}: se limitează la ${nS(N)}.`:''} ×${fmtN(nf,2)} pe treaptă.`}
   else if(f.dev==='ktx'&&c.ind>0.1){const p=c.ind>=100?-30:c.ind<=1?-10*Math.log10(c.ind/0.1):-10-10*Math.log10(c.ind);mult=1+p/100;why=`Kodak pentru reciprocitate: ${Math.round(p)} % din timp.`}
   else if(f.dev==='ilf'&&c.ind>10)why='Expunere lungă: Ilford avertizează că contrastul poate crește. Măsoară umbra și lumina înaltă în Măsurare pentru a ajusta N.';
   return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf};
@@ -1538,7 +1541,7 @@ function fichaTxt(c,di,code){
   L.push(`Film: ${fname(f)} (EI ${fmtN(num(S.iso),1)})`);
   if(c.zev)L.push(`Măsurare: ${zRdTxt()} (exponometru la ISO ${fmtN(num(S.iso),1)}) · expunere la f/${apL(S.nt)}`);
   else L.push(`Măsurare: ${S.mode==='t'?S.tm.replace(/^(1\/\d+)$/,'$1 s')+' la f/'+apL(S.nm):'EV '+fmtN(num(S.ev),1)} → expunere f/${apL(S.nt)}`);
-  if(!S.skip.zon&&(Math.abs(c.zc)>0.01||c.zN!=null))L.push(`Zone: ${zLab()} (${fmtEV(c.zc)} EV)${c.zN!=null?` · lumini în ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (+${fmtN(c.zg,1)} recipr.)`:''} → ${nLab(c.zN)}`:''}`);
+  if(!S.skip.zon&&(Math.abs(c.zc)>0.01||c.zN!=null))L.push(`Zone: ${zLab()} (${fmtEV(c.zc)} EV)${c.zN!=null?` · lumini în ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (+${fmtN(c.zg,1)} recipr.)`:''} → ${nLab(c.zN)}${c.zNr!==c.zN?` (ar fi nevoie de ${nS(c.zNr)})`:''}`:''}`);
   if(c.bf>1.001)L.push(`Burduf: ${fmtEV(c.eb)} EV (${fmtN(c.fl,0)} mm${S.bm==='delta'?', +'+fmtN(num(S.bv.delta),0)+' mm peste infinit':S.bm==='ext'?', '+fmtN(num(S.bv.ext),0)+' mm de extensie':', mărire '+fmtN(num(S.bv.mag),2)})`);
   const fl=fNames();if(!S.skip.fil&&fl.length)L.push(`Filtre: ${fl.join(', ')} (${fmtEV(c.fev)} EV)`);
   L.push(c.er>0.02?`Reciprocitate${rOv(f)?' (aleasă)':''}: ${modelTxt(f)} · indicat ${fmtT(c.ind)} → ${fmtT(c.tc)}`:`Reciprocitate: fără corecție (indicat ${fmtT(c.ind)})`);

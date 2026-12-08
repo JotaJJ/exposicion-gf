@@ -1101,13 +1101,13 @@ function calc(){
   const ind=base*bf*2**fev;
   const R=recip(r,ind);
   /* Contraste por reciprocidad: la sombra (menos luz) pierde más que la alta luz */
-  const dh=zDh();let zg=0,zN=null;
+  const dh=zDh();let zg=0,zN=null,zNr=null;
   if(!S.skip.zon&&isFinite(dh)){
     const spot=zev||S.z.mode==='spot',pv=spot?base0:(S.z.p==null?null:base0*2**(5-S.z.p));
     if(pv!=null){const Rg=t=>{const q=recip(r,t);return q.k==='nod'?0:lg(q.tc/t)};const tz=pv*bf*2**fev;zg=Math.max(0,Rg(tz)-Rg(tz/2**dh))}
-    zN=Math.round((S.z.ht-(S.z.t+dh+zg))*2)/2;
+    zNr=Math.round((S.z.ht-(S.z.t+dh+zg))*2)/2;zN=Math.max(-2,Math.min(2,zNr));
   }
-  return{f,r,base,bf,fev,ind,R,tc:R.tc,eb:lg(bf),er:lg(R.tc/ind),fl,zc,zev,dh,zg,zN};
+  return{f,r,base,bf,fev,ind,R,tc:R.tc,eb:lg(bf),er:lg(R.tc/ind),fl,zc,zev,dh,zg,zN,zNr};
 }
 
 /* Controles */
@@ -1308,6 +1308,9 @@ function zComp(){
 function zLab(){if(zEv())return (S.z.rm==='f'?'shadow f/'+apL(+S.z.fs):'shadow EV '+fmtN(zRead().es,1))+' → '+ZR[S.z.t];return S.z.mode==='spot'?'V → '+ZR[S.z.t]:S.z.p==null?'no point':ZR[zk(S.z.p)]+' → '+ZR[S.z.t]}
 function zShift(){return S.z.p==null?0:S.z.t-S.z.p}
 function zNval(){return calc().zN}
+/* N corto (N+2) y zona de sombra con la que el revelado llega a la alta luz elegida sin pasar de N±2 */
+const nS=n=>nLab(n).split(' ')[0];
+function zSug(c){const dir=c.zNr>2?1:-1;for(let t=S.z.t+dir;t>=0&&t<S.z.ht;t+=dir){const m=Math.round((S.z.ht-(t+c.dh+c.zg))*2)/2;if(Math.abs(m)<=2)return{t,n:m}}return null}
 function nLab(n){const a=Math.abs(n),fr=a%1?'½':'',w=Math.floor(a);const v=(w||!fr?w:'')+fr;return n===0?'N (normal)':n>0?'N+'+v+' (expansion)':'N−'+v+' (contraction)'}
 function zLoad(file){
   if(!file)return;
@@ -1405,7 +1408,7 @@ function zRender(c){
   $('zHt').value=S.z.ht;
   const n=c.zN;
   if(n==null){$('zN').textContent='—';$('zNT').textContent='No highlight chosen.'}
-  else{const at=S.z.t+c.dh;$('zN').textContent=n===0?'N':nLab(n).split(' ')[0];$('zNT').textContent=`After placing, the highlight falls in zone ${zf(at)}${c.zg>0.05?` and reciprocity raises it to ${zf(at+c.zg)} (+${fmtN(c.zg,1)}, estimate)`:''}; you want it in ${zHL(S.z.ht)}. ${n===0?'Normal development.':n>0?'Expansion: lengthens development.':'Contraction: shortens development.'} The time appears in Record.`}
+  else{const at=S.z.t+c.dh;$('zN').textContent=n===0?'N':nLab(n).split(' ')[0];$('zNT').textContent=`After placing, the highlight falls in zone ${zf(at)}${c.zg>0.05?` and reciprocity raises it to ${zf(at+c.zg)} (+${fmtN(c.zg,1)}, estimate)`:''}; you want it in ${zHL(S.z.ht)}. ${c.zNr!==n?(sg=>`It would need ${nS(c.zNr)}, but development can’t go that far: the app uses ${nS(n)}. ${sg?`${sg.t>S.z.t?'Raise':'Lower'} the shadow to zone ${ZR[sg.t]} to get there with ${nS(sg.n)}.`:n>0?'Choose a lower zone for the highlight.':'Choose a higher zone for the highlight.'}`)(zSug(c)):n===0?'Normal development.':n>0?'Expansion: lengthens development.':'Contraction: shortens development.'} The time appears in Record.`}
 }
 
 /* Borrar opciones por paso y borrar todo, con deshacer */
@@ -1511,7 +1514,7 @@ function devInfo(c){
   const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Adjusted ×${fmtN(cf,2)} from your negatives.`}
   const nf=num(S.nf)>0?num(S.nf):1.4;
   let N=0,why='No highlight reading: normal development.',mult=1;
-  if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} by zones: the highlight falls in ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (includes +${fmtN(c.zg,1)} from reciprocity)`:''} and you want it in ${zHL(S.z.ht)}. ×${fmtN(nf,2)} per step.`}
+  if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} by zones: the highlight falls in ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (includes +${fmtN(c.zg,1)} from reciprocity)`:''} and you want it in ${zHL(S.z.ht)}.${c.zNr!==N?` It would need ${nS(c.zNr)}: limited to ${nS(N)}.`:''} ×${fmtN(nf,2)} per step.`}
   else if(f.dev==='ktx'&&c.ind>0.1){const p=c.ind>=100?-30:c.ind<=1?-10*Math.log10(c.ind/0.1):-10-10*Math.log10(c.ind);mult=1+p/100;why=`Kodak for reciprocity: ${Math.round(p)} % of time.`}
   else if(f.dev==='ilf'&&c.ind>10)why='Long exposure: Ilford warns that contrast may rise. Meter shadow and highlight in Metering to adjust N.';
   return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf};
@@ -1538,7 +1541,7 @@ function fichaTxt(c,di,code){
   L.push(`Film: ${fname(f)} (EI ${fmtN(num(S.iso),1)})`);
   if(c.zev)L.push(`Metering: ${zRdTxt()} (meter at ISO ${fmtN(num(S.iso),1)}) · taking f/${apL(S.nt)}`);
   else L.push(`Metering: ${S.mode==='t'?S.tm.replace(/^(1\/\d+)$/,'$1 s')+' at f/'+apL(S.nm):'EV '+fmtN(num(S.ev),1)} → taking f/${apL(S.nt)}`);
-  if(!S.skip.zon&&(Math.abs(c.zc)>0.01||c.zN!=null))L.push(`Zones: ${zLab()} (${fmtEV(c.zc)} EV)${c.zN!=null?` · highlights in ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (+${fmtN(c.zg,1)} recip.)`:''} → ${nLab(c.zN)}`:''}`);
+  if(!S.skip.zon&&(Math.abs(c.zc)>0.01||c.zN!=null))L.push(`Zones: ${zLab()} (${fmtEV(c.zc)} EV)${c.zN!=null?` · highlights in ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (+${fmtN(c.zg,1)} recip.)`:''} → ${nLab(c.zN)}${c.zNr!==c.zN?` (would need ${nS(c.zNr)})`:''}`:''}`);
   if(c.bf>1.001)L.push(`Bellows: ${fmtEV(c.eb)} EV (${fmtN(c.fl,0)} mm${S.bm==='delta'?', +'+fmtN(num(S.bv.delta),0)+' mm beyond infinity':S.bm==='ext'?', '+fmtN(num(S.bv.ext),0)+' mm of extension':', magnification '+fmtN(num(S.bv.mag),2)})`);
   const fl=fNames();if(!S.skip.fil&&fl.length)L.push(`Filters: ${fl.join(', ')} (${fmtEV(c.fev)} EV)`);
   L.push(c.er>0.02?`Reciprocity${rOv(f)?' (chosen)':''}: ${modelTxt(f)} · indicated ${fmtT(c.ind)} → ${fmtT(c.tc)}`:`Reciprocity: no correction (indicated ${fmtT(c.ind)})`);
