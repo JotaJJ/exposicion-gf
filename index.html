@@ -296,6 +296,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
   <div id="mIn">
   <div id="mMeter">
   <div class="seg"><button id="mT1" aria-pressed="true">Tiempo y diafragma</button><button id="mE1" aria-pressed="false">Valor EV</button></div>
+  <button class="vidb vid" data-vid="ev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Vídeo: qué es el EV</button>
   <div class="anaonly gauge" id="evG" aria-live="polite"></div>
   <div class="digonly lcdm" id="evL" aria-live="polite"></div>
   <div id="modeT" class="grid2">
@@ -371,7 +372,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     </div>
     <div class="card zcard"><div class="zbig num" id="zN">—</div><p id="zNT"></p></div>
     </div>
-    <details class="dx ex gb" id="zHelp" data-mm="pt sh">
+    <details class="dx ex gb" id="zHelp" data-mm="pt sh" open data-open>
       <summary>¿Qué es el N± y cuándo usarlo?</summary>
       <h4>El principio</h4>
       <p>«Expón para las sombras, revela para las luces». La exposición decide las sombras: si no quedan en el negativo, no aparecen después. El revelado actúa sobre todo en las luces: más tiempo las sube, menos las baja, y las sombras casi no cambian.</p>
@@ -2351,7 +2352,7 @@ const LVN={b:'Explicaciones abiertas y vídeos de ayuda en cada pantalla.',i:'Ex
 const setLv=(v,init)=>{S.lvl=v;const r=document.documentElement;['b','i','p'].forEach(k=>r.classList.toggle('lv-'+k,k===v));
   [...$('lvSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===v));$('lvNote').textContent=LVN[v];
   $('exBtn').hidden=v!=='p';if(v!=='p'){r.classList.remove('exon');$('exBtn').setAttribute('aria-pressed','false')}
-  document.querySelectorAll('details.gb').forEach(d=>{if(v==='b')d.open=true;else if(!init)d.open=false});
+  document.querySelectorAll('details.gb').forEach(d=>{if(v==='b')d.open=true;else if(!init)d.open=d.hasAttribute('data-open')});
   if(init&&v!=='b'&&S.gbO)document.querySelectorAll('details.gb').forEach(d=>{if(S.gbO[d.id]!=null){d.open=!!S.gbO[d.id];d.dataset.init='1'}});
   if(!init)S.gbO={};save()};
 document.querySelectorAll('details.gb').forEach(d=>d.addEventListener('toggle',()=>{S.gbO=S.gbO||{};S.gbO[d.id]=d.open;save()}));
