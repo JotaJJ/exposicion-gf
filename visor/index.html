@@ -196,6 +196,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 
 <script>
 {
+const VER='13';
 const $=s=>document.querySelector(s);
 const nf=(x,d=0)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const n1=x=>nf(x,x%1?1:0);
@@ -552,7 +553,8 @@ function live(o){
   if(o.movOut)tg.push(['Pasa del descentramiento de la cámara','bad']);
   if(S.zoom)tg.push(['Ampliado','']);
   if(T.frozen)tg.push(['Imagen congelada','']);
-  $('#warn').innerHTML=tg.map(([t,c])=>c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
+  if(T.newVer)tg.unshift(['Versión nueva · Recargar','new']);
+  $('#warn').innerHTML=tg.map(([t,c])=>c==='new'?'<button class="tag bad" data-a="reload">'+t+'</button>':c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
   const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('#fd',distTxt(d));
   set('#fb',isFinite(d)?'Fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro':'≈ focal')+' '+n1(o.ffd)+' + '+nf(o.dl)+' de extensión) · compensación +'+nf(o.ev,1)+' EV · ampliación '+nf(o.v/o.f-1,2)+'×':'A infinito: fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro del objetivo':'sin dato de registro: se toma la focal')+'), sin compensación.');
@@ -612,7 +614,8 @@ const PANELS={
         :'<p class="info">Este móvil solo deja usar una cámara trasera desde el navegador (el fabricante no da acceso a las demás). Para objetivos muy angulares, haz la foto con la app de cámara a 0,6× y ábrela con «Elegir foto de la galería»: el visor lee su focal y dibuja el marco.</p>')
       +'<div class="row" style="margin-top:8px">'+chip(0,'Comprobar cámaras','diag')+'</div>'+diagHTML()
       +'<div class="lbl">Calibrar esta cámara</div><div class="row">'+chip(0,'Girando el móvil','cal','gyro')+chip(0,'Midiendo un objeto','cal','measure')+chip(0,'Por focal equivalente','cal','f35')+'</div>'
-      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button></div>';
+      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button></div>'
+      +'<p class="info">Versión '+VER+'</p>';
   }
 };
 function calHTML(){
@@ -665,7 +668,7 @@ function openStart(msg){
   const empty=!S.own.l.length&&!S.own.c.length;
   $('#bses').classList.toggle('pri',empty);
   $('#blive').classList.toggle('pri',!inFrame&&!empty);$('#bcap').classList.toggle('pri',inFrame&&!empty);
-  $('#snote').textContent=inFrame?'Estás dentro de la app de Claude, que no deja usar la cámara en directo: haz una foto y el visor dibuja el marco encima. Publicado en tu web funciona en directo.':'La primera vez el navegador te pedirá permiso para usar la cámara.';
+  $('#snote').textContent=inFrame?'Estás dentro de la app de Claude, que no deja usar la cámara en directo: haz una foto y el visor dibuja el marco encima. Publicado en tu web funciona en directo.':'La primera vez el navegador te pedirá permiso para usar la cámara. Versión '+VER+'.';
   openSheet('start');
 }
 function renderSes(){
@@ -930,6 +933,7 @@ document.addEventListener('click',e=>{
     case 'mv':S[k]=(+S[k]||0)+(+b.dataset.d);break;
     case 'mv0':S.rise=0;S.shift=0;break;
     case 'frz':freeze(!T.frozen);return;
+    case 'reload':location.reload();return;
     case 'grid':S.grid=k;break;
     case 'cal':startCal(k);return;
     case 'dev':if(k&&k!==T.dev)startLive(k);return;
@@ -998,7 +1002,11 @@ const ro=new ResizeObserver(()=>{
 ro.observe(stage);
 const ro2=new ResizeObserver(()=>{layout();refresh()});ro2.observe($('#top'));ro2.observe($('#dock'));
 
-if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){T.newVer=true;refresh();toast('Hay una versión nueva: toca «Recargar» arriba')}});
+  navigator.serviceWorker.register('./sw.js').then(r=>r.update&&r.update()).catch(()=>{});
+});
 try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{T.dl=d}).catch(()=>{})}catch(e){}
 dbInit();
 if(!inFrame&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
