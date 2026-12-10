@@ -170,7 +170,7 @@ const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(
 
 /* ---------- catálogo ----------
    Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø a f/22 (mm), registro a infinito (mm), fuente] */
-const SRC={s:'Catálogo de objetivos de gran formato de Schneider-Kreuznach',n:'Folleto de objetivos Nikkor de gran formato (Nikon)',r:'Catálogo de Rodenstock (vía ALPA); círculo a la abertura de trabajo recomendada',f:'Tabla de objetivos Fujinon de Sub Club',g:'Tabla de graflex.net (catálogos de 1976 a 1991)',bh:'Ficha de B&H',kd:'Ficha de Kudos Cameras',lx:'Web de Linhof',ad:'Ficha de Adorama',dl:'Fichas de distribuidores (Ffordes, Badger Graphic)',sn:'Catálogo del sistema Sinar',pp:'Anuncio de Intrepid (dic. 2026)',ks:'Especificaciones de la campaña de Kickstarter de Intrepid (The Phoblographer, 2017)',u:'Datos tuyos'};
+const SRC={s:'Catálogo de objetivos de gran formato de Schneider-Kreuznach',n:'Folleto de objetivos Nikkor de gran formato (Nikon)',r:'Catálogo de Rodenstock (vía ALPA); círculo a la abertura de trabajo recomendada',f:'Tabla de objetivos Fujinon de Sub Club',g:'Tabla de graflex.net (catálogos de 1976 a 1991)',bh:'Ficha de B&H',kd:'Ficha de Kudos Cameras',lx:'Web de Linhof',ad:'Ficha de Adorama',dl:'Fichas de distribuidores (Ffordes, Badger Graphic)',sn:'Catálogo del sistema Sinar',pp:'Anuncio de Intrepid (dic. 2026)',vc:'Anuncio de los modelos de 2019 de Intrepid (View Camera Australia)',ks:'Especificaciones de la campaña de Kickstarter de Intrepid (The Phoblographer, 2017)',u:'Datos tuyos'};
 const RAW_L=[
 ['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
 ['Schneider','Super-Symmar XL',80,4.5,211,84.7,'s'],['Schneider','Super-Symmar XL',110,5.6,288,117.2,'s'],['Schneider','Super-Symmar XL',150,5.6,386,157.9,'s'],['Schneider','Super-Symmar XL',210,5.6,500,216.3,'s'],
@@ -210,7 +210,8 @@ const RAW_C=[
 {b:'Intrepid',m:'4x5 (Mk5)',fmt:'4x5',mn:null,mx:300,r:null,d:null,sl:null,sr:null,src:'bh'},
 {b:'Intrepid',m:'4x5 Pro',fmt:'4x5',mn:null,mx:null,r:55,d:33,sl:40,sr:40,src:'pp'},
 {b:'Intrepid',m:'8x10',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh',nt:'modelo actual; objetivos de 180 a 480 mm según B&H'},
-{b:'Intrepid',m:'8x10 Mk1 (2017)',fmt:'8x10',mn:40,mx:600,r:70,d:65,sl:55,sr:55,src:'ks',nt:'primera versión, con tablilla Sinar'},
+{b:'Intrepid',m:'8x10 Mk1 (2017)',fmt:'8x10',mn:40,mx:600,r:70,d:65,sl:55,sr:55,src:'ks',nt:'primera versión (Kickstarter)'},
+{b:'Intrepid',m:'8x10 Mk2 (2019)',fmt:'8x10',mn:60,mx:560,r:70,d:60,sl:60,sr:60,src:'vc',nt:'tablilla de 140 mm compatible con Sinar'},
 {b:'Linhof',m:'Master Technika 3000 / classic',fmt:'4x5',mn:null,mx:430,r:55,d:null,sl:40,sr:40,src:'lx',nt:'la caída se logra abatiendo la bancada'},
 {b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:null,sr:null,src:'ad',nt:'mínimo con fuelle gran angular'},
 {b:'Shen Hao',m:'HZX45-IIA',fmt:'4x5',mn:50,mx:360,r:37,d:32,sl:null,sr:null,src:'dl',nt:'desplazamiento lateral solo en el respaldo (±40 mm)'},
@@ -506,7 +507,7 @@ function renderCat(){
     const own=S.own.c.filter(c=>!CDB.some(d=>d.id===c.id));
     const all=CDB.concat(own).filter(c=>hay([c.b,c.m,c.fmt].join(' ')));
     h=all.map(c=>{const on=!!ownC(c.id);return '<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(on,on?'En tu equipo':'Añadir','tgl',c.id)+'</div></div>'}).join('');
-    srcT='Datos de: '+['bh','kd','lx','ad','dl','sn','pp','ks'].map(k=>SRC[k]).join('; ')+'. Los movimientos son los del cuerpo delantero; compruébalos con tu cámara.';
+    srcT='Datos de: '+['bh','kd','lx','ad','dl','sn','pp','ks','vc'].map(k=>SRC[k]).join('; ')+'. Los movimientos son los del cuerpo delantero; compruébalos con tu cámara.';
   }
   $('#catl').innerHTML=(h||'<p class="info">Nada coincide. Puedes añadirlo con «+ Uno que no está».</p>')+'<p class="info" style="margin:12px 0">'+esc(srcT)+'</p>';
 }
