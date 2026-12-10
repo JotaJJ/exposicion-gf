@@ -388,7 +388,15 @@ function frameSrc(o){
   const hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=ax+F*S.shift/o.v,cy=ay-F*S.rise/o.v;
   return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,ax,ay,F};
 }
-function setView(r){const s=T.src;V.rot=S.gg&&!T.cal;const aw=Math.max(40,V.W-V.ir),ah=Math.max(40,V.H-V.it-V.ib);V.ox=aw/2;V.oy=V.it+ah/2;if(S.zoom&&!T.cal){V.sc=Math.min(aw/((r.x1-r.x0)*1.1),ah/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy}else{V.sc=Math.min(aw/s.w,ah/s.h);V.cx=s.w/2;V.cy=s.h/2}}
+function setView(r){
+  const s=T.src;V.rot=S.gg&&!T.cal;const aw=Math.max(40,V.W-V.ir),ah=Math.max(40,V.H-V.it-V.ib);V.ox=aw/2;V.oy=V.it+ah/2;
+  if(T.drag&&T.drag.on&&V.sc>0)return; // mientras se arrastra el marco, la vista no se mueve
+  if(S.zoom&&!T.cal){V.sc=Math.min(aw/((r.x1-r.x0)*1.1),ah/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy;return}
+  // Si el marco se sale de lo que ve el móvil, se encoge la imagen para que quepa el marco entero
+  const out=!T.cal&&(r.x0<0||r.y0<0||r.x1>s.w||r.y1>s.h);
+  const bx0=out?Math.min(0,r.x0):0,bx1=out?Math.max(s.w,r.x1):s.w,by0=out?Math.min(0,r.y0):0,by1=out?Math.max(s.h,r.y1):s.h,m=out?1.06:1;
+  V.sc=Math.min(aw/((bx1-bx0)*m),ah/((by1-by0)*m));V.cx=(bx0+bx1)/2;V.cy=(by0+by1)/2;
+}
 function P(x,y){let X=(x-V.cx)*V.sc,Y=(y-V.cy)*V.sc;if(V.rot){X=-X;Y=-Y}return [V.ox+X,V.oy+Y]}
 // Márgenes que ocupan los controles visibles: la imagen se encaja en el hueco libre
 function layout(){
@@ -442,7 +450,13 @@ function overlay(o,r){
   if(T.cal){calOverlay(x);return}
   const a=P(r.x0,r.y0),b=P(r.x1,r.y1),X0=Math.min(a[0],b[0]),X1=Math.max(a[0],b[0]),Y0=Math.min(a[1],b[1]),Y1=Math.max(a[1],b[1]),c=P(r.ax,r.ay);
   if(S.mask){x.fillStyle='rgba(8,7,6,.62)';x.beginPath();x.rect(0,0,V.W,V.H);x.rect(X0,Y0,X1-X0,Y1-Y0);x.fill('evenodd')}
-  if(o.out){const p=P(0,0),q=P(s.w,s.h);x.setLineDash([4,5]);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));x.setLineDash([])}
+  if(o.out){
+    const p=P(0,0),q=P(s.w,s.h),IX=Math.min(p[0],q[0]),IY=Math.min(p[1],q[1]),IW=Math.abs(q[0]-p[0]),IH=Math.abs(q[1]-p[1]);
+    x.save();x.beginPath();x.rect(X0,Y0,X1-X0,Y1-Y0);x.rect(IX,IY,IW,IH);x.clip('evenodd');
+    x.fillStyle='rgba(28,25,22,.9)';x.fillRect(X0,Y0,X1-X0,Y1-Y0);
+    x.strokeStyle='rgba(255,194,74,.28)';x.lineWidth=1;x.beginPath();for(let k=X0-(Y1-Y0);k<X1;k+=11){x.moveTo(k,Y1);x.lineTo(k+(Y1-Y0),Y0)}x.stroke();x.restore();
+    x.setLineDash([4,5]);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.6)';x.strokeRect(IX,IY,IW,IH);x.setLineDash([]);
+  }
   if(S.ic&&o.ic){const R=r.F*o.ic/2/o.v*V.sc;x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle='rgba(255,91,58,.95)';x.beginPath();x.arc(c[0],c[1],R,0,Math.PI*2);x.stroke();x.setLineDash([])}
   drawGrid(x,X0,Y0,X1,Y1);
   const col=o.vig?'#ff5b3a':o.movOut?'#ffc24a':'#ffffff';
