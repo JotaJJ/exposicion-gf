@@ -110,6 +110,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .it b{font-weight:600}
 .it small{display:block;color:var(--mute);font-size:13px}
 .it .acts{display:flex;gap:6px}
+.sec{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
 .fg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .fg input,.fg select{width:100%}
@@ -140,12 +141,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 
 <div class="sheet" id="sess"><div class="card"><div id="sesb"></div></div></div>
 
-<div class="sheet" id="cat"><div class="card tall">
-<h2>Catálogo</h2>
-<div class="row" id="catk"></div>
-<input type="search" id="q" placeholder="Buscar: marca, serie o focal (p. ej. 150)" aria-label="Buscar en el catálogo" style="margin-top:10px">
-<div class="lst" id="catl"></div>
-<div class="foot"><button class="big" data-a="new">+ Uno que no está</button><button class="big pri" data-a="catok">Hecho</button></div>
+<div class="sheet" id="pick"><div class="card tall">
+<h2 id="pkh"></h2>
+<input type="search" id="q" placeholder="Buscar: marca, modelo o focal" aria-label="Buscar">
+<div class="row" id="pkf" style="margin-top:8px"></div>
+<div class="lst" id="pkl"></div>
+<div class="foot"><button class="big pri" data-a="pkok">Hecho</button></div>
 </div></div>
 
 <div class="sheet" id="frm"><div class="card"><div id="frmb"></div></div></div>
@@ -230,7 +231,7 @@ const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10'
 const MODES=[['color','Color',null],['pan','B/N',[.30,.59,.11]],['y8','Amarillo 8',[.334,.623,.043]],['o21','Naranja 21',[.476,.515,.009]],['r25','Rojo 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Azul 47',[.034,.337,.629]],['pg','Papel grado fijo',[.02,.08,.90]],['pmg','Papel multigrado',[.02,.40,.58]]];
 const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
 const TABS=[['obj','Equipo'],['fmt','Formato'],['vista','Vista'],['enf','Enfoque'],['cam','Móvil']];
-const covers=ic=>!ic?'':ic>=317?'cubre 8×10':ic>=210?'cubre 5×7':ic>=153?'cubre 4×5':'no cubre 4×5';
+const covers=ic=>!ic?'':ic>=312?'cubre 8×10':ic>=205?'cubre 5×7':ic>=148?'cubre 4×5':'no cubre 4×5';
 
 /* ---------- estado ---------- */
 const S=Object.assign({own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
@@ -248,7 +249,7 @@ S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
 if(!TABS.some(t=>t[0]===S.tab))S.tab='obj';
 const save=()=>store.set('s',S);
 
-const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,catK:'l',q:'',frm:null,back:null};
+const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
 const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1};
 const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
 
@@ -400,11 +401,11 @@ function limTxt(a,b){return (a==null&&b==null)?'':'<small>máx. '+(a!=null?'+'+n
 const PANELS={
   obj:()=>{
     const C=cam(),ls=sesL(),L=lens();
-    return '<div class="lbl">Cámara de hoy</div><div class="row">'+(C?chip(1,esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>','ses'):chip(0,'Sin cámara concreta','ses'))+'</div>'
-      +'<div class="lbl">Objetivos de hoy</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propio')+'</small></button>').join('')+(ls.length?'':chip(0,'Elegir objetivos…','ses'))+'</div>'
+    return '<div class="lbl">Cámara de hoy</div><div class="row">'+chip(!!C,C?esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>':'Elegir cámara…','pick','c')+'</div>'
+      +'<div class="lbl">Objetivos de hoy</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propio')+'</small></button>').join('')+chip(0,'+ Añadir…','pick','l')+'</div>'
       +lensDet(L)
       +'<div class="lbl">Otra focal</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.free?' on':'')+'" data-a="free">Usar esta</button></div>'
-      +'<div class="row" style="margin-top:12px">'+chip(0,'Equipo de hoy…','ses')+chip(0,'Catálogo…','cat')+'</div>';
+      +'<div class="row" style="margin-top:12px">'+chip(0,'Equipo de hoy…','ses')+'</div>';
   },
   fmt:()=>{const C=cam();return '<div class="lbl">Formato de placa</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
     +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
@@ -461,7 +462,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id)}
 function sesSummary(){
   const C=cam(),ls=sesL();
-  if(!S.own.l.length&&!S.own.c.length)return '<b>Sin equipo todavía</b><p class="info">Añade tu cámara y tus objetivos desde el catálogo: así el visor sabe su círculo de imagen, su registro y el fuelle de la cámara.</p>';
+  if(!S.own.l.length&&!S.own.c.length)return '<b>Sin equipo todavía</b><p class="info">Elige tu cámara y tus objetivos: así el visor sabe su círculo de imagen, su registro y el fuelle de la cámara.</p>';
   return '<b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><p class="info">'+(ls.length?ls.map(l=>n1(l.f)+' '+esc(l.s||'propio')).join(' · '):'Ningún objetivo elegido para hoy')+'</p>';
 }
 function openStart(msg){
@@ -474,16 +475,49 @@ function openStart(msg){
   openSheet('start');
 }
 function renderSes(){
-  const own=S.own;
-  let h='<h2>Equipo de hoy</h2><p class="info">Marca la cámara y los objetivos que vas a llevar. El resto se queda guardado en «Mi equipo».</p>';
-  h+='<div class="lbl">Cámara</div>';
-  h+=own.c.map(c=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Elegida':'Elegir','sesc',c.id)+'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editar cámara">✎</button></div></div>').join('');
-  h+='<div class="it"><div><b>Sin cámara concreta</b><small>Sin límites de fuelle ni de descentramiento</small></div><div class="acts">'+chip(!S.ses.c,!S.ses.c?'Elegida':'Elegir','sesc','')+'</div></div>';
-  h+='<div class="lbl">Objetivos</div>';
-  h+=own.l.length?own.l.slice().sort((a,b)=>a.f-b.f).map(l=>{const on=S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'Hoy sí':'Hoy no','sesl',l.id)+'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button></div></div>'}).join(''):'<p class="info">Todavía no tienes objetivos en «Mi equipo».</p>';
-  h+='<div class="foot"><button class="big" data-a="cat">Catálogo…</button><button class="big pri" data-a="sesok">Hecho</button></div>';
+  const C=cam(),ls=sesL();
+  let h='<h2>Equipo de hoy</h2>';
+  h+='<div class="lbl">Cámara</div><div class="it"><div><b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><small>'+(C?camInfo(C):'Elige la tuya para que el visor conozca su fuelle y sus descentramientos')+'</small></div><div class="acts">'+chip(!C,C?'Cambiar':'Elegir','pick','c')+'</div></div>';
+  h+='<div class="lbl">Objetivos de hoy</div>';
+  h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small></div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Quitar de hoy">✕</button></div></div>').join(''):'<p class="info">Ninguno todavía.</p>';
+  h+='<button class="big" data-a="pick" data-k="l">+ Añadir objetivos</button>';
+  h+='<div class="foot"><button class="big pri" data-a="sesok">Hecho</button></div>';
   $('#sesb').innerHTML=h;
 }
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const secH=t=>'<div class="sec">'+t+'</div>';
+function renderPick(){
+  const qs=norm(T.q).split(/\s+/).filter(Boolean),hay=t=>{const x=norm(t);return qs.every(w=>x.includes(w))};
+  let h='';
+  if(T.pk==='c'){
+    $('#pkh').textContent='Elegir cámara';$('#pkf').innerHTML='';
+    const txt=c=>[c.b,c.m,c.fmt].join(' ');
+    const row=(c,own)=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Elegida':'Elegir','pkc',c.id)+(own?'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editar cámara">✎</button>':'')+'</div></div>';
+    if(!qs.length)h+='<div class="it"><div><b>Sin cámara concreta</b><small>Sin límites de fuelle ni de descentramiento</small></div><div class="acts">'+chip(!S.ses.c,!S.ses.c?'Elegida':'Elegir','pkc','')+'</div></div>';
+    const mine=S.own.c.filter(c=>hay(txt(c)));
+    if(mine.length)h+=secH('Tus cámaras')+mine.map(c=>row(c,1)).join('');
+    const cat=CDB.filter(c=>!ownC(c.id)&&hay(txt(c)));
+    h+=secH('Catálogo')+(cat.map(c=>row(c,0)).join('')||'<p class="info">Nada coincide en el catálogo.</p>');
+    h+='<div class="it"><div><b>¿No está tu cámara?</b><small>Añádela con sus datos</small></div><div class="acts">'+chip(0,'Añadir','new','c')+'</div></div>';
+    h+='<p class="info" style="margin:12px 0">Datos de: '+esc(['bh','kd','lx','ad','dl','sn','pp','ks','vc'].map(x=>SRC[x]).join('; '))+'. Los movimientos son los del cuerpo delantero.</p>';
+  }else{
+    const C=cam(),fk=C&&FMT[C.fmt]&&C.fmt!=='otro'?C.fmt:(S.fmt!=='otro'?S.fmt:'4x5'),F=FMT[fk],diag=Math.hypot(F.w,F.h);
+    $('#pkh').textContent='Objetivos de hoy';
+    $('#pkf').innerHTML=chip(T.cov,'Cubren '+F.n,'pkcov','1')+chip(!T.cov,'Todos','pkcov','0');
+    const txt=l=>[l.b,l.s,l.f,l.f+'mm','f/'+l.ap].join(' ');
+    const row=(l,own)=>{const on=own&&S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'Hoy sí':'Añadir','pkl',l.id)+(own?'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button>':'')+'</div></div>'};
+    const mine=S.own.l.filter(l=>hay(txt(l))).sort((a,b)=>a.f-b.f);
+    if(mine.length)h+=secH('Tus objetivos')+mine.map(l=>row(l,1)).join('');
+    const cat=LDB.filter(l=>!ownL(l.id)&&(!T.cov||!l.ic||l.ic>=diag-5)&&hay(txt(l))).sort((a,b)=>a.f-b.f||a.b.localeCompare(b.b));
+    h+=secH('Catálogo'+(T.cov?' · cubren '+F.n:''))+(cat.map(l=>row(l,0)).join('')||'<p class="info">Nada coincide en el catálogo.</p>');
+    h+='<div class="it"><div><b>¿No está tu objetivo?</b><small>Añádelo con sus datos</small></div><div class="acts">'+chip(0,'Añadir','new','l')+'</div></div>';
+    h+='<p class="info" style="margin:12px 0">Datos de: '+esc(['s','n','r','f','g'].map(x=>SRC[x]).join('; '))+'. Compruébalos con los de tu objetivo y corrígelos con el lápiz.</p>';
+  }
+  $('#pkl').innerHTML=h;
+}
+function openPick(kind,from){T.pk=kind;T.q='';$('#q').value='';T.pkFrom=from||'';renderPick();openSheet('pick');$('#pkl').scrollTop=0}
+function backFromPick(){if(T.pkFrom==='sess'){renderSes();openSheet('sess')}else{openSheet('');ui();refresh();if(!T.src)openStart('')}}
+function goBack(){if(T.back==='pick'){renderPick();openSheet('pick')}else if(T.back==='sess'){renderSes();openSheet('sess')}else{openSheet('');if(!T.src)openStart('')}}
 function lensInfo(l){return [l.ap?'f/'+n1(l.ap):'',l.ic?'Ø '+nf(l.ic)+' mm · '+covers(l.ic):'círculo sin dato',l.ffd?'registro '+n1(l.ffd)+' mm':'registro sin dato'].filter(Boolean).join(' · ')}
 function camInfo(c){
   const p=[FMT[c.fmt]?FMT[c.fmt].n:(c.fmt||'')];
@@ -493,28 +527,10 @@ function camInfo(c){
   if(c.nt)p.push(c.nt);
   return esc(p.filter(Boolean).join(' · '));
 }
-function renderCat(){
-  $('#catk').innerHTML=chip(T.catK==='l','Objetivos','catk','l')+chip(T.catK==='c','Cámaras','catk','c');
-  const q=T.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),qs=q.split(/\s+/).filter(Boolean);
-  const hay=s=>{const t=s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');return qs.every(w=>t.includes(w))};
-  let h='',srcT='';
-  if(T.catK==='l'){
-    const own=S.own.l.filter(l=>!LDB.some(d=>d.id===l.id));
-    const all=LDB.concat(own).filter(l=>hay([l.b,l.s,l.f,'f/'+l.ap].join(' '))).sort((a,b)=>a.f-b.f||String(a.b).localeCompare(b.b));
-    h=all.map(l=>{const on=!!ownL(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'En tu equipo':'Añadir','tgl',l.id)+'</div></div>'}).join('');
-    srcT='Datos de: '+['s','n','r','f','g'].map(k=>SRC[k]).join('; ')+'. Compruébalos con los de tu objetivo y corrígelos en «Equipo de hoy» con el lápiz.';
-  }else{
-    const own=S.own.c.filter(c=>!CDB.some(d=>d.id===c.id));
-    const all=CDB.concat(own).filter(c=>hay([c.b,c.m,c.fmt].join(' ')));
-    h=all.map(c=>{const on=!!ownC(c.id);return '<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(on,on?'En tu equipo':'Añadir','tgl',c.id)+'</div></div>'}).join('');
-    srcT='Datos de: '+['bh','kd','lx','ad','dl','sn','pp','ks','vc'].map(k=>SRC[k]).join('; ')+'. Los movimientos son los del cuerpo delantero; compruébalos con tu cámara.';
-  }
-  $('#catl').innerHTML=(h||'<p class="info">Nada coincide. Puedes añadirlo con «+ Uno que no está».</p>')+'<p class="info" style="margin:12px 0">'+esc(srcT)+'</p>';
-}
 const FL=[['b','Marca','text'],['s','Serie o modelo','text'],['f','Focal (mm)','number'],['ap','Abertura máxima (f/)','number'],['ic','Círculo de imagen Ø a f/22 (mm)','number'],['ffd','Registro a infinito (mm)','number']];
 const FC=[['b','Marca','text'],['m','Modelo','text'],['fmt','Formato','fmt'],['mn','Fuelle mínimo (mm)','number'],['mx','Fuelle máximo (mm)','number'],['r','Subida delantera (mm)','number'],['d','Caída delantera (mm)','number'],['sl','Lateral a la izquierda (mm)','number'],['sr','Lateral a la derecha (mm)','number']];
 function openForm(kind,id,back){
-  const it=id?(kind==='l'?ownL(id):ownC(id)):null;T.frm={kind,id:id||null};T.back=back||'sess';
+  const it=id?(kind==='l'?ownL(id):ownC(id)):null;T.frm={kind,id:id||null};T.back=back==null?'sess':back;
   const F=kind==='l'?FL:FC;
   let h='<h2>'+(it?'Editar ':'Añadir ')+(kind==='l'?'objetivo':'cámara')+'</h2>';
   if(kind==='l')h+='<p class="info">El registro es la distancia de la tablilla a la película enfocando a infinito. En los objetivos normales es parecido a la focal; en los teleobjetivos, bastante menor.</p>';
@@ -532,7 +548,7 @@ function saveForm(){
   if(kind==='l'&&!o.f){$('#fmsg').textContent='Falta la focal.';return false}
   if(kind==='c'&&!o.m&&!o.b){$('#fmsg').textContent='Pon al menos la marca o el modelo.';return false}
   if(id){const it=kind==='l'?ownL(id):ownC(id);if(it){Object.assign(it,o);if(it.src&&it.src!=='u')it.mod=true}}
-  else{const it=Object.assign({id:'u'+Date.now(),src:'u'},o);addOwn(kind,it)}
+  else{const it=Object.assign({id:'u'+Date.now(),src:'u'},o);addOwn(kind,it);if(kind==='c')setCam(it.id)}
   if(kind==='c'&&S.ses.c)setCam(S.ses.c);
   return true;
 }
@@ -653,18 +669,18 @@ document.addEventListener('click',e=>{
     case 'lens':S.lid=k;S.free=false;break;
     case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.free=true;break}
     case 'ses':renderSes();openSheet('sess');return;
-    case 'sesc':setCam(k||null);save();renderSes();return;
-    case 'sesl':{const i=S.ses.l.indexOf(k);if(i>=0)S.ses.l.splice(i,1);else S.ses.l.push(k);if(S.lid===k&&i>=0)S.lid=null;save();renderSes();return}
+    case 'pick':{const sh=b.closest('.sheet');openPick(k,sh?sh.id:'');return}
+    case 'pkc':{if(k){const it=ownC(k)||CDB.find(x=>x.id===k);if(!it)return;if(!ownC(k))S.own.c.push(Object.assign({},it))}setCam(k||null);save();backFromPick();return}
+    case 'pkl':{const it=ownL(k)||LDB.find(x=>x.id===k);if(!it)return;if(!ownL(k))addOwn('l',it);else{const i=S.ses.l.indexOf(k);if(i>=0){S.ses.l.splice(i,1);if(S.lid===k)S.lid=null}else S.ses.l.push(k)}save();renderPick();return}
+    case 'pkcov':T.cov=k==='1';renderPick();return;
+    case 'pkok':save();backFromPick();return;
+    case 'sesx':S.ses.l=S.ses.l.filter(x=>x!==k);if(S.lid===k)S.lid=null;save();renderSes();return;
     case 'sesok':save();ui();refresh();if(T.src)openSheet('');else openStart('');return;
-    case 'cat':T.q='';$('#q').value='';renderCat();openSheet('cat');return;
-    case 'catk':T.catK=k;renderCat();return;
-    case 'catok':save();renderSes();openSheet('sess');return;
-    case 'tgl':{const kind=T.catK,it=kind==='l'?(LDB.find(x=>x.id===k)||ownL(k)):(CDB.find(x=>x.id===k)||ownC(k));if(!it)return;if(kind==='l'?ownL(k):ownC(k))delOwn(kind,k);else addOwn(kind,it);save();renderCat();return}
-    case 'new':openForm(T.catK,null,'cat');return;
-    case 'edit':{const [kind,id]=k.split(/:(.*)/s);openForm(kind,id,'sess');return}
-    case 'fok':if(!saveForm())return;save();if(T.back==='cat')renderCat();else renderSes();openSheet(T.back);ui();refresh();return;
-    case 'fx':openSheet(T.back);return;
-    case 'fdel':delOwn(T.frm.kind,T.frm.id);save();if(T.back==='cat')renderCat();else renderSes();openSheet(T.back);ui();refresh();return;
+    case 'new':openForm(k,null,'pick');return;
+    case 'edit':{const [kind,id]=k.split(/:(.*)/s),sh=b.closest('.sheet');openForm(kind,id,sh?sh.id:'');return}
+    case 'fok':if(!saveForm())return;save();goBack();ui();refresh();return;
+    case 'fx':goBack();return;
+    case 'fdel':delOwn(T.frm.kind,T.frm.id);save();goBack();ui();refresh();return;
     case 'fmt':S.fmt=k;break;
     case 'vert':S.vert=k==='v';break;
     case 'mode':S.mode=k;break;
@@ -697,7 +713,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='fi'){S.fi=+t.value;save();refresh()}
-  else if(t.id==='q'){T.q=t.value;renderCat()}
+  else if(t.id==='q'){T.q=t.value;renderPick()}
   else if(t.id==='cf'||t.id==='mw'||t.id==='md')calCalc();
 });
 stage.addEventListener('pointerdown',e=>{
