@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Visor gran formato</title>
-<meta name="claude:search" content="Visor de encuadre para cámara de gran formato: usa la cámara del móvil o una foto y dibuja el marco que cubriría un objetivo en 4x5, 5x7 u 8x10. Se elige objetivo, formato, orientación, distancia de enfoque con extensión de fuelle y descentramientos con círculo de imagen, y se puede ver en blanco y negro con filtros o simulando papel negativo. Pantalla oscura tipo vidrio esmerilado, parecida a un visor de director o visor de cine.">
+<meta name="claude:search" content="Visor de encuadre para cámara de gran formato: usa la cámara del móvil o una foto y dibuja el marco que cubriría un objetivo en 4x5, 5x7 u 8x10. Incluye un catálogo de objetivos y cámaras con círculo de imagen, registro a infinito, fuelle y descentramientos, para elegir el equipo propio y el de cada sesión. Pantalla oscura tipo vidrio esmerilado, parecida a un visor de director o visor de cine.">
 <meta name="theme-color" content="#0e0d0c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -74,13 +74,16 @@ h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;line-heig
 .chip:disabled{opacity:.4;cursor:default}
 .inl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .inl label{display:flex;gap:8px;align-items:center}
-input[type=number],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);padding:0 10px;font-size:16px}
+input[type=number],input[type=text],input[type=search],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);padding:0 10px;font-size:16px}
 input[type=number]{width:6em}
-select{width:100%}
+input[type=text],input[type=search],select{width:100%}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .info{font-size:13.5px;color:var(--mute);margin:8px 0 0}
 .mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .mv b{font-family:'Barlow Condensed',sans-serif;font-size:18px;min-width:4.2em;text-align:right;white-space:nowrap}
+.mv small{display:block;color:var(--mute);font-size:12px}
+.det{background:var(--pan2);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.det b{font-family:'Barlow Condensed',sans-serif;font-size:17px}
 #body p{margin:6px 0}
 #body ol{margin:6px 0;padding-left:20px}
 @media (orientation:landscape) and (max-height:620px){#app{grid-template-columns:minmax(0,1fr) minmax(280px,40%);grid-template-rows:auto minmax(0,1fr)}#top{grid-column:1/-1}#panel{max-height:none;min-height:0;border-top:0;border-left:1px solid var(--line)}}
@@ -89,9 +92,10 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 </div>
 
 <style>
-.sheet{position:fixed;inset:0;z-index:9;background:rgba(8,7,6,.88);display:none;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(8,7,6,.9);display:none;place-items:center;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
 .sheet.open{display:grid}
-.card{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card.tall{height:100%;display:flex;flex-direction:column;overflow:hidden}
 .card h1{font-size:34px}
 .card h2{font-size:26px}
 .big{display:flex;align-items:center;width:100%;min-height:54px;margin-top:10px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);font-weight:600;font-size:16px;cursor:pointer;text-align:left}
@@ -99,9 +103,18 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .msg{color:#ffb8a6;font-weight:500}
 .msg:empty{display:none}
 .gg{width:100%;height:auto;display:block;margin-bottom:14px;border-radius:10px}
-.eqr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
-.eqr label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
-.eqr input{width:100%}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.box b{font-family:'Barlow Condensed',sans-serif;font-size:18px}
+.lst{overflow:auto;flex:1;margin-top:8px;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.it b{font-weight:600}
+.it small{display:block;color:var(--mute);font-size:13px}
+.it .acts{display:flex;gap:6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.fg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fg input,.fg select{width:100%}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.foot .big{flex:1 1 140px;margin-top:0}
 #shotimg{width:100%;border-radius:8px;display:block;margin-top:6px}
 </style>
 <div class="sheet open" id="start"><div class="card">
@@ -115,7 +128,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 <path d="M153 75h14M160 68v14" stroke="#fff" stroke-width="1.5"/>
 </svg>
 <h1>Visor gran formato</h1>
-<p>Elige objetivo y formato y verás lo que abarcaría tu cámara de placas antes de montarla.</p>
+<p>Elige el equipo de hoy y verás lo que abarcaría tu cámara de placas antes de montarla.</p>
+<div class="box"><div id="sesSum"></div><button class="big" id="bses" data-a="ses">Equipo de hoy…</button></div>
 <p class="msg" id="smsg"></p>
 <button class="big" id="blive" data-a="live">Cámara en directo</button>
 <label class="big" id="bcap">Hacer una foto<input type="file" accept="image/*" capture="environment" id="cap" hidden></label>
@@ -124,13 +138,17 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 <p class="info" id="snote"></p>
 </div></div>
 
-<div class="sheet" id="eqs"><div class="card">
-<h2>Mi equipo</h2>
-<p class="info">Focal y círculo de imagen en mm (el que da el fabricante a f/22). El círculo sirve para avisar de viñeteo al descentrar.</p>
-<div id="eql"></div>
-<button class="big" data-a="eqadd">+ Añadir objetivo</button>
-<button class="big pri" data-a="eqok">Hecho</button>
+<div class="sheet" id="sess"><div class="card"><div id="sesb"></div></div></div>
+
+<div class="sheet" id="cat"><div class="card tall">
+<h2>Catálogo</h2>
+<div class="row" id="catk"></div>
+<input type="search" id="q" placeholder="Buscar: marca, serie o focal (p. ej. 150)" aria-label="Buscar en el catálogo" style="margin-top:10px">
+<div class="lst" id="catl"></div>
+<div class="foot"><button class="big" data-a="new">+ Uno que no está</button><button class="big pri" data-a="catok">Hecho</button></div>
 </div></div>
+
+<div class="sheet" id="frm"><div class="card"><div id="frmb"></div></div></div>
 
 <div class="sheet" id="shots"><div class="card">
 <h2>Encuadre capturado</h2>
@@ -143,42 +161,140 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 {
 const $=s=>document.querySelector(s);
 const nf=(x,d=0)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n1=x=>nf(x,x%1?1:0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:null};
 const store={get(k,d){try{const v=localStorage.getItem('visorgf.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('visorgf.'+k,JSON.stringify(v))}catch(e){}}};
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 
+/* ---------- catálogo ----------
+   Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø a f/22 (mm), registro a infinito (mm), fuente] */
+const SRC={s:'Catálogo de objetivos de gran formato de Schneider-Kreuznach',n:'Folleto de objetivos Nikkor de gran formato (Nikon)',r:'Catálogo de Rodenstock (vía ALPA); círculo a la abertura de trabajo recomendada',f:'Tabla de objetivos Fujinon de Sub Club',g:'Tabla de graflex.net (catálogos de 1976 a 1991)',bh:'Ficha de B&H',kd:'Ficha de Kudos Cameras',lx:'Web de Linhof',ad:'Ficha de Adorama',dl:'Fichas de distribuidores (Ffordes, Badger Graphic)',sn:'Catálogo del sistema Sinar',pp:'Anuncio de Intrepid (dic. 2026)',u:'Datos tuyos'};
+const RAW_L=[
+['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
+['Schneider','Super-Symmar XL',80,4.5,211,84.7,'s'],['Schneider','Super-Symmar XL',110,5.6,288,117.2,'s'],['Schneider','Super-Symmar XL',150,5.6,386,157.9,'s'],['Schneider','Super-Symmar XL',210,5.6,500,216.3,'s'],
+['Schneider','Apo-Symmar L',120,5.6,189,116.3,'s'],['Schneider','Apo-Symmar L',150,5.6,233,142.2,'s'],['Schneider','Apo-Symmar L',180,5.6,277,177.7,'s'],['Schneider','Apo-Symmar L',210,5.6,321,208.1,'s'],['Schneider','Apo-Symmar L',300,5.6,430,283.1,'s'],['Schneider','Apo-Symmar L',480,8.4,500,454,'s'],
+['Schneider','Apo-Tele-Xenar',250,5.6,190,195.1,'s'],['Schneider','Apo-Tele-Xenar',400,5.6,250,285.1,'s'],['Schneider','Apo-Tele-Xenar',600,9,400,461.3,'s'],['Schneider','Apo-Tele-Xenar',800,12,480,628.2,'s'],
+['Schneider','Super-Angulon',47,5.6,123,52,'g'],['Schneider','Super-Angulon',65,5.6,170,73,'g'],['Schneider','Super-Angulon',75,5.6,198,85,'g'],['Schneider','Super-Angulon',90,5.6,235,103,'g'],['Schneider','Super-Angulon',90,8,216,99,'g'],['Schneider','Super-Angulon',120,8,288,133,'g'],['Schneider','Super-Angulon',165,8,395,181,'g'],['Schneider','Super-Angulon',210,8,500,231,'g'],
+['Schneider','Symmar-S',100,5.6,143,96,'g'],['Schneider','Symmar-S',135,5.6,190,129,'g'],['Schneider','Symmar-S',150,5.6,210,143,'g'],['Schneider','Symmar-S',180,5.6,252,171,'g'],['Schneider','Symmar-S',210,5.6,294,201,'g'],['Schneider','Symmar-S',240,5.6,337,229,'g'],['Schneider','Symmar-S',300,5.6,411,280,'g'],['Schneider','Symmar-S',360,6.8,491,336,'g'],['Schneider','Symmar-S',480,6.8,500,455,'g'],
+['Schneider','G-Claron',150,9,192,151,'g'],['Schneider','G-Claron',210,9,260,205,'g'],['Schneider','G-Claron',240,9,299,236,'g'],['Schneider','G-Claron',270,9,334,265,'g'],['Schneider','G-Claron',305,9,381,302,'g'],['Schneider','G-Claron',355,9,442,350,'g'],
+['Schneider','Xenar',150,5.6,173,142,'g'],['Schneider','Xenar',210,6.1,249,206,'g'],['Schneider','Xenar',300,5.6,347,290,'g'],['Schneider','Tele-Arton',250,5.6,158,207,'g'],['Schneider','Tele-Xenar',360,5.5,230,210,'g'],['Schneider','Apo-Artar',360,9,302,350,'g'],['Schneider','Apo-Artar',480,11,409,477,'g'],
+['Nikon','Nikkor-SW',65,4,170,70.8,'n'],['Nikon','Nikkor-SW',75,4.5,200,81.3,'n'],['Nikon','Nikkor-SW',90,4.5,235,97.4,'n'],['Nikon','Nikkor-SW',90,8,235,97,'n'],['Nikon','Nikkor-SW',120,8,312,130.7,'n'],['Nikon','Nikkor-SW',150,8,400,166,'g'],
+['Nikon','Nikkor-W',105,5.6,155,103.2,'n'],['Nikon','Nikkor-W',135,5.6,200,133.8,'n'],['Nikon','Nikkor-W',150,5.6,210,146.8,'n'],['Nikon','Nikkor-W',180,5.6,253,177,'n'],['Nikon','Nikkor-W',210,5.6,295,207,'n'],['Nikon','Nikkor-W',240,5.6,336,225.6,'n'],['Nikon','Nikkor-W',300,5.6,420,284.9,'n'],['Nikon','Nikkor-W',360,6.5,494,345.8,'n'],
+['Nikon','Nikkor-M',200,8,210,193.7,'n'],['Nikon','Nikkor-M',300,9,325,290,'n'],['Nikon','Nikkor-M',450,9,440,428.4,'n'],
+['Nikon','Nikkor-T ED',270,6.3,160,187.6,'n'],['Nikon','Nikkor-T ED',360,8,210,261,'n'],['Nikon','Nikkor-T ED',500,11,210,349.9,'n'],['Nikon','Nikkor-T ED',600,9,310,409.2,'n'],['Nikon','Nikkor-T ED',720,16,210,469.2,'n'],['Nikon','Nikkor-T ED',800,12,310,527.4,'n'],['Nikon','Nikkor-T ED',1200,18,310,755.7,'n'],
+['Rodenstock','Apo-Sironar-S',100,5.6,155,99,'r'],['Rodenstock','Apo-Sironar-S',135,5.6,208,132,'r'],['Rodenstock','Apo-Sironar-S',150,5.6,231,147,'r'],['Rodenstock','Apo-Sironar-S',180,5.6,276,177,'r'],['Rodenstock','Apo-Sironar-S',210,5.6,316,202,'r'],['Rodenstock','Apo-Sironar-S',240,5.6,372,230,'r'],['Rodenstock','Apo-Sironar-S',300,5.6,448,277,'r'],['Rodenstock','Apo-Sironar-S',360,6.8,468,330,'r'],
+['Rodenstock','Apo-Grandagon',35,4.5,125,43.2,'r'],['Rodenstock','Apo-Grandagon',45,4.5,131,55.5,'r'],['Rodenstock','Apo-Grandagon',55,4.5,163,67.6,'r'],
+['Rodenstock','Grandagon',65,4.5,170,72,'g'],['Rodenstock','Grandagon',75,4.5,195,83,'g'],['Rodenstock','Grandagon',75,6.8,187,79,'g'],['Rodenstock','Grandagon',90,4.5,236,100,'g'],['Rodenstock','Grandagon',90,6.8,221,94,'g'],['Rodenstock','Grandagon',115,6.8,291,null,'g'],
+['Rodenstock','Sironar-N',100,5.6,147,null,'g'],['Rodenstock','Sironar-N',135,5.6,200,130,'g'],['Rodenstock','Sironar-N',150,5.6,214,142,'g'],['Rodenstock','Sironar-N',180,5.6,262,174,'g'],['Rodenstock','Sironar-N',210,5.6,286,null,'g'],['Rodenstock','Sironar-N',240,5.6,350,231,'g'],['Rodenstock','Sironar-N',300,5.6,407,null,'g'],['Rodenstock','Sironar-N',360,6.8,435,null,'g'],['Rodenstock','Sironar-N',480,8.4,500,null,'g'],
+['Rodenstock','Apo-Ronar',240,9,212,235,'g'],['Rodenstock','Apo-Ronar',300,9,264,296,'g'],['Rodenstock','Apo-Ronar',360,9,318,351,'g'],
+['Rodenstock','Geronar',150,6.3,180,137,'g'],['Rodenstock','Geronar',210,6.8,230,195,'g'],['Rodenstock','Geronar',300,9,340,282,'g'],['Rodenstock','Geronar WA',90,8,170,87,'g'],
+['Fujinon','CM-W',105,5.6,174,103.4,'f'],['Fujinon','CM-W',125,5.6,204,119.9,'f'],['Fujinon','CM-W',135,5.6,214,132.4,'f'],['Fujinon','CM-W',150,5.6,223,144.3,'f'],['Fujinon','CM-W',180,5.6,260,170.7,'f'],['Fujinon','CM-W',210,5.6,309,208.7,'f'],['Fujinon','CM-W',250,6.3,320,239.9,'f'],['Fujinon','CM-W',300,5.6,412,295.5,'f'],['Fujinon','CM-W',360,6.5,485,354.1,'f'],['Fujinon','CM-W',450,8,520,442.9,'f'],
+['Fujinon','A',180,9,252,178.2,'f'],['Fujinon','A',240,9,336,237.9,'f'],['Fujinon','A',300,9,420,299.4,'f'],['Fujinon','A',360,10,500,359.7,'f'],['Fujinon','A',600,11,840,603.3,'f'],
+['Fujinon','C',300,8.5,380,282.3,'f'],['Fujinon','C',450,12.5,486,425.3,'f'],['Fujinon','C',600,11.5,620,573,'f'],
+['Fujinon','SWD',65,5.6,172,72.2,'f'],['Fujinon','SWD',75,5.6,200,84.6,'f'],['Fujinon','SWD',90,5.6,238,101.1,'f'],['Fujinon','SW',65,8,155,71,'f'],['Fujinon','W',150,6.3,198,143.5,'f'],
+['Fujinon','NSW',90,8,216,99,'g'],['Fujinon','NSW',105,8,250,116,'g'],['Fujinon','NSW',125,8,290,139,'g'],['Fujinon','NW',125,5.6,198,120,'g'],['Fujinon','NW',135,5.6,206,128,'g'],['Fujinon','NW',150,5.6,224,143,'g'],['Fujinon','NW',180,5.6,280,180,'g'],['Fujinon','NW',210,5.6,300,204,'g'],['Fujinon','W',250,6.7,398,246,'g'],
+['Fujinon','T',300,8,213,199,'g'],['Fujinon','T',400,8,220,260,'g'],['Fujinon','T',600,12,260,384,'g'],
+['Kodak','Commercial Ektar',210,6.3,270,null,'g'],['Kodak','Commercial Ektar',254,6.3,317,null,'g'],['Kodak','Commercial Ektar',305,6.3,380,null,'g'],['Kodak','Commercial Ektar',355,6.3,444,null,'g'],['Kodak','Wide Field Ektar',135,6.3,229,null,'g'],['Kodak','Wide Field Ektar',190,6.3,318,null,'g'],['Kodak','Wide Field Ektar',250,6.3,422,null,'g'],['Kodak','Ektar',152,4.5,182,null,'g']
+];
+/* Cámaras: fuelle mín./máx. (mm) y descentramientos del cuerpo delantero (mm) */
+const RAW_C=[
+{b:'Arca-Swiss',m:'F-Field 4x5',fmt:'4x5',mn:43,mx:240,r:25,d:35,sl:40,sr:40,src:'bh'},
+{b:'Arca-Swiss',m:'F-Classic 4x5',fmt:'4x5',mn:65,mx:380,r:100,d:0,sl:50,sr:50,src:'bh',nt:'mínimo con tablilla hundida de 13 mm; máximo con raíl de 40 cm'},
+{b:'Arca-Swiss',m:'F-Classic 8x10',fmt:'8x10',mn:null,mx:500,r:40,d:60,sl:50,sr:50,src:'bh'},
+{b:'Cambo',m:'SC-2 4x5',fmt:'4x5',mn:46,mx:480,r:null,d:null,sl:50,sr:50,src:'bh',nt:'subida y caída: 120 mm en total'},
+{b:'Chamonix',m:'45F-2',fmt:'4x5',mn:null,mx:380,r:45,d:25,sl:32,sr:32,src:'kd'},
+{b:'Chamonix',m:'810 Alpinist',fmt:'8x10',mn:60,mx:570,r:72,d:53,sl:50,sr:50,src:'kd',nt:'680 mm con extensión'},
+{b:'Chamonix',m:'810AX Alpinist X',fmt:'8x10',mn:65,mx:680,r:87,d:75,sl:50,sr:50,src:'kd'},
+{b:'Intrepid',m:'4x5 (Mk5)',fmt:'4x5',mn:null,mx:300,r:null,d:null,sl:null,sr:null,src:'bh'},
+{b:'Intrepid',m:'4x5 Pro',fmt:'4x5',mn:null,mx:null,r:55,d:33,sl:40,sr:40,src:'pp'},
+{b:'Intrepid',m:'8x10',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh'},
+{b:'Linhof',m:'Master Technika 3000 / classic',fmt:'4x5',mn:null,mx:430,r:55,d:null,sl:40,sr:40,src:'lx',nt:'la caída se logra abatiendo la bancada'},
+{b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:null,sr:null,src:'ad',nt:'mínimo con fuelle gran angular'},
+{b:'Shen Hao',m:'HZX45-IIA',fmt:'4x5',mn:50,mx:360,r:37,d:32,sl:null,sr:null,src:'dl',nt:'desplazamiento lateral solo en el respaldo (±40 mm)'},
+{b:'Sinar',m:'P2 4x5',fmt:'4x5',mn:40,mx:450,r:40,d:40,sl:30,sr:50,src:'sn',nt:'con fuelle multiuso'},
+{b:'Sinar',m:'P2 8x10',fmt:'8x10',mn:50,mx:710,r:null,d:null,sl:null,sr:null,src:'sn'},
+{b:'Sinar',m:'X 4x5',fmt:'4x5',mn:63,mx:null,r:40,d:40,sl:30,sr:50,src:'bh',nt:'mínimo con fuelle gran angular (32 mm con tablilla hundida)'},
+{b:'Toyo',m:'45AX',fmt:'4x5',mn:70,mx:321,r:20.5,d:23.5,sl:7,sr:7,src:'bh',nt:'45 mm con tablilla hundida; la bancada se desplaza ±40 mm; 421 mm con respaldo de extensión'},
+{b:'Toyo',m:'45CF',fmt:'4x5',mn:80.3,mx:356.7,r:28.5,d:20.5,sl:28.5,sr:28.5,src:'bh'},
+{b:'Toyo',m:'45GX',fmt:'4x5',mn:95,mx:485,r:145,d:null,sl:35,sr:35,src:'bh',nt:'mínimo con fuelle gran angular; 55 mm con tablilla hundida'}
+];
+const LDB=RAW_L.map(([b,s,f,ap,ic,ffd,src])=>({id:slug(b+' '+s+' '+f+' '+ap),b,s,f,ap,ic,ffd,src}));
+const CDB=RAW_C.map(c=>Object.assign({id:slug(c.b+' '+c.m)},c));
+
 // Área útil aproximada de cada chasis, en mm
 const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10':{n:'8×10″',w:248,h:197},otro:{n:'Otro'}};
-// Pesos R,G,B de cada vista (simulación aproximada)
 const MODES=[['color','Color',null],['pan','B/N',[.30,.59,.11]],['y8','Amarillo 8',[.334,.623,.043]],['o21','Naranja 21',[.476,.515,.009]],['r25','Rojo 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Azul 47',[.034,.337,.629]],['pg','Papel grado fijo',[.02,.08,.90]],['pmg','Papel multigrado',[.02,.40,.58]]];
 const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
-const TABS=[['obj','Objetivo'],['fmt','Formato'],['vista','Vista'],['enf','Enfoque'],['cam','Cámara']];
+const TABS=[['obj','Equipo'],['fmt','Formato'],['vista','Vista'],['enf','Enfoque'],['cam','Móvil']];
+const covers=ic=>!ic?'':ic>=317?'cubre 8×10':ic>=210?'cubre 5×7':ic>=153?'cubre 4×5':'no cubre 4×5';
 
-const S=Object.assign({lenses:[{f:90,ic:216},{f:150,ic:210},{f:210,ic:295},{f:300,ic:420}],li:1,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+/* ---------- estado ---------- */
+const S=Object.assign({own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+// Versión anterior: objetivos simples {f,ic}. Si no eran los de ejemplo, pasan a «Mi equipo»
+if(Array.isArray(S.lenses)){
+  const def='90/216,150/210,210/295,300/420',was=S.lenses.map(l=>l.f+'/'+l.ic).join(',');
+  if(was!==def)S.lenses.forEach((l,i)=>{if(+l.f>0){const o={id:'u'+Date.now()+i,b:'',s:'Propio',f:+l.f,ap:null,ic:+l.ic||null,ffd:null,src:'u'};S.own.l.push(o);S.ses.l.push(o.id)}});
+  delete S.lenses;delete S.li;
+}
+if(!S.own||!Array.isArray(S.own.l)||!Array.isArray(S.own.c))S.own={l:[],c:[]};
+if(!S.ses||!Array.isArray(S.ses.l))S.ses={c:null,l:[]};
 if(!FMT[S.fmt])S.fmt='4x5';
 if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
-if(!Array.isArray(S.lenses))S.lenses=[];
 S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
 if(!TABS.some(t=>t[0]===S.tab))S.tab='obj';
 const save=()=>store.set('s',S);
 
-const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0};
+const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,catK:'l',q:'',frm:null,back:null};
 const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1};
 const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
 
+/* ---------- equipo ---------- */
+const ownL=id=>S.own.l.find(x=>x.id===id);
+const ownC=id=>S.own.c.find(x=>x.id===id);
+const sesL=()=>S.ses.l.map(ownL).filter(Boolean).sort((a,b)=>a.f-b.f);
+const cam=()=>S.ses.c?ownC(S.ses.c)||null:null;
+const lname=l=>l.free?'Focal libre':((l.b?l.b+' ':'')+(l.s||'')).trim()||'Objetivo propio';
+const cname=c=>((c.b?c.b+' ':'')+(c.m||'')).trim()||'Cámara propia';
+function lens(){
+  if(!S.free){
+    let l=S.lid&&S.ses.l.includes(S.lid)?ownL(S.lid):null;
+    if(!l){l=sesL()[0]||null;if(l)S.lid=l.id}
+    if(l)return l;
+  }
+  return {f:Math.max(10,+S.ff||150),ic:0,ffd:null,free:true};
+}
+function setCam(id){S.ses.c=id;const c=cam();if(c&&FMT[c.fmt]&&c.fmt!=='otro')S.fmt=c.fmt}
+function addOwn(kind,item){
+  if(kind==='l'){if(!ownL(item.id)){S.own.l.push(Object.assign({},item));}if(!S.ses.l.includes(item.id))S.ses.l.push(item.id)}
+  else{if(!ownC(item.id))S.own.c.push(Object.assign({},item));if(!S.ses.c)setCam(item.id)}
+}
+function delOwn(kind,id){
+  if(kind==='l'){S.own.l=S.own.l.filter(x=>x.id!==id);S.ses.l=S.ses.l.filter(x=>x!==id);if(S.lid===id)S.lid=null}
+  else{S.own.c=S.own.c.filter(x=>x.id!==id);if(S.ses.c===id)S.ses.c=null}
+}
+
 /* ---------- óptica ---------- */
-function lens(){const l=S.li>=0?S.lenses[S.li]:null;return l&&l.f>0?l:{f:Math.max(10,+S.ff||150),ic:0}}
 function film(){let w,h;if(S.fmt==='otro'){w=Math.max(10,+S.cw||100);h=Math.max(10,+S.ch||80)}else{w=FMT[S.fmt].w;h=FMT[S.fmt].h}const a=Math.max(w,h),b=Math.min(w,h);return S.vert?{w:b,h:a}:{w:a,h:b}}
 function filmTxt(){const f=film();return nf(Math.max(f.w,f.h))+'×'+nf(Math.min(f.w,f.h))+' mm'}
 function fmtName(){return S.fmt==='otro'?filmTxt():FMT[S.fmt].n}
 function distTxt(d){return isFinite(d)?nf(d,d<10&&d%1?1:0)+' m':'∞'}
+const mTxt=mm=>{const d=mm/1000;return nf(d,d<1?2:1)+' m'};
 function optics(){
-  const L=lens(),f=+L.f,d=FOCUS[S.fi]*1000;let v=f,near=false;
-  if(isFinite(d)){if(d>f*1.2)v=f*d/(d-f);else{near=true;v=f*6}}
-  const fm=film(),ic=L.ic?L.ic*v/f:0;let far=0;
+  const L=lens(),f=+L.f,ffd=L.ffd>0?+L.ffd:f,d=FOCUS[S.fi]*1000;let dl=0,near=false;
+  if(isFinite(d)){if(d>f*1.2)dl=f*f/(d-f);else{near=true;dl=5*f}}
+  const v=f+dl,draw=ffd+dl,fm=film(),ic=L.ic?L.ic*v/f:0;let far=0;
   for(const a of[-1,1])for(const b of[-1,1])far=Math.max(far,Math.hypot(S.shift+a*fm.w/2,S.rise+b*fm.h/2));
-  const deg=x=>2*Math.atan(x/2/v)*180/Math.PI;
-  return {f,v,fm,ic,near,vig:ic>0&&far>ic/2+.5,ev:2*Math.log2(v/f),eq:v*43.267/Math.hypot(fm.w,fm.h),ah:deg(fm.w),av:deg(fm.h),out:false};
+  const deg=x=>2*Math.atan(x/2/v)*180/Math.PI,C=cam();
+  const o={L,f,v,dl,ffd,ffdKnown:L.ffd>0,draw,fm,ic,near,vig:ic>0&&far>ic/2+.5,ev:2*Math.log2(v/f),eq:v*43.267/Math.hypot(fm.w,fm.h),ah:deg(fm.w),av:deg(fm.h),out:false,C,noInf:false,dFar:Infinity,dMin:null,belOut:false,movOut:false};
+  if(C){
+    if(C.mn&&ffd<C.mn){o.noInf=true;o.dFar=f+f*f/(C.mn-ffd)}
+    if(C.mx&&C.mx>ffd)o.dMin=f+f*f/(C.mx-ffd);
+    o.belOut=(C.mx&&draw>C.mx)||(C.mn&&draw<C.mn)||(C.mx&&C.mx<=ffd);
+    o.movOut=(C.r!=null&&S.rise>C.r)||(C.d!=null&&-S.rise>C.d)||(C.sr!=null&&S.shift>C.sr)||(C.sl!=null&&-S.shift>C.sl);
+  }
+  return o;
 }
 // Focal de la fuente en píxeles
 function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get('cal.'+T.dev,0);return k?k*L:26*D/43.267}
@@ -232,7 +348,7 @@ function overlay(o,r){
   if(o.out){const p=P(0,0),q=P(s.w,s.h);x.setLineDash([4,5]);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));x.setLineDash([])}
   if(S.ic&&o.ic){const R=r.F*o.ic/2/o.v*V.sc;x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle='rgba(255,91,58,.95)';x.beginPath();x.arc(c[0],c[1],R,0,Math.PI*2);x.stroke();x.setLineDash([])}
   if(S.thirds){x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1;x.beginPath();for(const t of[1/3,2/3]){const gx=X0+(X1-X0)*t,gy=Y0+(Y1-Y0)*t;x.moveTo(gx,Y0);x.lineTo(gx,Y1);x.moveTo(X0,gy);x.lineTo(X1,gy)}x.stroke()}
-  const col=o.vig?'#ff5b3a':'#ffffff';
+  const col=o.vig?'#ff5b3a':o.movOut?'#ffc24a':'#ffffff';
   x.lineWidth=3.5;x.strokeStyle='rgba(0,0,0,.55)';x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
   x.lineWidth=1.6;x.strokeStyle=col;x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
   const k=Math.min(22,(X1-X0)/6,(Y1-Y0)/6);x.lineWidth=3.5;x.beginPath();
@@ -246,42 +362,62 @@ function calOverlay(x){
   if(T.cal==='measure'){const a=P(s.w*T.mA,s.h/2),b=P(s.w*T.mB,s.h/2);x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}
 }
 
-/* ---------- textos ---------- */
+/* ---------- textos del visor ---------- */
+function rangeTxt(o){
+  const C=o.C;if(!C||o.L.free)return '';
+  const reg=o.ffdKnown?'registro '+n1(o.ffd)+' mm':'registro ≈ focal (sin dato)';
+  if(C.mx&&C.mx<=o.ffd)return 'Con la '+cname(C)+' no se puede usar: su fuelle máximo ('+n1(C.mx)+' mm) no llega al '+reg+'.';
+  if(o.noInf)return 'Con la '+cname(C)+' no llega a infinito ('+reg+', fuelle mínimo '+n1(C.mn)+' mm): enfoca solo hasta '+mTxt(o.dFar)+'. Necesitas tablilla hundida o fuelle de bolsa.';
+  return 'Con la '+cname(C)+' ('+reg+') enfoca desde ∞ '+(o.dMin?'hasta '+mTxt(o.dMin):'(fuelle máximo sin dato)')+'.';
+}
 function live(o){
-  if(!o)return;const d=FOCUS[S.fi];
-  $('#s1').innerHTML=nf(o.f)+' mm · '+esc(fmtName())+(S.vert?' vertical':' horizontal')+'<small>≈ '+nf(o.eq)+' mm en 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'°'+(isFinite(d)?' · fuelle '+nf(o.v)+' mm, +'+nf(o.ev,1)+' EV':'')+'</small>';
+  if(!o)return;const d=FOCUS[S.fi],L=o.L;
+  $('#s1').innerHTML=nf(o.f)+' mm'+(L.s?' '+esc(L.s):'')+' · '+esc(fmtName())+(S.vert?' vertical':' horizontal')+'<small>≈ '+nf(o.eq)+' mm en 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'° · fuelle '+nf(o.draw)+' mm'+(isFinite(d)?', +'+nf(o.ev,1)+' EV':'')+'</small>';
   const tg=[];
   if(T.cal)tg.push(['Calibrando','bad']);
-  if(T.src&&!calibrated())tg.push(['Cámara sin calibrar','']);
+  if(T.src&&!calibrated())tg.push(['Móvil sin calibrar','']);
   if(o.vig)tg.push(['Viñeteo: el marco sale del círculo de imagen','bad']);
   if(o.out)tg.push(['Más angular de lo que ve tu móvil','bad']);
   if(o.near)tg.push(['Demasiado cerca para esta focal','bad']);
+  if(o.C&&!L.free){if(o.noInf)tg.push(['No llega a infinito en esta cámara','bad']);else if(o.belOut)tg.push(['Fuera del fuelle de la cámara','bad'])}
+  if(o.movOut)tg.push(['Pasa del descentramiento de la cámara','bad']);
   if(S.zoom)tg.push(['Ampliado','']);
   $('#warn').innerHTML=tg.map(([t,c])=>'<span class="tag '+c+'">'+t+'</span>').join('');
   const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('#fd',distTxt(d));
-  set('#fb',isFinite(d)?'Extensión de fuelle ≈ '+nf(o.v)+' mm · compensación +'+nf(o.ev,1)+' EV · ampliación '+nf(o.v/o.f-1,2)+'×':'A infinito la extensión es igual a la focal: sin compensación.');
+  set('#fb',isFinite(d)?'Fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro':'≈ focal')+' '+n1(o.ffd)+' + '+nf(o.dl)+' de extensión) · compensación +'+nf(o.ev,1)+' EV · ampliación '+nf(o.v/o.f-1,2)+'×':'A infinito: fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro del objetivo':'sin dato de registro: se toma la focal')+'), sin compensación.');
+  set('#fr',rangeTxt(o));
   set('#rv',(S.rise>0?'+':'')+nf(S.rise)+' mm');set('#sv',(S.shift>0?'+':'')+nf(S.shift)+' mm');
 }
-const chip=(on,label,a,k)=>'<button class="chip'+(on?' on':'')+'" data-a="'+a+'"'+(k!=null?' data-k="'+k+'"':'')+'>'+label+'</button>';
+const chip=(on,label,a,k)=>'<button class="chip'+(on?' on':'')+'" data-a="'+a+'"'+(k!=null?' data-k="'+esc(k)+'"':'')+'>'+label+'</button>';
+function lensDet(l){
+  if(l.free)return '<div class="det">Focal libre: sin círculo de imagen ni registro. Elige un objetivo de tu equipo para tener sus datos.</div>';
+  return '<div class="det"><b>'+esc(lname(l))+' '+n1(l.f)+' mm'+(l.ap?' f/'+n1(l.ap):'')+'</b><br>'+(l.ic?'Círculo de imagen Ø '+nf(l.ic)+' mm ('+covers(l.ic)+')':'Círculo de imagen sin dato')+' · '+(l.ffd?'registro a infinito '+n1(l.ffd)+' mm':'registro sin dato (se toma la focal)')+'</div>';
+}
+function limTxt(a,b){return (a==null&&b==null)?'':'<small>máx. '+(a!=null?'+'+n1(a):'?')+' / '+(b!=null?'−'+n1(b):'?')+'</small>'}
 const PANELS={
-  obj:()=>'<div class="lbl">Mi equipo</div><div class="row">'+S.lenses.map((l,i)=>l.f>0?'<button class="chip'+(S.li===i?' on':'')+'" data-a="lens" data-i="'+i+'">'+nf(l.f)+' mm'+(l.ic?'<small>Ø '+nf(l.ic)+'</small>':'')+'</button>':'').join('')+'<button class="chip" data-a="eq">Editar…</button></div>'
-    +'<div class="lbl">Otra focal</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.li<0?' on':'')+'" data-a="free">Usar esta</button></div>'
-    +'<p class="info">Ø es el círculo de imagen en mm. Los objetivos de serie son un ejemplo con valores típicos: pon los tuyos en «Editar».</p>',
-  fmt:()=>'<div class="lbl">Formato de placa</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
+  obj:()=>{
+    const C=cam(),ls=sesL(),L=lens();
+    return '<div class="lbl">Cámara de hoy</div><div class="row">'+(C?chip(1,esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>','ses'):chip(0,'Sin cámara concreta','ses'))+'</div>'
+      +'<div class="lbl">Objetivos de hoy</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propio')+'</small></button>').join('')+(ls.length?'':chip(0,'Elegir objetivos…','ses'))+'</div>'
+      +lensDet(L)
+      +'<div class="lbl">Otra focal</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.free?' on':'')+'" data-a="free">Usar esta</button></div>'
+      +'<div class="row" style="margin-top:12px">'+chip(0,'Equipo de hoy…','ses')+chip(0,'Catálogo…','cat')+'</div>';
+  },
+  fmt:()=>{const C=cam();return '<div class="lbl">Formato de placa</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
     +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
     +'<div class="lbl">Orientación del chasis</div><div class="row">'+chip(!S.vert,'Horizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Ampliar al marco','tog','zoom')+'</div>'
-    +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>',
+    +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+(C?'. Cámara de hoy: '+esc(cname(C)):'')+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>'},
   vista:()=>'<div class="lbl">Imagen</div><div class="row">'+MODES.map(m=>chip(S.mode===m[0],m[1],'mode',m[0])).join('')+'</div>'
     +'<div class="lbl">Ayudas</div><div class="row">'+[['mask','Oscurecer fuera'],['thirds','Tercios'],['ic','Círculo de imagen'],['gg','Vidrio esmerilado'],['neg','Negativo']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
     +'<p class="info">Filtros y papel se simulan mezclando los canales de color del móvil: sirven para prever tonos, no son exactos. «Vidrio esmerilado» gira la imagen 180°, como se ve en el respaldo.</p>',
-  enf:()=>'<div class="lbl">Distancia de enfoque: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distancia de enfoque">'
-    +'<p class="info" id="fb"></p>'
+  enf:()=>{const C=cam();return '<div class="lbl">Distancia de enfoque: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distancia de enfoque">'
+    +'<p class="info" id="fb"></p><p class="info" id="fr"></p>'
     +'<div class="lbl">Descentramientos (en el plano de la película)</div>'
-    +'<div class="mv"><span>Vertical</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Bajar 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Subir 5 mm">+5</button>'
-    +'<span>Lateral</span><b id="sv"></b><button class="ib" data-a="mv" data-k="shift" data-d="-5" aria-label="Izquierda 5 mm">−5</button><button class="ib" data-a="mv" data-k="shift" data-d="5" aria-label="Derecha 5 mm">+5</button></div>'
+    +'<div class="mv"><span>Vertical'+(C?limTxt(C.r,C.d):'')+'</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Bajar 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Subir 5 mm">+5</button>'
+    +'<span>Lateral'+(C?limTxt(C.sr,C.sl):'')+'</span><b id="sv"></b><button class="ib" data-a="mv" data-k="shift" data-d="-5" aria-label="Izquierda 5 mm">−5</button><button class="ib" data-a="mv" data-k="shift" data-d="5" aria-label="Derecha 5 mm">+5</button></div>'
     +'<div class="row" style="margin-top:10px"><button class="chip" data-a="mv0">Centrar</button></div>'
-    +'<p class="info">También puedes arrastrar el marco con el dedo. El círculo de imagen crece con la extensión del fuelle.</p>',
+    +'<p class="info">También puedes arrastrar el marco con el dedo. El marco se pone amarillo si pasas del descentramiento de la cámara y rojo si sales del círculo de imagen, que crece con la extensión del fuelle.</p>'},
   cam:()=>{
     const s=T.src;if(!s)return '<p>Todavía no hay imagen.</p><div class="row"><button class="chip on" data-a="src">Elegir fuente</button></div>';
     const ang=nf(angL(Fpx()),1);
@@ -290,7 +426,7 @@ const PANELS={
       +'<p class="info">'+(s.f35&&!T.pf35?'Leída de los datos de la foto.':'La foto no trae este dato: pon la focal equivalente de la cámara del móvil con la que la hiciste.')+' Ángulo del lado largo: '+ang+'°.</p>'
       +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Otra foto o cámara</button></div>';
     return '<div class="lbl">Cámara del móvil</div>'
-      +(T.devs.length>1?'<select id="dev" aria-label="Cámara">'+T.devs.map((d,i)=>'<option value="'+esc(d.deviceId)+'"'+(d.deviceId===T.dev?' selected':'')+'>'+esc(d.label||'Cámara '+(i+1))+'</option>').join('')+'</select>':'')
+      +(T.devs.length>1?'<select id="dev" aria-label="Cámara del móvil">'+T.devs.map((d,i)=>'<option value="'+esc(d.deviceId)+'"'+(d.deviceId===T.dev?' selected':'')+'>'+esc(d.label||'Cámara '+(i+1))+'</option>').join('')+'</select>':'')
       +'<p class="info">'+s.w+'×'+s.h+' px · ángulo del lado largo '+ang+'° · '+(calibrated()?'calibrada':'sin calibrar (supone 26 mm equivalentes)')+'</p>'
       +'<div class="lbl">Calibrar esta cámara</div><div class="row">'+chip(0,'Girando el móvil','cal','gyro')+chip(0,'Midiendo un objeto','cal','measure')+chip(0,'Por focal equivalente','cal','f35')+'</div>'
       +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button></div>';
@@ -319,6 +455,86 @@ function refresh(){
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.tt);T.tt=setTimeout(()=>e.classList.remove('on'),2200)}
 
+/* ---------- hojas: inicio, equipo de hoy, catálogo, ficha ---------- */
+function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id)}
+function sesSummary(){
+  const C=cam(),ls=sesL();
+  if(!S.own.l.length&&!S.own.c.length)return '<b>Sin equipo todavía</b><p class="info">Añade tu cámara y tus objetivos desde el catálogo: así el visor sabe su círculo de imagen, su registro y el fuelle de la cámara.</p>';
+  return '<b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><p class="info">'+(ls.length?ls.map(l=>n1(l.f)+' '+esc(l.s||'propio')).join(' · '):'Ningún objetivo elegido para hoy')+'</p>';
+}
+function openStart(msg){
+  $('#smsg').textContent=msg||'';$('#sclose').style.display=T.src?'':'none';
+  $('#sesSum').innerHTML=sesSummary();
+  const empty=!S.own.l.length&&!S.own.c.length;
+  $('#bses').classList.toggle('pri',empty);
+  $('#blive').classList.toggle('pri',!inFrame&&!empty);$('#bcap').classList.toggle('pri',inFrame&&!empty);
+  $('#snote').textContent=inFrame?'Estás dentro de la app de Claude, que no deja usar la cámara en directo: haz una foto y el visor dibuja el marco encima. Publicado en tu web funciona en directo.':'La primera vez el navegador te pedirá permiso para usar la cámara.';
+  openSheet('start');
+}
+function renderSes(){
+  const own=S.own;
+  let h='<h2>Equipo de hoy</h2><p class="info">Marca la cámara y los objetivos que vas a llevar. El resto se queda guardado en «Mi equipo».</p>';
+  h+='<div class="lbl">Cámara</div>';
+  h+=own.c.map(c=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Elegida':'Elegir','sesc',c.id)+'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editar cámara">✎</button></div></div>').join('');
+  h+='<div class="it"><div><b>Sin cámara concreta</b><small>Sin límites de fuelle ni de descentramiento</small></div><div class="acts">'+chip(!S.ses.c,!S.ses.c?'Elegida':'Elegir','sesc','')+'</div></div>';
+  h+='<div class="lbl">Objetivos</div>';
+  h+=own.l.length?own.l.slice().sort((a,b)=>a.f-b.f).map(l=>{const on=S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'Hoy sí':'Hoy no','sesl',l.id)+'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button></div></div>'}).join(''):'<p class="info">Todavía no tienes objetivos en «Mi equipo».</p>';
+  h+='<div class="foot"><button class="big" data-a="cat">Catálogo…</button><button class="big pri" data-a="sesok">Hecho</button></div>';
+  $('#sesb').innerHTML=h;
+}
+function lensInfo(l){return [l.ap?'f/'+n1(l.ap):'',l.ic?'Ø '+nf(l.ic)+' mm · '+covers(l.ic):'círculo sin dato',l.ffd?'registro '+n1(l.ffd)+' mm':'registro sin dato'].filter(Boolean).join(' · ')}
+function camInfo(c){
+  const p=[FMT[c.fmt]?FMT[c.fmt].n:(c.fmt||'')];
+  p.push('fuelle '+(c.mn?n1(c.mn):'?')+'–'+(c.mx?n1(c.mx):'?')+' mm');
+  if(c.r!=null||c.d!=null)p.push('subida '+(c.r!=null?n1(c.r):'?')+' / caída '+(c.d!=null?n1(c.d):'?'));
+  if(c.sl!=null||c.sr!=null)p.push('lateral '+(c.sl===c.sr?'±'+n1(c.sl):(c.sl!=null?n1(c.sl):'?')+' / '+(c.sr!=null?n1(c.sr):'?')));
+  if(c.nt)p.push(c.nt);
+  return esc(p.filter(Boolean).join(' · '));
+}
+function renderCat(){
+  $('#catk').innerHTML=chip(T.catK==='l','Objetivos','catk','l')+chip(T.catK==='c','Cámaras','catk','c');
+  const q=T.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),qs=q.split(/\s+/).filter(Boolean);
+  const hay=s=>{const t=s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');return qs.every(w=>t.includes(w))};
+  let h='',srcT='';
+  if(T.catK==='l'){
+    const own=S.own.l.filter(l=>!LDB.some(d=>d.id===l.id));
+    const all=LDB.concat(own).filter(l=>hay([l.b,l.s,l.f,'f/'+l.ap].join(' '))).sort((a,b)=>a.f-b.f||String(a.b).localeCompare(b.b));
+    h=all.map(l=>{const on=!!ownL(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'En tu equipo':'Añadir','tgl',l.id)+'</div></div>'}).join('');
+    srcT='Datos de: '+['s','n','r','f','g'].map(k=>SRC[k]).join('; ')+'. Compruébalos con los de tu objetivo y corrígelos en «Equipo de hoy» con el lápiz.';
+  }else{
+    const own=S.own.c.filter(c=>!CDB.some(d=>d.id===c.id));
+    const all=CDB.concat(own).filter(c=>hay([c.b,c.m,c.fmt].join(' ')));
+    h=all.map(c=>{const on=!!ownC(c.id);return '<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(on,on?'En tu equipo':'Añadir','tgl',c.id)+'</div></div>'}).join('');
+    srcT='Datos de: '+['bh','kd','lx','ad','dl','sn','pp'].map(k=>SRC[k]).join('; ')+'. Los movimientos son los del cuerpo delantero; compruébalos con tu cámara.';
+  }
+  $('#catl').innerHTML=(h||'<p class="info">Nada coincide. Puedes añadirlo con «+ Uno que no está».</p>')+'<p class="info" style="margin:12px 0">'+esc(srcT)+'</p>';
+}
+const FL=[['b','Marca','text'],['s','Serie o modelo','text'],['f','Focal (mm)','number'],['ap','Abertura máxima (f/)','number'],['ic','Círculo de imagen Ø a f/22 (mm)','number'],['ffd','Registro a infinito (mm)','number']];
+const FC=[['b','Marca','text'],['m','Modelo','text'],['fmt','Formato','fmt'],['mn','Fuelle mínimo (mm)','number'],['mx','Fuelle máximo (mm)','number'],['r','Subida delantera (mm)','number'],['d','Caída delantera (mm)','number'],['sl','Lateral a la izquierda (mm)','number'],['sr','Lateral a la derecha (mm)','number']];
+function openForm(kind,id,back){
+  const it=id?(kind==='l'?ownL(id):ownC(id)):null;T.frm={kind,id:id||null};T.back=back||'sess';
+  const F=kind==='l'?FL:FC;
+  let h='<h2>'+(it?'Editar ':'Añadir ')+(kind==='l'?'objetivo':'cámara')+'</h2>';
+  if(kind==='l')h+='<p class="info">El registro es la distancia de la tablilla a la película enfocando a infinito. En los objetivos normales es parecido a la focal; en los teleobjetivos, bastante menor.</p>';
+  h+='<div class="fg">'+F.map(([k,lab,t])=>{const v=it&&it[k]!=null?it[k]:'';
+    if(t==='fmt')return '<label>'+lab+'<select id="fm_'+k+'">'+['4x5','5x7','8x10'].map(x=>'<option value="'+x+'"'+((v||'4x5')===x?' selected':'')+'>'+FMT[x].n+'</option>').join('')+'</select></label>';
+    return '<label>'+lab+'<input type="'+(t==='number'?'text':'text')+'"'+(t==='number'?' inputmode="decimal"':'')+' id="fm_'+k+'" value="'+esc(v)+'"></label>'}).join('')+'</div>';
+  if(it&&it.nt)h+='<p class="info">Nota: '+esc(it.nt)+'</p>';
+  if(it&&it.src&&SRC[it.src])h+='<p class="info">Fuente: '+esc(SRC[it.src])+'.</p>';
+  h+='<p class="msg" id="fmsg"></p><div class="foot">'+(it?'<button class="big" data-a="fdel">Quitar de mi equipo</button>':'')+'<button class="big" data-a="fx">Cancelar</button><button class="big pri" data-a="fok">Guardar</button></div>';
+  $('#frmb').innerHTML=h;openSheet('frm');
+}
+function saveForm(){
+  const {kind,id}=T.frm,F=kind==='l'?FL:FC,o={};
+  for(const [k,,t] of F){const e=$('#fm_'+k);if(!e)continue;o[k]=t==='number'?num(e.value):e.value.trim()}
+  if(kind==='l'&&!o.f){$('#fmsg').textContent='Falta la focal.';return false}
+  if(kind==='c'&&!o.m&&!o.b){$('#fmsg').textContent='Pon al menos la marca o el modelo.';return false}
+  if(id){const it=kind==='l'?ownL(id):ownC(id);if(it){Object.assign(it,o);if(it.src&&it.src!=='u')it.mod=true}}
+  else{const it=Object.assign({id:'u'+Date.now(),src:'u'},o);addOwn(kind,it)}
+  if(kind==='c'&&S.ses.c)setCam(S.ses.c);
+  return true;
+}
+
 /* ---------- fuentes: cámara en directo y foto ---------- */
 function stopLive(){if(T.stream){T.stream.getTracks().forEach(t=>t.stop());T.stream=null}vid.srcObject=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
 function loop(){
@@ -337,7 +553,7 @@ async function startLive(id){
     const tr=st.getVideoTracks()[0];T.dev=(tr&&tr.getSettings().deviceId)||id||'x';
     try{T.devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){T.devs=[]}
     T.src={kind:'live',el:vid,w:vid.videoWidth||4,h:vid.videoHeight||3};T.cal=null;
-    $('#start').classList.remove('open');ui();refresh();T.raf=requestAnimationFrame(loop);
+    openSheet('');ui();refresh();T.raf=requestAnimationFrame(loop);
   }catch(e){
     if(T.src&&T.src.kind==='live')T.src=null;ui();refresh();
     openStart('La cámara en directo no está disponible aquí'+(inFrame?' (la app de Claude la bloquea)':'')+'. Usa «Hacer una foto» o «Elegir foto de la galería».');
@@ -364,20 +580,14 @@ async function loadPhoto(file){
     const M=Math.min(4096,G?G.max:4096),k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
     T.src={kind:'photo',el:c,w:c.width,h:c.height,f35:ex.f35||0,model:ex.model||''};T.pf35=0;T.up=false;T.cal=null;
-    $('#start').classList.remove('open');ui();refresh();
-    if(!ex.f35)toast('La foto no trae la focal: revísala en la pestaña Cámara');
+    openSheet('');ui();refresh();
+    if(!ex.f35)toast('La foto no trae la focal: revísala en la pestaña Móvil');
   };
   img.onerror=()=>{URL.revokeObjectURL(url);openStart('No he podido abrir esa foto. Si es HEIC, pon la cámara del móvil en JPEG.')};
   img.src=url;
 }
-function openStart(msg){
-  $('#smsg').textContent=msg||'';$('#sclose').style.display=T.src?'':'none';
-  $('#blive').classList.toggle('pri',!inFrame);$('#bcap').classList.toggle('pri',inFrame);
-  $('#snote').textContent=inFrame?'Estás dentro de la app de Claude, que no deja usar la cámara en directo: haz una foto y el visor dibuja el marco encima. Publicado en tu web funciona en directo.':'La primera vez el navegador te pedirá permiso para usar la cámara.';
-  $('#start').classList.add('open');
-}
 
-/* ---------- calibración ---------- */
+/* ---------- calibración del móvil ---------- */
 function onOri(e){
   if(e.alpha==null)return;const r=Math.PI/180,a=e.alpha*r,b=e.beta*r,g=e.gamma*r;
   const cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
@@ -406,7 +616,7 @@ function calCalc(){
   const r=$('#cr');if(r)r.textContent=T.calF?'Ángulo del lado largo: '+nf(angL(T.calF),1)+'°':'—';
   const b=$('#csave');if(b)b.disabled=!T.calF;
 }
-function saveCal(){if(!T.calF)return;const s=T.src;store.set('cal.'+T.dev,T.calF/Math.max(s.w,s.h));endCal();toast('Cámara calibrada')}
+function saveCal(){if(!T.calF)return;const s=T.src;store.set('cal.'+T.dev,T.calF/Math.max(s.w,s.h));endCal();toast('Móvil calibrado')}
 
 /* ---------- captura ---------- */
 async function capture(){
@@ -417,7 +627,7 @@ async function capture(){
   if(ix1>ix0&&iy1>iy0)x.drawImage(s.el,ix0,iy0,ix1-ix0,iy1-iy0,(ix0-r.x0)*k,(iy0-r.y0)*k,(ix1-ix0)*k,(iy1-iy0)*k);
   const m=MODES.find(z=>z[0]===S.mode);
   if(m[2]||S.neg){const id=x.getImageData(0,0,cw,ch),p=id.data,w=m[2];for(let i=0;i<p.length;i+=4){let R=p[i],Gc=p[i+1],B=p[i+2];if(w){R=Gc=B=w[0]*R+w[1]*Gc+w[2]*B}if(S.neg){R=255-R;Gc=255-Gc;B=255-B}p[i]=R;p[i+1]=Gc;p[i+2]=B}x.putImageData(id,0,0)}
-  const d=FOCUS[S.fi],txt=[fmtName()+(S.vert?' vertical':' horizontal'),nf(o.f)+' mm','enfoque '+distTxt(d),(S.rise||S.shift)?'desc. vert. '+S.rise+' / lat. '+S.shift+' mm':'',m[1]+(S.neg?' (negativo)':''),new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})].filter(Boolean).join('  ·  ');
+  const d=FOCUS[S.fi],C=cam(),txt=[C?cname(C):'',fmtName()+(S.vert?' vertical':' horizontal'),nf(o.f)+' mm'+(o.L.s?' '+o.L.s:''),'enfoque '+distTxt(d)+' · fuelle '+nf(o.draw)+' mm',(S.rise||S.shift)?'desc. vert. '+S.rise+' / lat. '+S.shift+' mm':'',m[1]+(S.neg?' (negativo)':''),new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})].filter(Boolean).join('  ·  ');
   let fs=Math.round(bar*.42);x.fillStyle='#efe9df';x.font='600 '+fs+'px "Barlow Condensed",sans-serif';
   while(x.measureText(txt).width>cw-bar*.6&&fs>9){fs--;x.font='600 '+fs+'px "Barlow Condensed",sans-serif'}
   x.fillText(txt,bar*.3,ch+bar*.64);
@@ -430,31 +640,29 @@ async function capture(){
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Encuadre guardado');return;
   }
   if(T.dl){try{await T.dl.save({filename:name,data:blob});toast('Encuadre guardado');return}catch(err){if(err&&err.code==='declined')return}}
-  const im=$('#shotimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);$('#shots').classList.add('open');
-}
-
-/* ---------- equipo ---------- */
-function renderEq(){
-  $('#eql').innerHTML=S.lenses.map((l,i)=>'<div class="eqr"><label>Focal (mm)<input type="number" inputmode="decimal" data-e="f" data-i="'+i+'" value="'+(l.f||'')+'"></label><label>Círculo Ø (mm)<input type="number" inputmode="decimal" data-e="ic" data-i="'+i+'" value="'+(l.ic||'')+'"></label><button class="ib" data-a="eqdel" data-i="'+i+'" aria-label="Quitar objetivo">✕</button></div>').join('')||'<p class="info">No hay objetivos todavía.</p>';
-}
-function closeEq(){
-  const sel=S.li>=0&&S.lenses[S.li]?S.lenses[S.li].f:null;
-  S.lenses=S.lenses.filter(l=>+l.f>0).map(l=>({f:+l.f,ic:+l.ic||0})).sort((a,b)=>a.f-b.f);
-  if(S.li>=0){const i=S.lenses.findIndex(l=>l.f===sel);S.li=i>=0?i:(S.lenses.length?0:-1)}
-  $('#eqs').classList.remove('open');
+  const im=$('#shotimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);openSheet('shots');
 }
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,k=b.dataset.k;
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   switch(a){
     case 'tab':S.tab=b.dataset.t;break;
-    case 'lens':S.li=i;break;
-    case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.li=-1;break}
-    case 'eq':renderEq();$('#eqs').classList.add('open');return;
-    case 'eqadd':S.lenses.push({f:0,ic:0});renderEq();return;
-    case 'eqdel':S.lenses.splice(i,1);if(S.li===i)S.li=-1;else if(S.li>i)S.li--;renderEq();return;
-    case 'eqok':closeEq();break;
+    case 'lens':S.lid=k;S.free=false;break;
+    case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.free=true;break}
+    case 'ses':renderSes();openSheet('sess');return;
+    case 'sesc':setCam(k||null);save();renderSes();return;
+    case 'sesl':{const i=S.ses.l.indexOf(k);if(i>=0)S.ses.l.splice(i,1);else S.ses.l.push(k);if(S.lid===k&&i>=0)S.lid=null;save();renderSes();return}
+    case 'sesok':save();ui();refresh();if(T.src)openSheet('');else openStart('');return;
+    case 'cat':T.q='';$('#q').value='';renderCat();openSheet('cat');return;
+    case 'catk':T.catK=k;renderCat();return;
+    case 'catok':save();renderSes();openSheet('sess');return;
+    case 'tgl':{const kind=T.catK,it=kind==='l'?(LDB.find(x=>x.id===k)||ownL(k)):(CDB.find(x=>x.id===k)||ownC(k));if(!it)return;if(kind==='l'?ownL(k):ownC(k))delOwn(kind,k);else addOwn(kind,it);save();renderCat();return}
+    case 'new':openForm(T.catK,null,'cat');return;
+    case 'edit':{const [kind,id]=k.split(/:(.*)/s);openForm(kind,id,'sess');return}
+    case 'fok':if(!saveForm())return;save();if(T.back==='cat')renderCat();else renderSes();openSheet(T.back);ui();refresh();return;
+    case 'fx':openSheet(T.back);return;
+    case 'fdel':delOwn(T.frm.kind,T.frm.id);save();if(T.back==='cat')renderCat();else renderSes();openSheet(T.back);ui();refresh();return;
     case 'fmt':S.fmt=k;break;
     case 'vert':S.vert=k==='v';break;
     case 'mode':S.mode=k;break;
@@ -476,8 +684,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='cap'||t.id==='gal'){loadPhoto(t.files&&t.files[0]);t.value='';return}
-  if(t.dataset&&t.dataset.e){const l=S.lenses[+t.dataset.i];if(l)l[t.dataset.e]=+t.value||0;return}
-  if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.li=-1}
+  if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.free=true}
   else if(t.id==='cw'||t.id==='ch'){S[t.id]=Math.max(10,+t.value||100)}
   else if(t.id==='pf'){T.pf35=+t.value>5?+t.value:0;if(T.pf35)store.set('pf35',T.pf35)}
   else if(t.id==='dev'){startLive(t.value);return}
@@ -488,6 +695,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.id==='fi'){S.fi=+t.value;save();refresh()}
+  else if(t.id==='q'){T.q=t.value;renderCat()}
   else if(t.id==='cf'||t.id==='mw'||t.id==='md')calCalc();
 });
 stage.addEventListener('pointerdown',e=>{
