@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visor gran formato</title>
+<meta name="claude:search" content="Visor de encuadre para cámara de gran formato: usa la cámara del móvil o una foto y dibuja el marco que cubriría un objetivo en 4x5, 5x7 u 8x10. Se elige objetivo, formato, orientación, distancia de enfoque con extensión de fuelle y descentramientos con círculo de imagen, y se puede ver en blanco y negro con filtros o simulando papel negativo. Pantalla oscura tipo vidrio esmerilado, parecida a un visor de director o visor de cine.">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+/* VOICE: herramienta de campo, sobria, como las marcas grabadas de una cámara técnica
+   IDEA: el vidrio esmerilado de una cámara de placas: marco, cruz central, círculo de imagen
+   PICTURE: la propia imagen de la cámara con el marco encima, casi a pantalla completa
+   COLOUR and TYPE: negro de cuarto oscuro, blanco papel, rojo de luz inactínica; Barlow y Barlow Condensed
+   LAYOUT: datos arriba, visor en el centro, pestañas de control abajo (a la derecha en horizontal) */
+:root{color-scheme:dark;--bg:#0e0d0c;--pan:#181614;--pan2:#25221f;--ink:#efe9df;--mute:#a59e93;--acc:#ff5b3a;--line:rgba(239,233,223,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+#sum{flex:1}
+#s1{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;font-size:18px;line-height:1.15}
+#s1 small{display:block;font-weight:500;font-size:14px;color:var(--mute)}
+#warn{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#warn:empty{display:none}
+.tag{font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--pan2);color:var(--mute)}
+.tag.bad{background:#4b1a10;color:#ffb8a6}
+.ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
+</style>
+<div id="app">
+<header id="top"><div id="sum"><div id="s1">Visor gran formato<small>Elige una fuente para empezar</small></div><div id="warn"></div></div><button class="ib" data-a="src">Fuente</button></header>
+
+<style>
+#stage{position:relative;overflow:hidden;background:#000;touch-action:none;cursor:grab}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+#shot{position:absolute;right:14px;bottom:14px;width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none}
+#shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
+#shot.on{display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .35s ease-out}
+@keyframes fl{from{opacity:.8}to{opacity:0}}
+#toast{position:absolute;left:50%;top:12px;max-width:90%;transform:translate(-50%,-8px);background:var(--ink);color:#141210;padding:7px 14px;border-radius:14px;font-weight:600;text-align:center;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<main id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="vid" playsinline muted autoplay></video><div id="empty">Sin imagen todavía</div><div id="flash"></div><div id="toast"></div><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></main>
+
+<style>
+#panel{background:var(--pan);border-top:1px solid var(--line);max-height:48vh;max-height:48dvh;display:flex;flex-direction:column}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);flex:none}
+#tabs button{flex:1 0 auto;min-height:46px;padding:0 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font-weight:600;cursor:pointer}
+#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+#body{overflow-y:auto;padding:4px 12px 14px}
+.lbl{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.lbl b{color:var(--ink);font-size:15px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;line-height:1.1;text-align:center}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip.on{background:var(--ink);color:#151311;border-color:var(--ink)}
+.chip.on small{color:#4d4740}
+.chip:disabled{opacity:.4;cursor:default}
+.inl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inl label{display:flex;gap:8px;align-items:center}
+input[type=number],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);padding:0 10px;font-size:16px}
+input[type=number]{width:6em}
+select{width:100%}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
+.info{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.mv b{font-family:'Barlow Condensed',sans-serif;font-size:18px;min-width:4.2em;text-align:right;white-space:nowrap}
+#body p{margin:6px 0}
+#body ol{margin:6px 0;padding-left:20px}
+@media (orientation:landscape) and (max-height:620px){#app{grid-template-columns:minmax(0,1fr) minmax(280px,40%);grid-template-rows:auto minmax(0,1fr)}#top{grid-column:1/-1}#panel{max-height:none;min-height:0;border-top:0;border-left:1px solid var(--line)}}
+</style>
+<section id="panel"><nav id="tabs" role="tablist"></nav><div id="body"></div></section>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(8,7,6,.88);display:none;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.sheet.open{display:grid}
+.card{width:min(520px,100%);max-height:100%;overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card h1{font-size:34px}
+.card h2{font-size:26px}
+.big{display:flex;align-items:center;width:100%;min-height:54px;margin-top:10px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);font-weight:600;font-size:16px;cursor:pointer;text-align:left}
+.big.pri{background:var(--acc);border-color:var(--acc);color:#1d0a05}
+.msg{color:#ffb8a6;font-weight:500}
+.msg:empty{display:none}
+.gg{width:100%;height:auto;display:block;margin-bottom:14px;border-radius:10px}
+.eqr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.eqr label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.eqr input{width:100%}
+#shotimg{width:100%;border-radius:8px;display:block;margin-top:6px}
+</style>
+<div class="sheet open" id="start"><div class="card">
+<svg class="gg" viewBox="0 0 320 150" aria-hidden="true">
+<defs><linearGradient id="sk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f3d4f"/><stop offset="1" stop-color="#c08d5c"/></linearGradient></defs>
+<rect width="320" height="150" fill="url(#sk)"/>
+<path d="M0 0H320V56L272 38 226 66 176 28 124 60 80 42 34 64 0 50Z" fill="#1c241f"/>
+<g stroke="rgba(255,255,255,.2)"><path d="M64 0V150M128 0V150M192 0V150M256 0V150M0 38H320M0 75H320M0 112H320"/></g>
+<circle cx="160" cy="75" r="72" fill="none" stroke="#ff5b3a" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="100" y="27" width="120" height="96" fill="none" stroke="#fff" stroke-width="2"/>
+<path d="M153 75h14M160 68v14" stroke="#fff" stroke-width="1.5"/>
+</svg>
+<h1>Visor gran formato</h1>
+<p>Elige objetivo y formato y verás lo que abarcaría tu cámara de placas antes de montarla.</p>
+<p class="msg" id="smsg"></p>
+<button class="big" id="blive" data-a="live">Cámara en directo</button>
+<label class="big" id="bcap">Hacer una foto<input type="file" accept="image/*" capture="environment" id="cap" hidden></label>
+<label class="big" id="bgal">Elegir foto de la galería<input type="file" accept="image/*" id="gal" hidden></label>
+<button class="big" id="sclose" data-a="close">Volver al visor</button>
+<p class="info" id="snote"></p>
+</div></div>
+
+<div class="sheet" id="eqs"><div class="card">
+<h2>Mi equipo</h2>
+<p class="info">Focal y círculo de imagen en mm (el que da el fabricante a f/22). El círculo sirve para avisar de viñeteo al descentrar.</p>
+<div id="eql"></div>
+<button class="big" data-a="eqadd">+ Añadir objetivo</button>
+<button class="big pri" data-a="eqok">Hecho</button>
+</div></div>
+
+<div class="sheet" id="shots"><div class="card">
+<h2>Encuadre capturado</h2>
+<img id="shotimg" alt="Encuadre capturado con sus datos">
+<p class="info">Aquí no se ha podido guardar. En la versión publicada en tu web, este botón comparte la imagen (WhatsApp, Galería…).</p>
+<button class="big pri" data-a="close">Cerrar</button>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const nf=(x,d=0)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('visorgf.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('visorgf.'+k,JSON.stringify(v))}catch(e){}}};
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+// Área útil aproximada de cada chasis, en mm
+const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10':{n:'8×10″',w:248,h:197},otro:{n:'Otro'}};
+// Pesos R,G,B de cada vista (simulación aproximada)
+const MODES=[['color','Color',null],['pan','B/N',[.30,.59,.11]],['y8','Amarillo 8',[.334,.623,.043]],['o21','Naranja 21',[.476,.515,.009]],['r25','Rojo 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Azul 47',[.034,.337,.629]],['pg','Papel grado fijo',[.02,.08,.90]],['pmg','Papel multigrado',[.02,.40,.58]]];
+const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
+const TABS=[['obj','Objetivo'],['fmt','Formato'],['vista','Vista'],['enf','Enfoque'],['cam','Cámara']];
+
+const S=Object.assign({lenses:[{f:90,ic:216},{f:150,ic:210},{f:210,ic:295},{f:300,ic:420}],li:1,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+if(!FMT[S.fmt])S.fmt='4x5';
+if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
+if(!Array.isArray(S.lenses))S.lenses=[];
+S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
+if(!TABS.some(t=>t[0]===S.tab))S.tab='obj';
+const save=()=>store.set('s',S);
+
+const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0};
+const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1};
+const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
+
+/* ---------- óptica ---------- */
+function lens(){const l=S.li>=0?S.lenses[S.li]:null;return l&&l.f>0?l:{f:Math.max(10,+S.ff||150),ic:0}}
+function film(){let w,h;if(S.fmt==='otro'){w=Math.max(10,+S.cw||100);h=Math.max(10,+S.ch||80)}else{w=FMT[S.fmt].w;h=FMT[S.fmt].h}const a=Math.max(w,h),b=Math.min(w,h);return S.vert?{w:b,h:a}:{w:a,h:b}}
+function filmTxt(){const f=film();return nf(Math.max(f.w,f.h))+'×'+nf(Math.min(f.w,f.h))+' mm'}
+function fmtName(){return S.fmt==='otro'?filmTxt():FMT[S.fmt].n}
+function distTxt(d){return isFinite(d)?nf(d,d<10&&d%1?1:0)+' m':'∞'}
+function optics(){
+  const L=lens(),f=+L.f,d=FOCUS[S.fi]*1000;let v=f,near=false;
+  if(isFinite(d)){if(d>f*1.2)v=f*d/(d-f);else{near=true;v=f*6}}
+  const fm=film(),ic=L.ic?L.ic*v/f:0;let far=0;
+  for(const a of[-1,1])for(const b of[-1,1])far=Math.max(far,Math.hypot(S.shift+a*fm.w/2,S.rise+b*fm.h/2));
+  const deg=x=>2*Math.atan(x/2/v)*180/Math.PI;
+  return {f,v,fm,ic,near,vig:ic>0&&far>ic/2+.5,ev:2*Math.log2(v/f),eq:v*43.267/Math.hypot(fm.w,fm.h),ah:deg(fm.w),av:deg(fm.h),out:false};
+}
+// Focal de la fuente en píxeles
+function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get('cal.'+T.dev,0);return k?k*L:26*D/43.267}
+function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!store.get('cal.'+T.dev,0)}
+const angL=F=>{const s=T.src;return 2*Math.atan(Math.max(s.w,s.h)/2/F)*180/Math.PI};
+function frameSrc(o){const s=T.src,F=Fpx(),hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=s.w/2+F*S.shift/o.v,cy=s.h/2-F*S.rise/o.v;return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,F}}
+function setView(r){const s=T.src;V.rot=S.gg&&!T.cal;if(S.zoom&&!T.cal){V.sc=Math.min(V.W/((r.x1-r.x0)*1.1),V.H/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy}else{V.sc=Math.min(V.W/s.w,V.H/s.h);V.cx=s.w/2;V.cy=s.h/2}}
+function P(x,y){let X=(x-V.cx)*V.sc,Y=(y-V.cy)*V.sc;if(V.rot){X=-X;Y=-Y}return [V.W/2+X,V.H/2+Y]}
+
+/* ---------- imagen (WebGL, con plan B en 2D) ---------- */
+function initGL(c){
+  const gl=c.getContext('webgl',{antialias:false});if(!gl)return null;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 t;varying vec2 vt;void main(){vt=t;gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 vt;uniform sampler2D u;uniform vec3 w;uniform float g;uniform float n;void main(){vec3 c=texture2D(u,vt).rgb;float y=dot(c,w);vec3 o=mix(c,vec3(y),g);o=mix(o,1.-o,n);gl_FragColor=vec4(o,1.);}'));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+  const tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+  const lt=gl.getAttribLocation(pr,'t');gl.enableVertexAttribArray(lt);gl.vertexAttribPointer(lt,2,gl.FLOAT,false,0,0);
+  const pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  return {gl,pb,uw:gl.getUniformLocation(pr,'w'),ug:gl.getUniformLocation(pr,'g'),un:gl.getUniformLocation(pr,'n'),max:gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096};
+}
+let G=null;try{G=initGL(glc)}catch(e){G=null}
+const ctx2=G?null:glc.getContext('2d');
+function draw(upload){
+  const s=T.src;if(!s)return;const m=MODES.find(x=>x[0]===S.mode);
+  if(G){
+    const gl=G.gl;
+    if(upload){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.el)}catch(e){}}
+    const q=[];for(const [x,y] of [[0,0],[s.w,0],[0,s.h],[s.w,s.h]]){const [X,Y]=P(x,y);q.push(X/V.W*2-1,1-Y/V.H*2)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,G.pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.DYNAMIC_DRAW);
+    gl.uniform3fv(G.uw,m[2]||[.3,.59,.11]);gl.uniform1f(G.ug,m[2]?1:0);gl.uniform1f(G.un,S.neg?1:0);
+    gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }else if(ctx2){
+    const x=ctx2,r=glc.width/V.W;x.setTransform(1,0,0,1,0,0);x.filter='none';x.fillStyle='#000';x.fillRect(0,0,glc.width,glc.height);
+    x.setTransform(r,0,0,r,0,0);x.filter=((m[2]?'grayscale(1) ':'')+(S.neg?'invert(1)':'')).trim()||'none';
+    const [X0,Y0]=P(0,0);x.save();x.translate(X0,Y0);if(V.rot)x.rotate(Math.PI);x.drawImage(s.el,0,0,s.w*V.sc,s.h*V.sc);x.restore();
+  }
+}
+
+/* ---------- capa del marco ---------- */
+function overlay(o,r){
+  const x=ov.getContext('2d'),d=ov.width/V.W;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,V.W,V.H);
+  const s=T.src;if(!s)return;
+  if(T.cal){calOverlay(x);return}
+  const a=P(r.x0,r.y0),b=P(r.x1,r.y1),X0=Math.min(a[0],b[0]),X1=Math.max(a[0],b[0]),Y0=Math.min(a[1],b[1]),Y1=Math.max(a[1],b[1]),c=P(s.w/2,s.h/2);
+  if(S.mask){x.fillStyle='rgba(8,7,6,.62)';x.beginPath();x.rect(0,0,V.W,V.H);x.rect(X0,Y0,X1-X0,Y1-Y0);x.fill('evenodd')}
+  if(o.out){const p=P(0,0),q=P(s.w,s.h);x.setLineDash([4,5]);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));x.setLineDash([])}
+  if(S.ic&&o.ic){const R=r.F*o.ic/2/o.v*V.sc;x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle='rgba(255,91,58,.95)';x.beginPath();x.arc(c[0],c[1],R,0,Math.PI*2);x.stroke();x.setLineDash([])}
+  if(S.thirds){x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1;x.beginPath();for(const t of[1/3,2/3]){const gx=X0+(X1-X0)*t,gy=Y0+(Y1-Y0)*t;x.moveTo(gx,Y0);x.lineTo(gx,Y1);x.moveTo(X0,gy);x.lineTo(X1,gy)}x.stroke()}
+  const col=o.vig?'#ff5b3a':'#ffffff';
+  x.lineWidth=3.5;x.strokeStyle='rgba(0,0,0,.55)';x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
+  x.lineWidth=1.6;x.strokeStyle=col;x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
+  const k=Math.min(22,(X1-X0)/6,(Y1-Y0)/6);x.lineWidth=3.5;x.beginPath();
+  for(const [px,py,sx,sy] of [[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]]){x.moveTo(px,py+sy*k);x.lineTo(px,py);x.lineTo(px+sx*k,py)}x.stroke();
+  x.lineWidth=1.2;x.strokeStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(c[0]-9,c[1]);x.lineTo(c[0]+9,c[1]);x.moveTo(c[0],c[1]-9);x.lineTo(c[0],c[1]+9);x.stroke();
+}
+function calOverlay(x){
+  const s=T.src,ls=T.cal==='gyro'?[[.1,'A'],[.9,'B']]:T.cal==='measure'?[[T.mA,'A'],[T.mB,'B']]:[];
+  x.font='600 16px "Barlow Condensed",sans-serif';
+  for(const [f,l] of ls){const a=P(s.w*f,0),b=P(s.w*f,s.h);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;x.stroke();x.strokeStyle='#ff5b3a';x.lineWidth=2;x.stroke();x.fillStyle='#ff5b3a';x.fillText(l,a[0]+6,Math.max(a[1],0)+22)}
+  if(T.cal==='measure'){const a=P(s.w*T.mA,s.h/2),b=P(s.w*T.mB,s.h/2);x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}
+}
+
+/* ---------- textos ---------- */
+function live(o){
+  if(!o)return;const d=FOCUS[S.fi];
+  $('#s1').innerHTML=nf(o.f)+' mm · '+esc(fmtName())+(S.vert?' vertical':' horizontal')+'<small>≈ '+nf(o.eq)+' mm en 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'°'+(isFinite(d)?' · fuelle '+nf(o.v)+' mm, +'+nf(o.ev,1)+' EV':'')+'</small>';
+  const tg=[];
+  if(T.cal)tg.push(['Calibrando','bad']);
+  if(T.src&&!calibrated())tg.push(['Cámara sin calibrar','']);
+  if(o.vig)tg.push(['Viñeteo: el marco sale del círculo de imagen','bad']);
+  if(o.out)tg.push(['Más angular de lo que ve tu móvil','bad']);
+  if(o.near)tg.push(['Demasiado cerca para esta focal','bad']);
+  if(S.zoom)tg.push(['Ampliado','']);
+  $('#warn').innerHTML=tg.map(([t,c])=>'<span class="tag '+c+'">'+t+'</span>').join('');
+  const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+  set('#fd',distTxt(d));
+  set('#fb',isFinite(d)?'Extensión de fuelle ≈ '+nf(o.v)+' mm · compensación +'+nf(o.ev,1)+' EV · ampliación '+nf(o.v/o.f-1,2)+'×':'A infinito la extensión es igual a la focal: sin compensación.');
+  set('#rv',(S.rise>0?'+':'')+nf(S.rise)+' mm');set('#sv',(S.shift>0?'+':'')+nf(S.shift)+' mm');
+}
+const chip=(on,label,a,k)=>'<button class="chip'+(on?' on':'')+'" data-a="'+a+'"'+(k!=null?' data-k="'+k+'"':'')+'>'+label+'</button>';
+const PANELS={
+  obj:()=>'<div class="lbl">Mi equipo</div><div class="row">'+S.lenses.map((l,i)=>l.f>0?'<button class="chip'+(S.li===i?' on':'')+'" data-a="lens" data-i="'+i+'">'+nf(l.f)+' mm'+(l.ic?'<small>Ø '+nf(l.ic)+'</small>':'')+'</button>':'').join('')+'<button class="chip" data-a="eq">Editar…</button></div>'
+    +'<div class="lbl">Otra focal</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.li<0?' on':'')+'" data-a="free">Usar esta</button></div>'
+    +'<p class="info">Ø es el círculo de imagen en mm. Los objetivos de serie son un ejemplo con valores típicos: pon los tuyos en «Editar».</p>',
+  fmt:()=>'<div class="lbl">Formato de placa</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
+    +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
+    +'<div class="lbl">Orientación del chasis</div><div class="row">'+chip(!S.vert,'Horizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Ampliar al marco','tog','zoom')+'</div>'
+    +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>',
+  vista:()=>'<div class="lbl">Imagen</div><div class="row">'+MODES.map(m=>chip(S.mode===m[0],m[1],'mode',m[0])).join('')+'</div>'
+    +'<div class="lbl">Ayudas</div><div class="row">'+[['mask','Oscurecer fuera'],['thirds','Tercios'],['ic','Círculo de imagen'],['gg','Vidrio esmerilado'],['neg','Negativo']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
+    +'<p class="info">Filtros y papel se simulan mezclando los canales de color del móvil: sirven para prever tonos, no son exactos. «Vidrio esmerilado» gira la imagen 180°, como se ve en el respaldo.</p>',
+  enf:()=>'<div class="lbl">Distancia de enfoque: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distancia de enfoque">'
+    +'<p class="info" id="fb"></p>'
+    +'<div class="lbl">Descentramientos (en el plano de la película)</div>'
+    +'<div class="mv"><span>Vertical</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Bajar 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Subir 5 mm">+5</button>'
+    +'<span>Lateral</span><b id="sv"></b><button class="ib" data-a="mv" data-k="shift" data-d="-5" aria-label="Izquierda 5 mm">−5</button><button class="ib" data-a="mv" data-k="shift" data-d="5" aria-label="Derecha 5 mm">+5</button></div>'
+    +'<div class="row" style="margin-top:10px"><button class="chip" data-a="mv0">Centrar</button></div>'
+    +'<p class="info">También puedes arrastrar el marco con el dedo. El círculo de imagen crece con la extensión del fuelle.</p>',
+  cam:()=>{
+    const s=T.src;if(!s)return '<p>Todavía no hay imagen.</p><div class="row"><button class="chip on" data-a="src">Elegir fuente</button></div>';
+    const ang=nf(angL(Fpx()),1);
+    if(s.kind==='photo')return '<div class="lbl">Foto'+(s.model?' · '+esc(s.model):'')+' · '+s.w+'×'+s.h+' px</div>'
+      +'<div class="inl"><label>Focal equivalente <input type="number" id="pf" inputmode="decimal" value="'+(T.pf35||s.f35||store.get('pf35',26))+'"> mm</label></div>'
+      +'<p class="info">'+(s.f35&&!T.pf35?'Leída de los datos de la foto.':'La foto no trae este dato: pon la focal equivalente de la cámara del móvil con la que la hiciste.')+' Ángulo del lado largo: '+ang+'°.</p>'
+      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Otra foto o cámara</button></div>';
+    return '<div class="lbl">Cámara del móvil</div>'
+      +(T.devs.length>1?'<select id="dev" aria-label="Cámara">'+T.devs.map((d,i)=>'<option value="'+esc(d.deviceId)+'"'+(d.deviceId===T.dev?' selected':'')+'>'+esc(d.label||'Cámara '+(i+1))+'</option>').join('')+'</select>':'')
+      +'<p class="info">'+s.w+'×'+s.h+' px · ángulo del lado largo '+ang+'° · '+(calibrated()?'calibrada':'sin calibrar (supone 26 mm equivalentes)')+'</p>'
+      +'<div class="lbl">Calibrar esta cámara</div><div class="row">'+chip(0,'Girando el móvil','cal','gyro')+chip(0,'Midiendo un objeto','cal','measure')+chip(0,'Por focal equivalente','cal','f35')+'</div>'
+      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button></div>';
+  }
+};
+function calHTML(){
+  const c=T.cal,name={f35:'por focal equivalente',gyro:'girando el móvil',measure:'midiendo un objeto'}[c];let h='';
+  if(c==='f35')h='<p>Busca en la ficha técnica de tu móvil la focal equivalente de esta cámara: suele ser 23–26 mm en la principal y 13–16 mm en el gran angular.</p><div class="inl"><label><input type="number" id="cf" inputmode="decimal" value="26"> mm</label></div>';
+  if(c==='gyro')h='<ol><li>Pon algo lejano (a más de 20 m) sobre la línea A y pulsa «Marcar A».</li><li>Gira sobre ti mismo, sin inclinar el móvil, hasta que eso mismo quede sobre la línea B, y pulsa «Marcar B».</li></ol><div class="row">'+chip(!!T.A,'Marcar A','mark','A')+chip(!!T.B,'Marcar B','mark','B')+'</div><p class="info">'+esc(T.gmsg)+'</p>';
+  if(c==='measure')h='<p>Pon delante algo de ancho conocido (una puerta, una mesa), de frente y en el centro. Arrastra las líneas A y B hasta sus bordes.</p><div class="inl"><label>Ancho <input type="number" id="mw" inputmode="decimal" value="80"> cm</label><label>Distancia <input type="number" id="md" inputmode="decimal" value="3"> m</label></div>';
+  return '<div class="lbl">Calibrar '+name+'</div>'+h+'<p class="info" id="cr">—</p><div class="row" style="margin-top:8px"><button class="chip on" id="csave" data-a="cals" disabled>Guardar</button><button class="chip" data-a="calx">Cancelar</button></div>';
+}
+function ui(){
+  const tabs=$('#tabs');tabs.style.display=T.cal?'none':'';
+  tabs.innerHTML=T.cal?'':TABS.map(([k,n])=>'<button role="tab" aria-selected="'+(S.tab===k)+'" data-a="tab" data-t="'+k+'">'+n+'</button>').join('');
+  $('#body').innerHTML=T.cal?calHTML():PANELS[S.tab]();
+  $('#shot').classList.toggle('on',!!T.src&&!T.cal);$('#empty').style.display=T.src?'none':'';
+  if(T.cal)calCalc();
+}
+function refresh(){
+  const o=optics();T.o=o;const s=T.src;
+  if(!s){live(o);return}
+  const r=frameSrc(o);o.out=r.x0<-1||r.y0<-1||r.x1>s.w+1||r.y1>s.h+1;
+  setView(r);if(s.kind==='photo'){draw(!T.up);T.up=true}
+  overlay(o,r);live(o);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.tt);T.tt=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- fuentes: cámara en directo y foto ---------- */
+function stopLive(){if(T.stream){T.stream.getTracks().forEach(t=>t.stop());T.stream=null}vid.srcObject=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
+function loop(){
+  T.raf=requestAnimationFrame(loop);const s=T.src;
+  if(!s||s.kind!=='live'||vid.readyState<2||!vid.videoWidth)return;
+  if(vid.videoWidth!==s.w||vid.videoHeight!==s.h){s.w=vid.videoWidth;s.h=vid.videoHeight;ui();refresh()}
+  draw(true);
+}
+async function startLive(id){
+  stopLive();
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('sin cámara');
+    const base={width:{ideal:1920},height:{ideal:1440}};
+    const st=await navigator.mediaDevices.getUserMedia({audio:false,video:id?Object.assign({deviceId:{exact:id}},base):Object.assign({facingMode:{ideal:'environment'}},base)});
+    T.stream=st;vid.srcObject=st;try{await vid.play()}catch(e){}
+    const tr=st.getVideoTracks()[0];T.dev=(tr&&tr.getSettings().deviceId)||id||'x';
+    try{T.devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){T.devs=[]}
+    T.src={kind:'live',el:vid,w:vid.videoWidth||4,h:vid.videoHeight||3};T.cal=null;
+    $('#start').classList.remove('open');ui();refresh();T.raf=requestAnimationFrame(loop);
+  }catch(e){
+    if(T.src&&T.src.kind==='live')T.src=null;ui();refresh();
+    openStart('La cámara en directo no está disponible aquí'+(inFrame?' (la app de Claude la bloquea)':'')+'. Usa «Hacer una foto» o «Elegir foto de la galería».');
+  }
+}
+function exif(buf){
+  const v=new DataView(buf);if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o+10<v.byteLength){const m=v.getUint16(o);if((m&0xFF00)!==0xFF00)return null;const len=v.getUint16(o+2);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);if(m===0xFFDA)return null;o+=2+len}
+  return null;
+}
+function tiff(v,t){
+  const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le),r={};let ex=0;
+  const ifd=(p,cb)=>{const n=u16(p);for(let i=0;i<n;i++){const e=p+2+i*12;cb(u16(e),u16(e+2),u32(e+4),e+8)}};
+  ifd(t+u32(t+4),(g,ty,n,vp)=>{if(g===0x8769)ex=t+u32(vp);if(g===0x0110&&ty===2){const off=n>4?t+u32(vp):vp;let s='';for(let i=0;i<n-1&&i<40;i++)s+=String.fromCharCode(v.getUint8(off+i));r.model=s.replace(/\0/g,'').trim()}});
+  if(ex)ifd(ex,(g,ty,n,vp)=>{if(g===0xA405)r.f35=u16(vp);if(g===0x920A){const off=t+u32(vp);r.f=u32(off)/u32(off+4)}});
+  return r;
+}
+async function loadPhoto(file){
+  if(!file)return;stopLive();let ex={};
+  try{ex=exif(await file.slice(0,262144).arrayBuffer())||{}}catch(e){ex={}}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const M=Math.min(4096,G?G.max:4096),k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    T.src={kind:'photo',el:c,w:c.width,h:c.height,f35:ex.f35||0,model:ex.model||''};T.pf35=0;T.up=false;T.cal=null;
+    $('#start').classList.remove('open');ui();refresh();
+    if(!ex.f35)toast('La foto no trae la focal: revísala en la pestaña Cámara');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);openStart('No he podido abrir esa foto. Si es HEIC, pon la cámara del móvil en JPEG.')};
+  img.src=url;
+}
+function openStart(msg){
+  $('#smsg').textContent=msg||'';$('#sclose').style.display=T.src?'':'none';
+  $('#blive').classList.toggle('pri',!inFrame);$('#bcap').classList.toggle('pri',inFrame);
+  $('#snote').textContent=inFrame?'Estás dentro de la app de Claude, que no deja usar la cámara en directo: haz una foto y el visor dibuja el marco encima. Publicado en tu web funciona en directo.':'La primera vez el navegador te pedirá permiso para usar la cámara.';
+  $('#start').classList.add('open');
+}
+
+/* ---------- calibración ---------- */
+function onOri(e){
+  if(e.alpha==null)return;const r=Math.PI/180,a=e.alpha*r,b=e.beta*r,g=e.gamma*r;
+  const cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+  T.ori.push([-(cG*sA*sB+cA*sG),-(sA*sG-cA*cG*sB),-(cB*cG)]);if(T.ori.length>12)T.ori.shift();
+}
+function oriAvg(){if(!T.ori.length)return null;const s=[0,0,0];for(const v of T.ori){s[0]+=v[0];s[1]+=v[1];s[2]+=v[2]}const m=Math.hypot(s[0],s[1],s[2])||1;return s.map(x=>x/m)}
+function startCal(k){
+  if(!T.src||T.src.kind!=='live')return;T.cal=k;T.calF=0;T.A=T.B=null;T.gmsg='';T.ori=[];
+  if(k==='gyro'){
+    const go=()=>{window.addEventListener('deviceorientation',onOri);setTimeout(()=>{if(T.cal==='gyro'&&!T.ori.length){T.gmsg='No llegan datos del giroscopio en este navegador. Prueba otro método.';ui()}},1500)};
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(go).catch(()=>{T.gmsg='Permiso del sensor denegado.';ui()})}else go();
+  }
+  ui();refresh();
+}
+function endCal(){window.removeEventListener('deviceorientation',onOri);T.cal=null}
+function mark(k){
+  const v=oriAvg();if(!v){T.gmsg='Todavía no llegan datos del sensor.';ui();return}
+  T[k]=v;
+  if(T.A&&T.B){const d=Math.acos(Math.min(1,Math.max(-1,T.A[0]*T.B[0]+T.A[1]*T.B[1]+T.A[2]*T.B[2])));T.calF=d>.05?.4*T.src.w/Math.tan(d/2):0;T.gmsg='Giro medido: '+nf(d*180/Math.PI,1)+'°'}
+  ui();
+}
+function calCalc(){
+  const s=T.src;if(!s||!T.cal)return;const D=Math.hypot(s.w,s.h);
+  if(T.cal==='f35'){const e=$('#cf'),f=e?+e.value:0;T.calF=f>5?f*D/43.267:0}
+  else if(T.cal==='measure'){const w=$('#mw'),m=$('#md'),W=(w?+w.value:0)*10,Dm=(m?+m.value:0)*1000;T.calF=W>0&&Dm>0?Math.abs(T.mB-T.mA)*s.w*Dm/W:0}
+  const r=$('#cr');if(r)r.textContent=T.calF?'Ángulo del lado largo: '+nf(angL(T.calF),1)+'°':'—';
+  const b=$('#csave');if(b)b.disabled=!T.calF;
+}
+function saveCal(){if(!T.calF)return;const s=T.src;store.set('cal.'+T.dev,T.calF/Math.max(s.w,s.h));endCal();toast('Cámara calibrada')}
+
+/* ---------- captura ---------- */
+async function capture(){
+  const s=T.src;if(!s||(s.kind==='live'&&vid.readyState<2))return;
+  const o=optics(),r=frameSrc(o),fw=r.x1-r.x0,fh=r.y1-r.y0,k=Math.min(1,2400/Math.max(fw,fh)),cw=Math.max(1,Math.round(fw*k)),ch=Math.max(1,Math.round(fh*k)),bar=Math.max(44,Math.round(cw*.06));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch+bar;const x=c.getContext('2d');x.fillStyle='#1b1917';x.fillRect(0,0,cw,ch+bar);
+  const ix0=Math.max(0,r.x0),iy0=Math.max(0,r.y0),ix1=Math.min(s.w,r.x1),iy1=Math.min(s.h,r.y1);
+  if(ix1>ix0&&iy1>iy0)x.drawImage(s.el,ix0,iy0,ix1-ix0,iy1-iy0,(ix0-r.x0)*k,(iy0-r.y0)*k,(ix1-ix0)*k,(iy1-iy0)*k);
+  const m=MODES.find(z=>z[0]===S.mode);
+  if(m[2]||S.neg){const id=x.getImageData(0,0,cw,ch),p=id.data,w=m[2];for(let i=0;i<p.length;i+=4){let R=p[i],Gc=p[i+1],B=p[i+2];if(w){R=Gc=B=w[0]*R+w[1]*Gc+w[2]*B}if(S.neg){R=255-R;Gc=255-Gc;B=255-B}p[i]=R;p[i+1]=Gc;p[i+2]=B}x.putImageData(id,0,0)}
+  const d=FOCUS[S.fi],txt=[fmtName()+(S.vert?' vertical':' horizontal'),nf(o.f)+' mm','enfoque '+distTxt(d),(S.rise||S.shift)?'desc. vert. '+S.rise+' / lat. '+S.shift+' mm':'',m[1]+(S.neg?' (negativo)':''),new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})].filter(Boolean).join('  ·  ');
+  let fs=Math.round(bar*.42);x.fillStyle='#efe9df';x.font='600 '+fs+'px "Barlow Condensed",sans-serif';
+  while(x.measureText(txt).width>cw-bar*.6&&fs>9){fs--;x.font='600 '+fs+'px "Barlow Condensed",sans-serif'}
+  x.fillText(txt,bar*.3,ch+bar*.64);
+  const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+  const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));if(!blob)return;
+  const name='encuadre-'+S.fmt+'-'+Math.round(o.f)+'mm-'+Date.now()+'.jpg';
+  if(!inFrame){
+    const file=new File([blob],name,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Encuadre'});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Encuadre guardado');return;
+  }
+  if(T.dl){try{await T.dl.save({filename:name,data:blob});toast('Encuadre guardado');return}catch(err){if(err&&err.code==='declined')return}}
+  const im=$('#shotimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);$('#shots').classList.add('open');
+}
+
+/* ---------- equipo ---------- */
+function renderEq(){
+  $('#eql').innerHTML=S.lenses.map((l,i)=>'<div class="eqr"><label>Focal (mm)<input type="number" inputmode="decimal" data-e="f" data-i="'+i+'" value="'+(l.f||'')+'"></label><label>Círculo Ø (mm)<input type="number" inputmode="decimal" data-e="ic" data-i="'+i+'" value="'+(l.ic||'')+'"></label><button class="ib" data-a="eqdel" data-i="'+i+'" aria-label="Quitar objetivo">✕</button></div>').join('')||'<p class="info">No hay objetivos todavía.</p>';
+}
+function closeEq(){
+  const sel=S.li>=0&&S.lenses[S.li]?S.lenses[S.li].f:null;
+  S.lenses=S.lenses.filter(l=>+l.f>0).map(l=>({f:+l.f,ic:+l.ic||0})).sort((a,b)=>a.f-b.f);
+  if(S.li>=0){const i=S.lenses.findIndex(l=>l.f===sel);S.li=i>=0?i:(S.lenses.length?0:-1)}
+  $('#eqs').classList.remove('open');
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,k=b.dataset.k;
+  switch(a){
+    case 'tab':S.tab=b.dataset.t;break;
+    case 'lens':S.li=i;break;
+    case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.li=-1;break}
+    case 'eq':renderEq();$('#eqs').classList.add('open');return;
+    case 'eqadd':S.lenses.push({f:0,ic:0});renderEq();return;
+    case 'eqdel':S.lenses.splice(i,1);if(S.li===i)S.li=-1;else if(S.li>i)S.li--;renderEq();return;
+    case 'eqok':closeEq();break;
+    case 'fmt':S.fmt=k;break;
+    case 'vert':S.vert=k==='v';break;
+    case 'mode':S.mode=k;break;
+    case 'tog':S[k]=!S[k];break;
+    case 'mv':S[k]=(+S[k]||0)+(+b.dataset.d);break;
+    case 'mv0':S.rise=0;S.shift=0;break;
+    case 'cal':startCal(k);return;
+    case 'calx':endCal();break;
+    case 'cals':saveCal();break;
+    case 'mark':mark(k);return;
+    case 'src':openStart('');return;
+    case 'live':startLive();return;
+    case 'shot':capture();return;
+    case 'close':b.closest('.sheet').classList.remove('open');return;
+    default:return;
+  }
+  save();ui();refresh();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='cap'||t.id==='gal'){loadPhoto(t.files&&t.files[0]);t.value='';return}
+  if(t.dataset&&t.dataset.e){const l=S.lenses[+t.dataset.i];if(l)l[t.dataset.e]=+t.value||0;return}
+  if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.li=-1}
+  else if(t.id==='cw'||t.id==='ch'){S[t.id]=Math.max(10,+t.value||100)}
+  else if(t.id==='pf'){T.pf35=+t.value>5?+t.value:0;if(T.pf35)store.set('pf35',T.pf35)}
+  else if(t.id==='dev'){startLive(t.value);return}
+  else if(t.id==='cf'||t.id==='mw'||t.id==='md'){calCalc();return}
+  else return;
+  save();ui();refresh();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='fi'){S.fi=+t.value;save();refresh()}
+  else if(t.id==='cf'||t.id==='mw'||t.id==='md')calCalc();
+});
+stage.addEventListener('pointerdown',e=>{
+  if(!T.src||e.target.closest('button'))return;
+  if(T.cal==='measure'){const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB'}}
+  else if(T.cal)return;
+  else if(S.zoom){toast('Quita «Ampliar al marco» para mover el marco');return}
+  else T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise};
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+});
+stage.addEventListener('pointermove',e=>{
+  const d=T.drag;if(!d||!T.src)return;
+  if(d.k==='frame'){const o=optics(),F=Fpx();let dx=(e.clientX-d.x)/V.sc,dy=(e.clientY-d.y)/V.sc;if(V.rot){dx=-dx;dy=-dy}S.shift=Math.round(d.s+dx*o.v/F);S.rise=Math.round(d.r-dy*o.v/F)}
+  else{const sx=(e.clientX-stage.getBoundingClientRect().left-V.W/2)/V.sc+V.cx;T[d.k]=Math.min(1,Math.max(0,sx/T.src.w));calCalc()}
+  refresh();
+});
+for(const n of['pointerup','pointercancel'])stage.addEventListener(n,()=>{if(T.drag){T.drag=null;save()}});
+document.addEventListener('visibilitychange',()=>{
+  if(!T.src||T.src.kind!=='live')return;
+  if(document.hidden){stopLive();T.paused=true}else if(T.paused){T.paused=false;startLive(T.dev!=='x'?T.dev:undefined)}
+});
+const ro=new ResizeObserver(()=>{
+  const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  V.W=Math.max(1,r.width);V.H=Math.max(1,r.height);
+  for(const c of[glc,ov]){c.width=Math.round(V.W*d);c.height=Math.round(V.H*d)}
+  T.up=false;refresh();
+});
+ro.observe(stage);
+
+if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{T.dl=d}).catch(()=>{})}catch(e){}
+ui();refresh();openStart('');
+}
+</script>
+</body>
+</html>

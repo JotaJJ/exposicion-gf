@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Visor gran formato",
+  "short_name": "Visor GF",
+  "description": "Visor de encuadre para cámara de placas: marco del objetivo sobre la cámara del móvil",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e0d0c",
+  "theme_color": "#0e0d0c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "photo",
+    "utilities"
+  ]
+}
