@@ -28,42 +28,60 @@ h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;line-heig
 </head>
 <body>
 <style>
-#app{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#top{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
-#sum{flex:1}
-#s1{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;font-size:18px;line-height:1.15}
-#s1 small{display:block;font-weight:500;font-size:14px;color:var(--mute)}
-#warn{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
-#warn:empty{display:none}
-.tag{font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--pan2);color:var(--mute)}
-.tag.bad{background:#4b1a10;color:#ffb8a6}
-.ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
-</style>
-<div id="app">
-<header id="top"><div id="sum"><div id="s1">Visor gran formato<small>Elige una fuente para empezar</small></div><div id="warn"></div></div><button class="ib" data-a="src">Fuente</button></header>
-
-<style>
-#stage{position:relative;overflow:hidden;background:#000;touch-action:none;cursor:grab}
+#app{position:fixed;inset:0;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:#000;touch-action:none}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 #empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
-#shot{position:absolute;right:14px;bottom:14px;width:66px;height:66px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none}
-#shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
-#shot.on{display:block}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #flash.go{animation:fl .35s ease-out}
 @keyframes fl{from{opacity:.8}to{opacity:0}}
-#toast{position:absolute;left:50%;top:12px;max-width:90%;transform:translate(-50%,-8px);background:var(--ink);color:#141210;padding:7px 14px;border-radius:14px;font-weight:600;text-align:center;opacity:0;transition:.25s;pointer-events:none}
+#toast{position:absolute;left:50%;top:42%;max-width:86%;transform:translate(-50%,-8px);background:var(--ink);color:#141210;padding:8px 14px;border-radius:14px;font-weight:600;text-align:center;opacity:0;transition:.25s;pointer-events:none;z-index:6}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.glass{background:rgba(20,18,16,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 </style>
-<main id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="vid" playsinline muted autoplay></video><div id="empty">Sin imagen todavía</div><div id="flash"></div><div id="toast"></div><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></main>
+<div id="app">
+<main id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="vid" playsinline muted autoplay></video><div id="empty">Sin imagen todavía</div><div id="flash"></div><div id="toast"></div></main>
 
 <style>
-#panel{background:var(--pan);border-top:1px solid var(--line);max-height:48vh;max-height:48dvh;display:flex;flex-direction:column}
-#tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);flex:none}
-#tabs button{flex:1 0 auto;min-height:46px;padding:0 14px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font-weight:600;cursor:pointer}
-#tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
-#body{overflow-y:auto;padding:4px 12px 14px}
+#top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;gap:8px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(rgba(10,9,8,.9),rgba(10,9,8,.62))}
+#sum{flex:1;min-width:0}
+#s1{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;font-size:17px;line-height:1.15}
+#s1 .l1,#s1 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s1 small{font-weight:500;font-size:13.5px;color:var(--mute)}
+#warn{display:flex;gap:6px;margin-top:4px;overflow-x:auto;scrollbar-width:none}
+#warn:empty{display:none}
+.tag{flex:none;white-space:nowrap;font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:rgba(37,34,31,.9);color:var(--mute)}
+.tag.bad{background:#4b1a10;color:#ffb8a6}
+.ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
+.icb{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(24,22,20,.72);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.icb svg{width:22px;height:22px}
+</style>
+<header id="top"><div id="sum"><div id="s1"><span class="l1">Visor gran formato</span><small>Elige una fuente para empezar</small></div><div id="warn"></div></div><button class="icb" id="bfs" data-a="fs" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icb" data-a="src" aria-label="Fuente: cámara o foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></header>
+
+<style>
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);pointer-events:none}
+#dock>*{pointer-events:auto}
+#panel{display:none;margin:0 8px 4px;border-radius:16px;border:1px solid var(--line);max-height:40vh;max-height:40dvh;overflow:hidden;flex-direction:column}
+#panel.open{display:flex}
+#phd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 0 14px;flex:none}
+#phd b{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:600}
+#phd .icb{width:40px;height:40px;background:none;border:0}
+#body{overflow-y:auto;padding:0 12px 12px}
+#quick{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 10px;pointer-events:none}
+#quick>*{pointer-events:auto}
+#lchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#lchips .chip{min-height:40px;padding:2px 12px;background:rgba(24,22,20,.78)}
+#lchips .chip.on{background:var(--ink)}
+#shot{position:relative;flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none;margin-left:auto}
+#shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
+#shot.on{display:block}
+#bar{display:flex;justify-content:space-around;padding:2px 4px 4px;background:linear-gradient(rgba(10,9,8,.55),rgba(10,9,8,.92))}
+#bar button{flex:1 1 0;min-width:0;min-height:54px;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 2px}
+#bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar button svg{width:24px;height:24px;flex:none}
+#bar button[aria-pressed=true]{color:var(--acc)}
+#app.clean #top,#app.clean #bar,#app.clean #panel,#app.clean #lchips{display:none}
 .lbl{font-size:13px;color:var(--mute);margin:10px 0 6px}
 .lbl b{color:var(--ink);font-size:15px}
 .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -82,13 +100,27 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .mv b{font-family:'Barlow Condensed',sans-serif;font-size:18px;min-width:4.2em;text-align:right;white-space:nowrap}
 .mv small{display:block;color:var(--mute);font-size:12px}
-.det{background:var(--pan2);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.det{background:rgba(37,34,31,.9);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
 .det b{font-family:'Barlow Condensed',sans-serif;font-size:17px}
 #body p{margin:6px 0}
 #body ol{margin:6px 0;padding-left:20px}
-@media (orientation:landscape) and (max-height:620px){#app{grid-template-columns:minmax(0,1fr) minmax(280px,40%);grid-template-rows:auto minmax(0,1fr)}#top{grid-column:1/-1}#panel{max-height:none;min-height:0;border-top:0;border-left:1px solid var(--line)}}
+@media (orientation:landscape) and (max-height:620px){
+ #top{right:auto;max-width:calc(100vw - 150px);border-bottom-right-radius:16px;background:linear-gradient(90deg,rgba(10,9,8,.9),rgba(10,9,8,.7))}
+ #dock{left:auto;top:0;flex-direction:row;align-items:stretch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+ #panel{margin:8px 4px 8px 0;max-height:none;width:min(380px,46vw)}
+ #quick{flex-direction:column;justify-content:flex-end;padding:8px 6px;width:auto}
+ #lchips{flex:1;flex-direction:column;overflow-x:hidden;overflow-y:auto;justify-content:flex-end}
+ #shot{margin:0}
+ #app.pop #top{max-width:calc(100vw - 154px - min(380px,46vw))}
+ #bar{flex-direction:column;justify-content:center;padding:4px 2px;background:linear-gradient(90deg,rgba(10,9,8,.55),rgba(10,9,8,.92))}
+ #bar button{flex:0 0 auto;min-height:56px;width:64px}
+}
 </style>
-<section id="panel"><nav id="tabs" role="tablist"></nav><div id="body"></div></section>
+<div id="dock">
+<section id="panel" class="glass"><div id="phd"><b id="ptl"></b><button class="icb" data-a="pclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="body"></div></section>
+<div id="quick"><div id="lchips"></div><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></div>
+<nav id="bar"></nav>
+</div>
 </div>
 
 <style>
@@ -231,6 +263,8 @@ const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10'
 const MODES=[['color','Color',null],['pan','B/N',[.30,.59,.11]],['y8','Amarillo 8',[.334,.623,.043]],['o21','Naranja 21',[.476,.515,.009]],['r25','Rojo 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Azul 47',[.034,.337,.629]],['pg','Papel grado fijo',[.02,.08,.90]],['pmg','Papel multigrado',[.02,.40,.58]]];
 const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
 const TABS=[['obj','Equipo'],['fmt','Formato'],['vista','Vista'],['enf','Enfoque'],['cam','Móvil']];
+const SV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const ICO={obj:SV('<path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5" r="3.5"/>'),fmt:SV('<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8 4v3M16 4v3M5 9h14"/>'),vista:SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),enf:SV('<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="2.5"/>'),cam:SV('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>')};
 const covers=ic=>!ic?'':ic>=312?'cubre 8×10':ic>=205?'cubre 5×7':ic>=148?'cubre 4×5':'no cubre 4×5';
 
 /* ---------- estado ---------- */
@@ -287,8 +321,8 @@ async function dbInit(){
   }catch(e){}
 }
 
-const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
-const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1};
+const T={open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
+const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1,ox:0,oy:0,it:0,ir:0,ib:0};
 const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
 
 /* ---------- equipo ---------- */
@@ -342,8 +376,18 @@ function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hyp
 function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!store.get('cal.'+T.dev,0)}
 const angL=F=>{const s=T.src;return 2*Math.atan(Math.max(s.w,s.h)/2/F)*180/Math.PI};
 function frameSrc(o){const s=T.src,F=Fpx(),hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=s.w/2+F*S.shift/o.v,cy=s.h/2-F*S.rise/o.v;return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,F}}
-function setView(r){const s=T.src;V.rot=S.gg&&!T.cal;if(S.zoom&&!T.cal){V.sc=Math.min(V.W/((r.x1-r.x0)*1.1),V.H/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy}else{V.sc=Math.min(V.W/s.w,V.H/s.h);V.cx=s.w/2;V.cy=s.h/2}}
-function P(x,y){let X=(x-V.cx)*V.sc,Y=(y-V.cy)*V.sc;if(V.rot){X=-X;Y=-Y}return [V.W/2+X,V.H/2+Y]}
+function setView(r){const s=T.src;V.rot=S.gg&&!T.cal;const aw=Math.max(40,V.W-V.ir),ah=Math.max(40,V.H-V.it-V.ib);V.ox=aw/2;V.oy=V.it+ah/2;if(S.zoom&&!T.cal){V.sc=Math.min(aw/((r.x1-r.x0)*1.1),ah/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy}else{V.sc=Math.min(aw/s.w,ah/s.h);V.cx=s.w/2;V.cy=s.h/2}}
+function P(x,y){let X=(x-V.cx)*V.sc,Y=(y-V.cy)*V.sc;if(V.rot){X=-X;Y=-Y}return [V.ox+X,V.oy+Y]}
+// Márgenes que ocupan los controles visibles: la imagen se encaja en el hueco libre
+function layout(){
+  let t=0,r=0,b=0;
+  if(!$('#app').classList.contains('clean')){
+    const sr=stage.getBoundingClientRect(),tr=$('#top').getBoundingClientRect(),dr=$('#dock').getBoundingClientRect();
+    t=Math.max(0,tr.bottom-sr.top);
+    if(dr.height>sr.height*.9)r=Math.max(0,sr.right-dr.left);else b=Math.max(0,sr.bottom-dr.top);
+  }
+  V.it=t;V.ir=r;V.ib=b;
+}
 
 /* ---------- imagen (WebGL, con plan B en 2D) ---------- */
 function initGL(c){
@@ -413,7 +457,7 @@ function rangeTxt(o){
 }
 function live(o){
   if(!o)return;const d=FOCUS[S.fi],L=o.L;
-  $('#s1').innerHTML=nf(o.f)+' mm'+(L.s?' '+esc(L.s):'')+' · '+esc(fmtName())+(S.vert?' vertical':' horizontal')+'<small>≈ '+nf(o.eq)+' mm en 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'° · fuelle '+nf(o.draw)+' mm'+(isFinite(d)?', +'+nf(o.ev,1)+' EV':'')+'</small>';
+  $('#s1').innerHTML='<span class="l1">'+nf(o.f)+' mm'+(L.s?' '+esc(L.s):'')+' · '+esc(fmtName())+(S.vert?' vertical':' horizontal')+'</span><small>≈ '+nf(o.eq)+' mm en 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'° · fuelle '+nf(o.draw)+' mm'+(isFinite(d)?', +'+nf(o.ev,1)+' EV':'')+'</small>';
   const tg=[];
   if(T.cal)tg.push(['Calibrando','bad']);
   if(T.src&&!calibrated())tg.push(['Móvil sin calibrar','']);
@@ -481,11 +525,24 @@ function calHTML(){
   return '<div class="lbl">Calibrar '+name+'</div>'+h+'<p class="info" id="cr">—</p><div class="row" style="margin-top:8px"><button class="chip on" id="csave" data-a="cals" disabled>Guardar</button><button class="chip" data-a="calx">Cancelar</button></div>';
 }
 function ui(){
-  const tabs=$('#tabs');tabs.style.display=T.cal?'none':'';
-  tabs.innerHTML=T.cal?'':TABS.map(([k,n])=>'<button role="tab" aria-selected="'+(S.tab===k)+'" data-a="tab" data-t="'+k+'">'+n+'</button>').join('');
-  $('#body').innerHTML=T.cal?calHTML():PANELS[S.tab]();
+  const open=T.open||!!T.cal;
+  $('#bar').innerHTML=TABS.map(([k,n])=>'<button data-a="tab" data-t="'+k+'" aria-pressed="'+(open&&!T.cal&&S.tab===k)+'" aria-label="'+n+'">'+ICO[k]+'<span>'+n+'</span></button>').join('');
+  $('#panel').classList.toggle('open',open);$('#app').classList.toggle('pop',open);
+  $('#ptl').textContent=T.cal?'Calibrar el móvil':(TABS.find(t=>t[0]===S.tab)||TABS[0])[1];
+  $('#body').innerHTML=open?(T.cal?calHTML():PANELS[S.tab]()):'';
+  const ls=sesL(),L=lens();
+  $('#lchips').innerHTML=open?'':(ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'" aria-label="'+esc(n1(l.f)+' mm '+lname(l))+'">'+n1(l.f)+' mm</button>').join('')||chip(0,'+ Objetivos','pick','l'));
   $('#shot').classList.toggle('on',!!T.src&&!T.cal);$('#empty').style.display=T.src?'none':'';
+  $('#bfs').style.display=document.fullscreenEnabled&&document.documentElement.requestFullscreen?'':'none';
   if(T.cal)calCalc();
+  layout();
+}
+function onTap(){
+  if(!T.src||T.cal)return;
+  if(T.open){T.open=false;ui();refresh();return}
+  const c=$('#app').classList.toggle('clean');
+  if(c&&!T.hint){T.hint=true;toast('Toca la imagen para volver a ver los controles')}
+  layout();refresh();
 }
 function refresh(){
   const o=optics();T.o=o;const s=T.src;
@@ -703,7 +760,9 @@ async function capture(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   switch(a){
-    case 'tab':S.tab=b.dataset.t;break;
+    case 'tab':{const t=b.dataset.t;if(T.cal){endCal()}if(T.open&&S.tab===t)T.open=false;else{S.tab=t;T.open=true}break}
+    case 'pclose':if(T.cal)endCal();T.open=false;break;
+    case 'fs':{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Aquí no se puede poner a pantalla completa'))}catch(err){}return}
     case 'lens':S.lid=k;S.free=false;break;
     case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.free=true;break}
     case 'ses':renderSes();openSheet('sess');return;
@@ -756,19 +815,24 @@ document.addEventListener('input',e=>{
 });
 stage.addEventListener('pointerdown',e=>{
   if(!T.src||e.target.closest('button'))return;
-  if(T.cal==='measure'){const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB'}}
+  T.tap={x:e.clientX,y:e.clientY,t:Date.now()};
+  if(T.cal==='measure'){const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB',on:true};T.tap=null}
   else if(T.cal)return;
-  else if(S.zoom){toast('Quita «Ampliar al marco» para mover el marco');return}
-  else T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise};
+  else if(!S.zoom)T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise,on:false};
   try{stage.setPointerCapture(e.pointerId)}catch(err){}
 });
 stage.addEventListener('pointermove',e=>{
   const d=T.drag;if(!d||!T.src)return;
-  if(d.k==='frame'){const o=optics(),F=Fpx();let dx=(e.clientX-d.x)/V.sc,dy=(e.clientY-d.y)/V.sc;if(V.rot){dx=-dx;dy=-dy}S.shift=Math.round(d.s+dx*o.v/F);S.rise=Math.round(d.r-dy*o.v/F)}
-  else{const sx=(e.clientX-stage.getBoundingClientRect().left-V.W/2)/V.sc+V.cx;T[d.k]=Math.min(1,Math.max(0,sx/T.src.w));calCalc()}
+  if(d.k==='frame'){if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;d.on=true;T.tap=null}const o=optics(),F=Fpx();let dx=(e.clientX-d.x)/V.sc,dy=(e.clientY-d.y)/V.sc;if(V.rot){dx=-dx;dy=-dy}S.shift=Math.round(d.s+dx*o.v/F);S.rise=Math.round(d.r-dy*o.v/F)}
+  else{const sx=(e.clientX-stage.getBoundingClientRect().left-V.ox)/V.sc+V.cx;T[d.k]=Math.min(1,Math.max(0,sx/T.src.w));calCalc()}
   refresh();
 });
-for(const n of['pointerup','pointercancel'])stage.addEventListener(n,()=>{if(T.drag){T.drag=null;save()}});
+stage.addEventListener('pointerup',e=>{
+  const tp=T.tap,d=T.drag;T.tap=null;T.drag=null;
+  if(d&&d.on){save();return}
+  if(tp&&Date.now()-tp.t<450&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<9)onTap();
+});
+stage.addEventListener('pointercancel',()=>{if(T.drag&&T.drag.on)save();T.tap=null;T.drag=null});
 document.addEventListener('visibilitychange',()=>{
   if(!T.src||T.src.kind!=='live')return;
   if(document.hidden){stopLive();T.paused=true}else if(T.paused){T.paused=false;startLive(T.dev!=='x'?T.dev:undefined)}
@@ -780,6 +844,7 @@ const ro=new ResizeObserver(()=>{
   T.up=false;refresh();
 });
 ro.observe(stage);
+const ro2=new ResizeObserver(()=>{layout();refresh()});ro2.observe($('#top'));ro2.observe($('#dock'));
 
 if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{T.dl=d}).catch(()=>{})}catch(e){}
