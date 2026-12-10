@@ -374,8 +374,8 @@ function optics(){
 }
 // Focal de la fuente en píxeles
 const calKey=()=>'cal.'+T.dev+(T.zoom&&Math.abs(T.zoom-1)>.01?'@'+(+T.zoom).toFixed(2):'');
-function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get(calKey(),0);return k?k*L:26*(T.zoom||1)*D/43.267}
-function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!store.get(calKey(),0)}
+function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get(calKey(),0)||(store.get('cal.'+T.dev,0)*(T.zoom||1));return k?k*L:26*(T.zoom||1)*D/43.267}
+function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!(store.get(calKey(),0)||store.get('cal.'+T.dev,0))}
 const angL=F=>{const s=T.src;return 2*Math.atan(Math.max(s.w,s.h)/2/F)*180/Math.PI};
 function frameSrc(o){const s=T.src,F=Fpx(),hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=s.w/2+F*S.shift/o.v,cy=s.h/2-F*S.rise/o.v;return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,F}}
 function setView(r){const s=T.src;V.rot=S.gg&&!T.cal;const aw=Math.max(40,V.W-V.ir),ah=Math.max(40,V.H-V.it-V.ib);V.ox=aw/2;V.oy=V.it+ah/2;if(S.zoom&&!T.cal){V.sc=Math.min(aw/((r.x1-r.x0)*1.1),ah/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy}else{V.sc=Math.min(aw/s.w,ah/s.h);V.cx=s.w/2;V.cy=s.h/2}}
