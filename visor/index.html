@@ -322,7 +322,7 @@ async function dbInit(){
   }catch(e){}
 }
 
-const T={track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
+const T={diag:null,track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
 const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1,ox:0,oy:0,it:0,ir:0,ib:0};
 const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
 
@@ -521,6 +521,7 @@ const PANELS={
       +'<p class="info">Ángulo del lado largo '+ang+'° · '+(calibrated()?'calibrada':'sin calibrar (supone '+nf(26*(T.zoom||1))+' mm equivalentes)')+'</p>'
       +(wideOk?'<p class="info">Para objetivos muy angulares prueba cada cámara'+(T.zcap&&T.zcap.min<.95?' o el zoom por debajo de 1×':'')+' hasta ver la imagen más abierta, y calíbrala: cada cámara y cada zoom guardan su propia calibración.</p>'
         :'<p class="info">Este móvil solo deja usar una cámara trasera desde el navegador (el fabricante no da acceso a las demás). Para objetivos muy angulares, haz la foto con la app de cámara a 0,6× y ábrela con «Elegir foto de la galería»: el visor lee su focal y dibuja el marco.</p>')
+      +'<div class="row" style="margin-top:8px">'+chip(0,'Comprobar cámaras','diag')+'</div>'+diagHTML()
       +'<div class="lbl">Calibrar esta cámara</div><div class="row">'+chip(0,'Girando el móvil','cal','gyro')+chip(0,'Midiendo un objeto','cal','measure')+chip(0,'Por focal equivalente','cal','f35')+'</div>'
       +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button></div>';
   }
@@ -664,6 +665,34 @@ async function setZoom(z,quietly){
   if(!quietly){ui();refresh()}
 }
 const isBack=d=>/back|rear|trasera|environment|posterior/i.test(d.label||'');
+// Abre una a una todas las cámaras que da Chrome y anota qué permite cada una
+async function diag(){
+  const cur=T.dev;T.diag='run';ui();stopLive();
+  const out={model:'',cams:[]};
+  try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);out.model=((h.model||'')+(h.platformVersion?' · Android '+h.platformVersion:'')).trim()}}catch(e){}
+  let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  for(let i=0;i<devs.length;i++){
+    const d=devs[i],r={n:i+1,label:d.label||'(sin nombre)'};
+    try{
+      const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:d.deviceId},zoom:true}});
+      const t=st.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{},g=t.getSettings?t.getSettings():{};
+      r.facing=(c.facingMode&&c.facingMode[0])||g.facingMode||'';
+      r.max=c.width&&c.height?c.width.max+'×'+c.height.max:'';
+      r.zoom=c.zoom?nf(c.zoom.min,1)+'–'+nf(c.zoom.max,1)+'×':'';
+      st.getTracks().forEach(x=>x.stop());
+    }catch(e){r.err=(e&&e.name)||'error'}
+    out.cams.push(r);
+  }
+  T.diag=out;await startLive(cur&&cur!=='x'?cur:undefined);S.tab='cam';T.open=true;ui();refresh();
+}
+function diagHTML(){
+  if(T.diag==='run')return '<p class="info">Comprobando las cámaras…</p>';
+  const d=T.diag;if(!d)return '';
+  const f={environment:'trasera',user:'delantera'};
+  return '<div class="det"><b>Lo que da Chrome en este móvil</b>'+(d.model?'<br>Modelo: '+esc(d.model):'')
+    +d.cams.map(c=>'<br>'+c.n+' · '+esc(c.label)+(c.err?' · no se abre ('+esc(c.err)+')':(c.facing?' · '+esc(f[c.facing]||c.facing):'')+(c.max?' · máx. '+esc(c.max):'')+' · '+(c.zoom?'zoom '+esc(c.zoom):'sin zoom'))).join('')
+    +'</div><p class="info">Mándame una captura de esta lista y te digo si hay forma de llegar al gran angular.</p>';
+}
 function stopLive(){T.track=null;if(T.stream){T.stream.getTracks().forEach(t=>t.stop());T.stream=null}vid.srcObject=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
 function loop(){
   T.raf=requestAnimationFrame(loop);const s=T.src;
@@ -807,6 +836,7 @@ document.addEventListener('click',e=>{
     case 'cal':startCal(k);return;
     case 'dev':if(k&&k!==T.dev)startLive(k);return;
     case 'zoom':setZoom(+k);return;
+    case 'diag':if(T.diag!=='run')diag();return;
     case 'calx':endCal();break;
     case 'cals':saveCal();break;
     case 'mark':mark(k);return;
