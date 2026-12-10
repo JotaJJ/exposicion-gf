@@ -129,8 +129,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 <path d="M153 75h14M160 68v14" stroke="#fff" stroke-width="1.5"/>
 </svg>
 <h1>Visor gran formato</h1>
-<p>Elige el equipo de hoy y verás lo que abarcaría tu cámara de placas antes de montarla.</p>
-<div class="box"><div id="sesSum"></div><button class="big" id="bses" data-a="ses">Equipo de hoy…</button></div>
+<p>Elige tu equipo y verás lo que abarcaría tu cámara de placas antes de montarla.</p>
+<div class="box"><div id="sesSum"></div><button class="big" id="bses" data-a="ses">Equipo…</button></div>
 <p class="msg" id="smsg"></p>
 <button class="big" id="blive" data-a="live">Cámara en directo</button>
 <label class="big" id="bcap">Hacer una foto<input type="file" accept="image/*" capture="environment" id="cap" hidden></label>
@@ -247,7 +247,45 @@ if(!FMT[S.fmt])S.fmt='4x5';
 if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
 S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
 if(!TABS.some(t=>t[0]===S.tab))S.tab='obj';
-const save=()=>store.set('s',S);
+const DBX={db:null,uid:null,ready:false,synced:{},st:0};
+const save=()=>{store.set('s',S);syncDb()};
+function saveInfo(){return DBX.ready?'Se guarda en tu cuenta de Claude: lo verás igual en otros dispositivos.':inFrame?'Se guarda en este dispositivo.':'Se guarda en este móvil, también sin conexión.'}
+function dbCol(){return DBX.db.collection('data/users/'+DBX.uid+'/lists/equipo')}
+function dbSesDoc(){return DBX.db.collection('data/users/'+DBX.uid).doc('sesion')}
+const quiet=p=>{try{Promise.resolve(p).catch(()=>{})}catch(e){}};
+// Sube solo lo que cambió: un documento por cámara u objetivo y otro con la selección actual
+function syncDb(){
+  if(!DBX.ready)return;
+  const now={},sy=DBX.synced;
+  for(const l of S.own.l)now['l_'+l.id]=JSON.stringify({k:'l',it:l});
+  for(const c of S.own.c)now['c_'+c.id]=JSON.stringify({k:'c',it:c});
+  for(const k in now)if(sy[k]!==now[k]){sy[k]=now[k];try{quiet(dbCol().doc(k).set(JSON.parse(now[k])))}catch(e){}}
+  for(const k of Object.keys(sy))if(k[0]!=='$'&&!(k in now)){delete sy[k];try{quiet(dbCol().doc(k).delete())}catch(e){}}
+  const sj=JSON.stringify({c:S.ses.c||null,l:S.ses.l});
+  if(sy.$ses!==sj){sy.$ses=sj;clearTimeout(DBX.st);DBX.st=setTimeout(()=>{try{quiet(dbSesDoc().set(JSON.parse(sj)))}catch(e){}},400)}
+}
+async function dbInit(){
+  try{
+    if(!window.claude||typeof window.claude.use!=='function')return;
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    DBX.db=db;DBX.uid=uid;
+    const read=Promise.all([dbCol().get(),dbSesDoc().get()]);
+    const [snap,ses]=await Promise.race([read,new Promise((_,no)=>setTimeout(()=>no(new Error('tiempo')),10000))]);
+    const cached=!!(snap.metadata&&snap.metadata.fromCache);
+    const items=(snap.docs||[]).map(d=>d.data()).filter(x=>x&&x.it&&x.it.id&&(x.k==='l'||x.k==='c'));
+    if(items.length){
+      S.own={l:items.filter(x=>x.k==='l').map(x=>Object.assign({},x.it)),c:items.filter(x=>x.k==='c').map(x=>Object.assign({},x.it))};
+      for(const x of items)DBX.synced[x.k+'_'+x.it.id]=JSON.stringify({k:x.k,it:x.it});
+      if(ses&&ses.exists){const d=ses.data()||{};S.ses={c:d.c||null,l:Array.isArray(d.l)?d.l.slice():[]};DBX.synced.$ses=JSON.stringify({c:S.ses.c||null,l:S.ses.l})}
+      S.ses.l=S.ses.l.filter(id=>ownL(id));if(S.ses.c&&!ownC(S.ses.c))S.ses.c=null;
+    }else if(cached)return;
+    DBX.ready=true;save();ui();refresh();
+    if($('#start').classList.contains('open'))$('#sesSum').innerHTML=sesSummary();
+    if($('#sess').classList.contains('open'))renderSes();
+  }catch(e){}
+}
 
 const T={dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
 const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1};
@@ -401,16 +439,16 @@ function limTxt(a,b){return (a==null&&b==null)?'':'<small>máx. '+(a!=null?'+'+n
 const PANELS={
   obj:()=>{
     const C=cam(),ls=sesL(),L=lens();
-    return '<div class="lbl">Cámara de hoy</div><div class="row">'+chip(!!C,C?esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>':'Elegir cámara…','pick','c')+'</div>'
-      +'<div class="lbl">Objetivos de hoy</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propio')+'</small></button>').join('')+chip(0,'+ Añadir…','pick','l')+'</div>'
+    return '<div class="lbl">Cámara</div><div class="row">'+chip(!!C,C?esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>':'Elegir cámara…','pick','c')+'</div>'
+      +'<div class="lbl">Objetivos</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propio')+'</small></button>').join('')+chip(0,'+ Añadir…','pick','l')+'</div>'
       +lensDet(L)
       +'<div class="lbl">Otra focal</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.free?' on':'')+'" data-a="free">Usar esta</button></div>'
-      +'<div class="row" style="margin-top:12px">'+chip(0,'Equipo de hoy…','ses')+'</div>';
+      +'<div class="row" style="margin-top:12px">'+chip(0,'Equipo…','ses')+'</div>';
   },
   fmt:()=>{const C=cam();return '<div class="lbl">Formato de placa</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
     +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
     +'<div class="lbl">Orientación del chasis</div><div class="row">'+chip(!S.vert,'Horizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Ampliar al marco','tog','zoom')+'</div>'
-    +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+(C?'. Cámara de hoy: '+esc(cname(C)):'')+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>'},
+    +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+(C?'. Cámara: '+esc(cname(C)):'')+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>'},
   vista:()=>'<div class="lbl">Imagen</div><div class="row">'+MODES.map(m=>chip(S.mode===m[0],m[1],'mode',m[0])).join('')+'</div>'
     +'<div class="lbl">Ayudas</div><div class="row">'+[['mask','Oscurecer fuera'],['thirds','Tercios'],['ic','Círculo de imagen'],['gg','Vidrio esmerilado'],['neg','Negativo']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
     +'<p class="info">Filtros y papel se simulan mezclando los canales de color del móvil: sirven para prever tonos, no son exactos. «Vidrio esmerilado» gira la imagen 180°, como se ve en el respaldo.</p>',
@@ -458,12 +496,12 @@ function refresh(){
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.tt);T.tt=setTimeout(()=>e.classList.remove('on'),2200)}
 
-/* ---------- hojas: inicio, equipo de hoy, catálogo, ficha ---------- */
+/* ---------- hojas: inicio, equipo, selector, ficha ---------- */
 function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id)}
 function sesSummary(){
   const C=cam(),ls=sesL();
   if(!S.own.l.length&&!S.own.c.length)return '<b>Sin equipo todavía</b><p class="info">Elige tu cámara y tus objetivos: así el visor sabe su círculo de imagen, su registro y el fuelle de la cámara.</p>';
-  return '<b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><p class="info">'+(ls.length?ls.map(l=>n1(l.f)+' '+esc(l.s||'propio')).join(' · '):'Ningún objetivo elegido para hoy')+'</p>';
+  return '<b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><p class="info">'+(ls.length?ls.map(l=>n1(l.f)+' '+esc(l.s||'propio')).join(' · '):'Ningún objetivo en el equipo')+'</p>';
 }
 function openStart(msg){
   $('#smsg').textContent=msg||'';$('#sclose').style.display=T.src?'':'none';
@@ -476,10 +514,10 @@ function openStart(msg){
 }
 function renderSes(){
   const C=cam(),ls=sesL();
-  let h='<h2>Equipo de hoy</h2>';
+  let h='<h2>Equipo</h2><p class="info" id="saveinfo">'+saveInfo()+'</p>';
   h+='<div class="lbl">Cámara</div><div class="it"><div><b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><small>'+(C?camInfo(C):'Elige la tuya para que el visor conozca su fuelle y sus descentramientos')+'</small></div><div class="acts">'+chip(!C,C?'Cambiar':'Elegir','pick','c')+'</div></div>';
-  h+='<div class="lbl">Objetivos de hoy</div>';
-  h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small></div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Quitar de hoy">✕</button></div></div>').join(''):'<p class="info">Ninguno todavía.</p>';
+  h+='<div class="lbl">Objetivos</div>';
+  h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small></div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Quitar del equipo">✕</button></div></div>').join(''):'<p class="info">Ninguno todavía.</p>';
   h+='<button class="big" data-a="pick" data-k="l">+ Añadir objetivos</button>';
   h+='<div class="foot"><button class="big pri" data-a="sesok">Hecho</button></div>';
   $('#sesb').innerHTML=h;
@@ -495,19 +533,19 @@ function renderPick(){
     const row=(c,own)=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Elegida':'Elegir','pkc',c.id)+(own?'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editar cámara">✎</button>':'')+'</div></div>';
     if(!qs.length)h+='<div class="it"><div><b>Sin cámara concreta</b><small>Sin límites de fuelle ni de descentramiento</small></div><div class="acts">'+chip(!S.ses.c,!S.ses.c?'Elegida':'Elegir','pkc','')+'</div></div>';
     const mine=S.own.c.filter(c=>hay(txt(c)));
-    if(mine.length)h+=secH('Tus cámaras')+mine.map(c=>row(c,1)).join('');
+    if(mine.length)h+=secH('Guardadas')+mine.map(c=>row(c,1)).join('');
     const cat=CDB.filter(c=>!ownC(c.id)&&hay(txt(c)));
     h+=secH('Catálogo')+(cat.map(c=>row(c,0)).join('')||'<p class="info">Nada coincide en el catálogo.</p>');
     h+='<div class="it"><div><b>¿No está tu cámara?</b><small>Añádela con sus datos</small></div><div class="acts">'+chip(0,'Añadir','new','c')+'</div></div>';
     h+='<p class="info" style="margin:12px 0">Datos de: '+esc(['bh','kd','lx','ad','dl','sn','pp','ks','vc'].map(x=>SRC[x]).join('; '))+'. Los movimientos son los del cuerpo delantero.</p>';
   }else{
     const C=cam(),fk=C&&FMT[C.fmt]&&C.fmt!=='otro'?C.fmt:(S.fmt!=='otro'?S.fmt:'4x5'),F=FMT[fk],diag=Math.hypot(F.w,F.h);
-    $('#pkh').textContent='Objetivos de hoy';
+    $('#pkh').textContent='Objetivos';
     $('#pkf').innerHTML=chip(T.cov,'Cubren '+F.n,'pkcov','1')+chip(!T.cov,'Todos','pkcov','0');
     const txt=l=>[l.b,l.s,l.f,l.f+'mm','f/'+l.ap].join(' ');
-    const row=(l,own)=>{const on=own&&S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'Hoy sí':'Añadir','pkl',l.id)+(own?'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button>':'')+'</div></div>'};
+    const row=(l,own)=>{const on=own&&S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'En el equipo':'Añadir','pkl',l.id)+(own?'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button>':'')+'</div></div>'};
     const mine=S.own.l.filter(l=>hay(txt(l))).sort((a,b)=>a.f-b.f);
-    if(mine.length)h+=secH('Tus objetivos')+mine.map(l=>row(l,1)).join('');
+    if(mine.length)h+=secH('Guardados')+mine.map(l=>row(l,1)).join('');
     const cat=LDB.filter(l=>!ownL(l.id)&&(!T.cov||!l.ic||l.ic>=diag-5)&&hay(txt(l))).sort((a,b)=>a.f-b.f||a.b.localeCompare(b.b));
     h+=secH('Catálogo'+(T.cov?' · cubren '+F.n:''))+(cat.map(l=>row(l,0)).join('')||'<p class="info">Nada coincide en el catálogo.</p>');
     h+='<div class="it"><div><b>¿No está tu objetivo?</b><small>Añádelo con sus datos</small></div><div class="acts">'+chip(0,'Añadir','new','l')+'</div></div>';
@@ -745,6 +783,8 @@ ro.observe(stage);
 
 if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{T.dl=d}).catch(()=>{})}catch(e){}
+dbInit();
+if(!inFrame&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 ui();refresh();openStart('');
 }
 </script>
