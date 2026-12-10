@@ -77,6 +77,9 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 #shot{position:relative;flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none;margin-left:auto}
 #shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
 #shot.on{display:block}
+#frz{display:none;width:52px;height:52px;border-radius:50%}
+#frz.on{display:grid}
+#frz[aria-pressed=true]{background:var(--acc);color:#1d0a05;border-color:var(--acc)}
 #bar{display:flex;justify-content:space-around;padding:2px 4px 4px;background:linear-gradient(rgba(10,9,8,.55),rgba(10,9,8,.92))}
 #bar button{flex:1 1 0;min-width:0;min-height:54px;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 2px}
 #bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -119,7 +122,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 </style>
 <div id="dock">
 <section id="panel" class="glass"><div id="phd"><b id="ptl"></b><button class="icb" data-a="pclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="body"></div></section>
-<div id="quick"><div id="lchips"></div><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></div>
+<div id="quick"><div id="lchips"></div><button class="icb" id="frz" data-a="frz" aria-label="Congelar la imagen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg></button><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></div>
 <nav id="bar"></nav>
 </div>
 </div>
@@ -269,7 +272,7 @@ const ICO={obj:SV('<path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5"
 const covers=ic=>!ic?'':ic>=312?'cubre 8×10':ic>=205?'cubre 5×7':ic>=148?'cubre 4×5':'no cubre 4×5';
 
 /* ---------- estado ---------- */
-const S=Object.assign({own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+const S=Object.assign({grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
 // Versión anterior: objetivos simples {f,ic}. Si no eran los de ejemplo, pasan a «Mi equipo»
 if(Array.isArray(S.lenses)){
   const def='90/216,150/210,210/295,300/420',was=S.lenses.map(l=>l.f+'/'+l.ic).join(',');
@@ -278,6 +281,7 @@ if(Array.isArray(S.lenses)){
 }
 if(!S.own||!Array.isArray(S.own.l)||!Array.isArray(S.own.c))S.own={l:[],c:[]};
 if(!S.ses||!Array.isArray(S.ses.l))S.ses={c:null,l:[]};
+if('thirds' in S){if(S.thirds===false)S.grid='none';delete S.thirds}
 if(!FMT[S.fmt])S.fmt='4x5';
 if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
 S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
@@ -322,7 +326,7 @@ async function dbInit(){
   }catch(e){}
 }
 
-const T={diag:null,track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
+const T={frozen:false,g:null,gAt:0,ovq:0,r:null,diag:null,track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
 const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1,ox:0,oy:0,it:0,ir:0,ib:0};
 const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
 
@@ -377,7 +381,13 @@ const calKey=()=>'cal.'+T.dev+(T.zoom&&Math.abs(T.zoom-1)>.01?'@'+(+T.zoom).toFi
 function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get(calKey(),0)||(store.get('cal.'+T.dev,0)*(T.zoom||1));return k?k*L:26*(T.zoom||1)*D/43.267}
 function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!(store.get(calKey(),0)||store.get('cal.'+T.dev,0))}
 const angL=F=>{const s=T.src;return 2*Math.atan(Math.max(s.w,s.h)/2/F)*180/Math.PI};
-function frameSrc(o){const s=T.src,F=Fpx(),hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=s.w/2+F*S.shift/o.v,cy=s.h/2-F*S.rise/o.v;return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,F}}
+// Eje del objetivo en la imagen del móvil: el centro, desplazado por el paralaje a la distancia de enfoque
+function frameSrc(o){
+  const s=T.src,F=Fpx(),D=FOCUS[S.fi]*1000,pl=isFinite(D)&&D>0;
+  const ax=s.w/2-(pl?F*(+S.plh||0)/D:0),ay=s.h/2+(pl?F*(+S.plv||0)/D:0);
+  const hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=ax+F*S.shift/o.v,cy=ay-F*S.rise/o.v;
+  return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,ax,ay,F};
+}
 function setView(r){const s=T.src;V.rot=S.gg&&!T.cal;const aw=Math.max(40,V.W-V.ir),ah=Math.max(40,V.H-V.it-V.ib);V.ox=aw/2;V.oy=V.it+ah/2;if(S.zoom&&!T.cal){V.sc=Math.min(aw/((r.x1-r.x0)*1.1),ah/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy}else{V.sc=Math.min(aw/s.w,ah/s.h);V.cx=s.w/2;V.cy=s.h/2}}
 function P(x,y){let X=(x-V.cx)*V.sc,Y=(y-V.cy)*V.sc;if(V.rot){X=-X;Y=-Y}return [V.ox+X,V.oy+Y]}
 // Márgenes que ocupan los controles visibles: la imagen se encaja en el hueco libre
@@ -430,18 +440,76 @@ function overlay(o,r){
   const x=ov.getContext('2d'),d=ov.width/V.W;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,V.W,V.H);
   const s=T.src;if(!s)return;
   if(T.cal){calOverlay(x);return}
-  const a=P(r.x0,r.y0),b=P(r.x1,r.y1),X0=Math.min(a[0],b[0]),X1=Math.max(a[0],b[0]),Y0=Math.min(a[1],b[1]),Y1=Math.max(a[1],b[1]),c=P(s.w/2,s.h/2);
+  const a=P(r.x0,r.y0),b=P(r.x1,r.y1),X0=Math.min(a[0],b[0]),X1=Math.max(a[0],b[0]),Y0=Math.min(a[1],b[1]),Y1=Math.max(a[1],b[1]),c=P(r.ax,r.ay);
   if(S.mask){x.fillStyle='rgba(8,7,6,.62)';x.beginPath();x.rect(0,0,V.W,V.H);x.rect(X0,Y0,X1-X0,Y1-Y0);x.fill('evenodd')}
   if(o.out){const p=P(0,0),q=P(s.w,s.h);x.setLineDash([4,5]);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]));x.setLineDash([])}
   if(S.ic&&o.ic){const R=r.F*o.ic/2/o.v*V.sc;x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle='rgba(255,91,58,.95)';x.beginPath();x.arc(c[0],c[1],R,0,Math.PI*2);x.stroke();x.setLineDash([])}
-  if(S.thirds){x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=1;x.beginPath();for(const t of[1/3,2/3]){const gx=X0+(X1-X0)*t,gy=Y0+(Y1-Y0)*t;x.moveTo(gx,Y0);x.lineTo(gx,Y1);x.moveTo(X0,gy);x.lineTo(X1,gy)}x.stroke()}
+  drawGrid(x,X0,Y0,X1,Y1);
   const col=o.vig?'#ff5b3a':o.movOut?'#ffc24a':'#ffffff';
   x.lineWidth=3.5;x.strokeStyle='rgba(0,0,0,.55)';x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
   x.lineWidth=1.6;x.strokeStyle=col;x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
   const k=Math.min(22,(X1-X0)/6,(Y1-Y0)/6);x.lineWidth=3.5;x.beginPath();
   for(const [px,py,sx,sy] of [[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]]){x.moveTo(px,py+sy*k);x.lineTo(px,py);x.lineTo(px+sx*k,py)}x.stroke();
   x.lineWidth=1.2;x.strokeStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(c[0]-9,c[1]);x.lineTo(c[0]+9,c[1]);x.moveTo(c[0],c[1]-9);x.lineTo(c[0],c[1]+9);x.stroke();
+  if(!S.zoom)edgeArrows(x,r);
+  if(S.level&&s.kind==='live'&&!T.frozen)drawLevel(x,r);
 }
+const GRIDS=[['none','Ninguna'],['thirds','Tercios'],['phi','Proporción áurea'],['tri','Triángulos áureos'],['sq','Cuadrado'],['n','Rejilla']];
+function drawGrid(x,X0,Y0,X1,Y1){
+  const g=S.grid,w=X1-X0,h=Y1-Y0;if(g==='none')return;
+  x.strokeStyle='rgba(255,255,255,.42)';x.lineWidth=1;x.beginPath();
+  const lines=ts=>{for(const t of ts){x.moveTo(X0+w*t,Y0);x.lineTo(X0+w*t,Y1);x.moveTo(X0,Y0+h*t);x.lineTo(X1,Y0+h*t)}};
+  if(g==='thirds')lines([1/3,2/3]);
+  else if(g==='phi')lines([.382,.618]);
+  else if(g==='n'){const n=Math.min(12,Math.max(2,S.gn|0||4)),ts=[];for(let i=1;i<n;i++)ts.push(i/n);lines(ts)}
+  else if(g==='sq'){if(w>=h){const m=(w-h)/2;x.moveTo(X0+m,Y0);x.lineTo(X0+m,Y1);x.moveTo(X1-m,Y0);x.lineTo(X1-m,Y1)}else{const m=(h-w)/2;x.moveTo(X0,Y0+m);x.lineTo(X1,Y0+m);x.moveTo(X0,Y1-m);x.lineTo(X1,Y1-m)}}
+  else if(g==='tri'){
+    const A=[X0,Y1],B=[X1,Y0],foot=p=>{const dx=B[0]-A[0],dy=B[1]-A[1],t=((p[0]-A[0])*dx+(p[1]-A[1])*dy)/(dx*dx+dy*dy);return [A[0]+t*dx,A[1]+t*dy]};
+    x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);
+    for(const p of[[X0,Y0],[X1,Y1]]){const f=foot(p);x.moveTo(p[0],p[1]);x.lineTo(f[0],f[1])}
+  }
+  x.stroke();
+}
+// Si el marco se sale de lo que ve el móvil, flecha en ese borde con los grados que faltan
+function edgeArrows(x,r){
+  const s=T.src,F=r.F,cx=s.w/2,cy=s.h/2,deg=v=>v*180/Math.PI,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),A=Math.atan;
+  const sides=[];
+  if(r.y0<-1)sides.push([cl(r.cx,s.w*.1,s.w*.9),0,0,-1,deg(A((cy-r.y0)/F)-A(cy/F))]);
+  if(r.y1>s.h+1)sides.push([cl(r.cx,s.w*.1,s.w*.9),s.h,0,1,deg(A((r.y1-cy)/F)-A((s.h-cy)/F))]);
+  if(r.x0<-1)sides.push([0,cl(r.cy,s.h*.1,s.h*.9),-1,0,deg(A((cx-r.x0)/F)-A(cx/F))]);
+  if(r.x1>s.w+1)sides.push([s.w,cl(r.cy,s.h*.1,s.h*.9),1,0,deg(A((r.x1-cx)/F)-A((s.w-cx)/F))]);
+  x.font='600 15px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  for(const [sx,sy,dx,dy,dg] of sides){
+    const p=P(sx,sy),q=P(sx+dx,sy+dy),L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/L,uy=(q[1]-p[1])/L;
+    const tx=p[0]-ux*16,ty=p[1]-uy*16,nx=-uy,ny=ux;
+    x.beginPath();x.moveTo(tx+ux*9,ty+uy*9);x.lineTo(tx-ux*5+nx*9,ty-uy*5+ny*9);x.lineTo(tx-ux*5-nx*9,ty-uy*5-ny*9);x.closePath();
+    x.fillStyle='#ffc24a';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2;x.stroke();x.fill();
+    const lx=p[0]-ux*38,ly=p[1]-uy*38,t='+'+nf(dg,dg<10?1:0)+'°',tw=x.measureText(t).width+12;
+    x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx-tw/2,ly-11,tw,22);x.fillStyle='#ffc24a';x.fillText(t,lx,ly);
+  }
+  x.textAlign='start';x.textBaseline='alphabetic';
+}
+// Nivel: línea del horizonte real (girada por la inclinación lateral y desplazada por la inclinación adelante/atrás)
+function drawLevel(x,r){
+  const g=T.g;if(!g||Date.now()-T.gAt>1500)return;
+  const s=T.src,ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
+  const up=g[1]*Math.cos(ang)+g[0]*Math.sin(ang),right=g[0]*Math.cos(ang)-g[1]*Math.sin(ang),hz=Math.hypot(up,right)||1;
+  const roll=Math.atan2(right,up),pitch=Math.atan2(g[2],hz);
+  let ux=right/hz,uy=-up/hz;if(V.rot){ux=-ux;uy=-uy}
+  const c=P(s.w/2,s.h/2),dist=r.F*Math.tan(pitch)*V.sc,hx=c[0]+ux*dist,hy=c[1]+uy*dist,dx=-uy,dy=ux;
+  const len=Math.min(V.W,V.H)*.42,ok=Math.abs(roll)<.5*Math.PI/180&&Math.abs(pitch)<1*Math.PI/180,col=ok?'#7fe08a':'#ffc24a';
+  x.lineWidth=3.5;x.strokeStyle='rgba(0,0,0,.5)';x.beginPath();x.moveTo(hx-dx*len,hy-dy*len);x.lineTo(hx-dx*24,hy-dy*24);x.moveTo(hx+dx*24,hy+dy*24);x.lineTo(hx+dx*len,hy+dy*len);x.stroke();
+  x.lineWidth=1.6;x.strokeStyle=col;x.stroke();
+  const t='↔ '+nf(Math.abs(roll*180/Math.PI),1)+'°  '+(pitch>0?'▼ ':'▲ ')+nf(Math.abs(pitch*180/Math.PI),1)+'°';
+  x.font='600 15px "Barlow Condensed",sans-serif';const tw=x.measureText(t).width+14,lx=Math.min(V.W-tw-6,Math.max(6,hx-tw/2)),ly=Math.min(V.H-V.ib-28,Math.max(V.it+4,hy+16));
+  x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx,ly,tw,22);x.fillStyle=col;x.fillText(t,lx+7,ly+16);
+}
+function redrawOv(){T.ovq=0;if(T.o&&T.r&&T.src)overlay(T.o,T.r)}
+window.addEventListener('devicemotion',e=>{
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  const v=[a.x,a.y,a.z];T.g=T.g?T.g.map((p,i)=>p*.8+v[i]*.2):v;T.gAt=Date.now();
+  if(S.level&&T.src&&T.src.kind==='live'&&!T.frozen&&!T.ovq)T.ovq=requestAnimationFrame(redrawOv);
+});
 function calOverlay(x){
   const s=T.src,ls=T.cal==='gyro'?[[.1,'A'],[.9,'B']]:T.cal==='measure'?[[T.mA,'A'],[T.mB,'B']]:[];
   x.font='600 16px "Barlow Condensed",sans-serif';
@@ -469,6 +537,7 @@ function live(o){
   if(o.C&&!L.free){if(o.noInf)tg.push(['No llega a infinito en esta cámara','bad']);else if(o.belOut)tg.push(['Fuera del fuelle de la cámara','bad'])}
   if(o.movOut)tg.push(['Pasa del descentramiento de la cámara','bad']);
   if(S.zoom)tg.push(['Ampliado','']);
+  if(T.frozen)tg.push(['Imagen congelada','']);
   $('#warn').innerHTML=tg.map(([t,c])=>c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
   const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('#fd',distTxt(d));
@@ -496,7 +565,11 @@ const PANELS={
     +'<div class="lbl">Orientación del chasis</div><div class="row">'+chip(!S.vert,'Horizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Ampliar al marco','tog','zoom')+'</div>'
     +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+(C?'. Cámara: '+esc(cname(C)):'')+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>'},
   vista:()=>'<div class="lbl">Imagen</div><div class="row">'+MODES.map(m=>chip(S.mode===m[0],m[1],'mode',m[0])).join('')+'</div>'
-    +'<div class="lbl">Ayudas</div><div class="row">'+[['mask','Oscurecer fuera'],['thirds','Tercios'],['ic','Círculo de imagen'],['gg','Vidrio esmerilado'],['neg','Negativo']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
+    +'<div class="lbl">Rejilla</div><div class="row">'+GRIDS.map(([k,n])=>chip(S.grid===k,n,'grid',k)).join('')+'</div>'
+    +(S.grid==='n'?'<div class="inl" style="margin-top:8px"><label>Divisiones <input type="number" id="gn" min="2" max="12" value="'+(S.gn|0||4)+'"></label></div>':'')
+    +'<div class="lbl">Ayudas</div><div class="row">'+[['level','Nivel'],['mask','Oscurecer fuera'],['ic','Círculo de imagen'],['gg','Vidrio esmerilado'],['neg','Negativo']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
+    +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">El nivel necesita el sensor de movimiento del móvil, que aquí no llega. En la web publicada sí funciona.</p>':'')
+    +'<p class="info">Nivel: la línea marca el horizonte real y se pone verde con el móvil nivelado; ↔ es la inclinación lateral y ▲▼ hacia dónde apunta la cámara.</p>'
     +'<p class="info">Filtros y papel se simulan mezclando los canales de color del móvil: sirven para prever tonos, no son exactos. «Vidrio esmerilado» gira la imagen 180°, como se ve en el respaldo.</p>',
   enf:()=>{const C=cam();return '<div class="lbl">Distancia de enfoque: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distancia de enfoque">'
     +'<p class="info" id="fb"></p><p class="info" id="fr"></p>'
@@ -504,6 +577,8 @@ const PANELS={
     +'<div class="mv"><span>Vertical'+(C?limTxt(C.r,C.d):'')+'</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Bajar 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Subir 5 mm">+5</button>'
     +'<span>Lateral'+(C?limTxt(C.sr,C.sl):'')+'</span><b id="sv"></b><button class="ib" data-a="mv" data-k="shift" data-d="-5" aria-label="Izquierda 5 mm">−5</button><button class="ib" data-a="mv" data-k="shift" data-d="5" aria-label="Derecha 5 mm">+5</button></div>'
     +'<div class="row" style="margin-top:10px"><button class="chip" data-a="mv0">Centrar</button></div>'
+    +'<div class="lbl">Paralaje: dónde está el móvil respecto al objetivo</div><div class="inl"><label>Encima <input type="number" id="plv" step="5" value="'+(+S.plv||0)+'"> mm</label><label>A la derecha <input type="number" id="plh" step="5" value="'+(+S.plh||0)+'"> mm</label></div>'
+    +'<p class="info">Corrige el marco para la distancia de enfoque elegida; a infinito no hay paralaje. Usa números negativos si el móvil está debajo o a la izquierda.</p>'
     +'<p class="info">También puedes arrastrar el marco con el dedo. El marco se pone amarillo si pasas del descentramiento de la cámara y rojo si sales del círculo de imagen, que crece con la extensión del fuelle.</p>'},
   cam:()=>{
     const s=T.src;if(!s)return '<p>Todavía no hay imagen.</p><div class="row"><button class="chip on" data-a="src">Elegir fuente</button></div>';
@@ -542,6 +617,7 @@ function ui(){
   const ls=sesL(),L=lens();
   $('#lchips').innerHTML=open?'':(ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'" aria-label="'+esc(n1(l.f)+' mm '+lname(l))+'">'+n1(l.f)+' mm</button>').join('')||chip(0,'+ Objetivos','pick','l'));
   $('#shot').classList.toggle('on',!!T.src&&!T.cal);$('#empty').style.display=T.src?'none':'';
+  const fz=$('#frz');fz.classList.toggle('on',!!T.src&&T.src.kind==='live'&&!T.cal);fz.setAttribute('aria-pressed',T.frozen?'true':'false');fz.setAttribute('aria-label',T.frozen?'Volver a la imagen en directo':'Congelar la imagen');
   $('#bfs').style.display=document.fullscreenEnabled&&document.documentElement.requestFullscreen?'':'none';
   if(T.cal)calCalc();
   layout();
@@ -557,8 +633,8 @@ function refresh(){
   const o=optics();T.o=o;const s=T.src;
   if(!s){live(o);return}
   const r=frameSrc(o);o.out=r.x0<-1||r.y0<-1||r.x1>s.w+1||r.y1>s.h+1;
-  setView(r);if(s.kind==='photo'){draw(!T.up);T.up=true}
-  overlay(o,r);live(o);
+  setView(r);if(s.kind==='photo'||T.frozen){draw(!T.up);T.up=true}
+  T.r=r;overlay(o,r);live(o);
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.tt);T.tt=setTimeout(()=>e.classList.remove('on'),2200)}
 
@@ -693,10 +769,16 @@ function diagHTML(){
     +d.cams.map(c=>'<br>'+c.n+' · '+esc(c.label)+(c.err?' · no se abre ('+esc(c.err)+')':(c.facing?' · '+esc(f[c.facing]||c.facing):'')+(c.max?' · máx. '+esc(c.max):'')+' · '+(c.zoom?'zoom '+esc(c.zoom):'sin zoom'))).join('')
     +'</div><p class="info">Mándame una captura de esta lista y te digo si hay forma de llegar al gran angular.</p>';
 }
-function stopLive(){T.track=null;if(T.stream){T.stream.getTracks().forEach(t=>t.stop());T.stream=null}vid.srcObject=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
+function freeze(on){
+  const s=T.src;if(!s||s.kind!=='live')return;
+  if(on){if(vid.readyState<2||!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);s.el=c;s.w=c.width;s.h=c.height;T.frozen=true;T.up=false}
+  else{s.el=vid;T.frozen=false}
+  ui();refresh();
+}
+function stopLive(){T.track=null;T.frozen=false;if(T.stream){T.stream.getTracks().forEach(t=>t.stop());T.stream=null}vid.srcObject=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
 function loop(){
   T.raf=requestAnimationFrame(loop);const s=T.src;
-  if(!s||s.kind!=='live'||vid.readyState<2||!vid.videoWidth)return;
+  if(!s||s.kind!=='live'||T.frozen||vid.readyState<2||!vid.videoWidth)return;
   if(vid.videoWidth!==s.w||vid.videoHeight!==s.h){s.w=vid.videoWidth;s.h=vid.videoHeight;ui();refresh()}
   draw(true);
 }
@@ -741,7 +823,7 @@ async function loadPhoto(file){
   img.onload=()=>{
     const M=Math.min(4096,G?G.max:4096),k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    T.src={kind:'photo',el:c,w:c.width,h:c.height,f35:ex.f35||0,model:ex.model||''};T.pf35=0;T.up=false;T.cal=null;
+    T.frozen=false;T.src={kind:'photo',el:c,w:c.width,h:c.height,f35:ex.f35||0,model:ex.model||''};T.pf35=0;T.up=false;T.cal=null;
     openSheet('');ui();refresh();
     if(!ex.f35)toast('La foto no trae la focal: revísala en la pestaña Móvil');
   };
@@ -757,7 +839,7 @@ function onOri(e){
 }
 function oriAvg(){if(!T.ori.length)return null;const s=[0,0,0];for(const v of T.ori){s[0]+=v[0];s[1]+=v[1];s[2]+=v[2]}const m=Math.hypot(s[0],s[1],s[2])||1;return s.map(x=>x/m)}
 function startCal(k){
-  if(!T.src||T.src.kind!=='live')return;T.cal=k;T.calF=0;T.A=T.B=null;T.gmsg='';T.ori=[];
+  if(!T.src||T.src.kind!=='live')return;if(T.frozen)freeze(false);T.cal=k;T.calF=0;T.A=T.B=null;T.gmsg='';T.ori=[];
   if(k==='gyro'){
     const go=()=>{window.addEventListener('deviceorientation',onOri);setTimeout(()=>{if(T.cal==='gyro'&&!T.ori.length){T.gmsg='No llegan datos del giroscopio en este navegador. Prueba otro método.';ui()}},1500)};
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(go).catch(()=>{T.gmsg='Permiso del sensor denegado.';ui()})}else go();
@@ -833,6 +915,8 @@ document.addEventListener('click',e=>{
     case 'tog':S[k]=!S[k];break;
     case 'mv':S[k]=(+S[k]||0)+(+b.dataset.d);break;
     case 'mv0':S.rise=0;S.shift=0;break;
+    case 'frz':freeze(!T.frozen);return;
+    case 'grid':S.grid=k;break;
     case 'cal':startCal(k);return;
     case 'dev':if(k&&k!==T.dev)startLive(k);return;
     case 'zoom':setZoom(+k);return;
@@ -852,6 +936,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='cap'||t.id==='gal'){loadPhoto(t.files&&t.files[0]);t.value='';return}
   if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.free=true}
+  else if(t.id==='gn'){S.gn=Math.min(12,Math.max(2,+t.value|0||4))}
+  else if(t.id==='plv'||t.id==='plh'){S[t.id]=+t.value||0}
   else if(t.id==='cw'||t.id==='ch'){S[t.id]=Math.max(10,+t.value||100)}
   else if(t.id==='pf'){T.pf35=+t.value>5?+t.value:0;if(T.pf35)store.set('pf35',T.pf35)}
   else if(t.id==='dev'){startLive(t.value);return}
