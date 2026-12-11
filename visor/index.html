@@ -77,7 +77,9 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 #shot{position:relative;flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none;margin-left:auto}
 #shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
 #shot.on{display:block}
-#frz{display:none;width:52px;height:52px;border-radius:50%}
+#frz,#lk{display:none;width:52px;height:52px;border-radius:50%}
+#lk.on{display:grid}
+#lk[aria-pressed=true]{background:var(--ink);color:#151311;border-color:var(--ink)}
 #frz.on{display:grid}
 #frz[aria-pressed=true]{background:var(--acc);color:#1d0a05;border-color:var(--acc)}
 #bar{display:flex;justify-content:space-around;padding:2px 4px 4px;background:linear-gradient(rgba(10,9,8,.55),rgba(10,9,8,.92))}
@@ -122,7 +124,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 </style>
 <div id="dock">
 <section id="panel" class="glass"><div id="phd"><b id="ptl"></b><button class="icb" data-a="pclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="body"></div></section>
-<div id="quick"><div id="lchips"></div><button class="icb" id="frz" data-a="frz" aria-label="Congelar la imagen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg></button><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></div>
+<div id="quick"><div id="lchips"></div><button class="icb" id="lk" data-a="lk" aria-pressed="false" aria-label="Desbloquear los movimientos del marco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button><button class="icb" id="frz" data-a="frz" aria-label="Congelar la imagen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg></button><button id="shot" data-a="shot" aria-label="Guardar encuadre"></button></div>
 <nav id="bar"></nav>
 </div>
 </div>
@@ -196,7 +198,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 
 <script>
 {
-const VER='14';
+const VER='15';
 const $=s=>document.querySelector(s);
 const nf=(x,d=0)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const n1=x=>nf(x,x%1?1:0);
@@ -327,7 +329,7 @@ async function dbInit(){
   }catch(e){}
 }
 
-const T={frozen:false,g:null,gAt:0,ovq:0,r:null,diag:null,track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
+const T={mov:false,limHit:false,frozen:false,g:null,gAt:0,ovq:0,r:null,diag:null,track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
 const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1,ox:0,oy:0,it:0,ir:0,ib:0};
 const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
 
@@ -346,7 +348,17 @@ function lens(){
   }
   return {f:Math.max(10,+S.ff||150),ic:0,ffd:null,free:true};
 }
-function setCam(id){S.ses.c=id;const c=cam();if(c&&FMT[c.fmt]&&c.fmt!=='otro')S.fmt=c.fmt}
+function setCam(id){S.ses.c=id;const c=cam();if(c&&FMT[c.fmt]&&c.fmt!=='otro')S.fmt=c.fmt;clampMov()}
+// Ajusta subida/caída y desplazamiento lateral a lo que permite la cámara elegida
+function clampMov(feel){
+  const C=cam();let hit=false;if(!C){T.limHit=false;return false}
+  if(C.r!=null&&S.rise>C.r){S.rise=C.r;hit=true}
+  if(C.d!=null&&S.rise<-C.d){S.rise=-C.d;hit=true}
+  if(C.sr!=null&&S.shift>C.sr){S.shift=C.sr;hit=true}
+  if(C.sl!=null&&S.shift<-C.sl){S.shift=-C.sl;hit=true}
+  if(hit&&feel&&!T.limHit){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+  T.limHit=hit;return hit;
+}
 function addOwn(kind,item){
   if(kind==='l'){if(!ownL(item.id)){S.own.l.push(Object.assign({},item));}if(!S.ses.l.includes(item.id))S.ses.l.push(item.id)}
   else{if(!ownC(item.id))S.own.c.push(Object.assign({},item));if(!S.ses.c)setCam(item.id)}
@@ -595,7 +607,7 @@ const PANELS={
     +'<div class="row" style="margin-top:10px"><button class="chip" data-a="mv0">Centrar</button></div>'
     +'<div class="lbl">Paralaje: dónde está el móvil respecto al objetivo</div><div class="inl"><label>Encima <input type="number" id="plv" step="5" value="'+(+S.plv||0)+'"> mm</label><label>A la derecha <input type="number" id="plh" step="5" value="'+(+S.plh||0)+'"> mm</label></div>'
     +'<p class="info">Corrige el marco para la distancia de enfoque elegida; a infinito no hay paralaje. Usa números negativos si el móvil está debajo o a la izquierda.</p>'
-    +'<p class="info">También puedes arrastrar el marco con el dedo. El marco se pone amarillo si pasas del descentramiento de la cámara y rojo si sales del círculo de imagen, que crece con la extensión del fuelle.</p>'},
+    +'<p class="info">También puedes arrastrar el marco con el dedo, en horizontal o en vertical, después de abrir el candado junto al disparador. '+(C?'No pasa de lo que permite la '+esc(cname(C))+'. ':'')+'El marco se pone rojo si sale del círculo de imagen, que crece con la extensión del fuelle.</p>'},
   cam:()=>{
     const s=T.src;if(!s)return '<p>Todavía no hay imagen.</p><div class="row"><button class="chip on" data-a="src">Elegir fuente</button></div>';
     const ang=nf(angL(Fpx()),1);
@@ -637,6 +649,8 @@ function ui(){
   const ls=sesL(),L=lens();
   $('#lchips').innerHTML=open?'':(ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'" aria-label="'+esc(n1(l.f)+' mm '+lname(l))+'">'+n1(l.f)+' mm</button>').join('')||chip(0,'+ Objetivos','pick','l'));
   $('#shot').classList.toggle('on',!!T.src&&!T.cal);$('#empty').style.display=T.src?'none':'';
+  const lk=$('#lk');lk.classList.toggle('on',!!T.src&&!T.cal);lk.setAttribute('aria-pressed',T.mov?'true':'false');lk.setAttribute('aria-label',T.mov?'Bloquear los movimientos del marco':'Desbloquear los movimientos del marco');
+  lk.innerHTML=T.mov?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const fz=$('#frz');fz.classList.toggle('on',!!T.src&&T.src.kind==='live'&&!T.cal);fz.setAttribute('aria-pressed',T.frozen?'true':'false');fz.setAttribute('aria-label',T.frozen?'Volver a la imagen en directo':'Congelar la imagen');
   $('#bfs').style.display=document.fullscreenEnabled&&document.documentElement.requestFullscreen?'':'none';
   if(T.cal)calCalc();
@@ -933,9 +947,10 @@ document.addEventListener('click',e=>{
     case 'vert':S.vert=k==='v';break;
     case 'mode':S.mode=k;break;
     case 'tog':S[k]=!S[k];break;
-    case 'mv':S[k]=(+S[k]||0)+(+b.dataset.d);break;
+    case 'mv':S[k]=(+S[k]||0)+(+b.dataset.d);if(clampMov())toast('Es el límite de la cámara');break;
     case 'mv0':S.rise=0;S.shift=0;break;
     case 'frz':freeze(!T.frozen);return;
+    case 'lk':T.mov=!T.mov;toast(T.mov?'Movimientos desbloqueados: arrastra en horizontal o en vertical':'Movimientos bloqueados');ui();return;
     case 'qfs':{const e=$('#qf'),f=e?parseFloat(String(e.value).replace(',','.')):0,s2=T.src;if(!(f>5)||!s2){toast('Escribe la focal en mm');return}store.set(calKey(),f*Math.hypot(s2.w,s2.h)/43.267/Math.max(s2.w,s2.h));toast('Guardado: '+nf(f,f%1?1:0)+' mm');break}
     case 'reload':location.reload();return;
     case 'grid':S.grid=k;break;
@@ -978,18 +993,24 @@ stage.addEventListener('pointerdown',e=>{
   T.tap={x:e.clientX,y:e.clientY,t:Date.now()};
   if(T.cal==='measure'){const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB',on:true};T.tap=null}
   else if(T.cal)return;
-  else if(!S.zoom)T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise,on:false};
+  else if(!S.zoom)T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise,on:false,ax:null,blocked:false};
   try{stage.setPointerCapture(e.pointerId)}catch(err){}
 });
 stage.addEventListener('pointermove',e=>{
   const d=T.drag;if(!d||!T.src)return;
-  if(d.k==='frame'){if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<9)return;d.on=true;T.tap=null}const o=optics(),F=Fpx();let dx=(e.clientX-d.x)/V.sc,dy=(e.clientY-d.y)/V.sc;if(V.rot){dx=-dx;dy=-dy}S.shift=Math.round(d.s+dx*o.v/F);S.rise=Math.round(d.r-dy*o.v/F)}
+  if(d.k==='frame'){
+    if(!d.on){const mx=e.clientX-d.x,my=e.clientY-d.y;if(Math.hypot(mx,my)<9)return;d.on=true;T.tap=null;d.ax=Math.abs(mx)>Math.abs(my)?'h':'v';if(!T.mov){d.blocked=true;toast('Movimientos bloqueados: toca el candado para mover el marco')}}
+    if(d.blocked)return;
+    const o=optics(),F=Fpx();let dx=(e.clientX-d.x)/V.sc,dy=(e.clientY-d.y)/V.sc;if(V.rot){dx=-dx;dy=-dy}
+    if(d.ax==='h')S.shift=Math.round(d.s+dx*o.v/F);else S.rise=Math.round(d.r-dy*o.v/F);
+    clampMov(true);
+  }
   else{const sx=(e.clientX-stage.getBoundingClientRect().left-V.ox)/V.sc+V.cx;T[d.k]=Math.min(1,Math.max(0,sx/T.src.w));calCalc()}
   refresh();
 });
 stage.addEventListener('pointerup',e=>{
   const tp=T.tap,d=T.drag;T.tap=null;T.drag=null;
-  if(d&&d.on){save();return}
+  if(d&&d.on){if(!d.blocked)save();return}
   if(tp&&Date.now()-tp.t<450&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<9)onTap();
 });
 stage.addEventListener('pointercancel',()=>{if(T.drag&&T.drag.on)save();T.tap=null;T.drag=null});
