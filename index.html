@@ -76,6 +76,14 @@ button{cursor:pointer}
 .fso .fn small{display:block;margin-top:2px;color:var(--dim);font-size:calc(13px*var(--fs))}
 .fso .fi{flex:none;white-space:nowrap;color:var(--dim);font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}
 .fso.on .fn b,.fso.on .fi{color:var(--acc)}.fso.on{box-shadow:inset 3px 0 0 var(--acc);padding-left:12px}
+.vsh .fsbox{height:72%}
+.vso{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 calc(20px*var(--fs))/1.2 Oswald,sans-serif;text-align:left}
+.vso.th{min-height:40px;color:var(--dim);font-size:calc(16px*var(--fs));padding-left:22px}
+.vso small{font:500 calc(12px*var(--fs))/1 Jost,sans-serif;color:var(--dim);letter-spacing:.06em}
+.vso.sec{color:var(--acc)}
+.vso.on{box-shadow:inset 3px 0 0 var(--acc);color:var(--acc);padding-left:12px}
+.vso.th.on{padding-left:26px}
+.dial .hub{cursor:pointer}
 .fsn{padding:24px 2px;color:var(--dim)}
 .vx{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:24px;border:0;background:rgba(20,18,16,.8);color:#fff;font-size:22px}
 :root.lv-p:not(.exon) .ex{display:none!important}
@@ -125,7 +133,6 @@ button{cursor:pointer}
     <div class="srow"><span class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Luz roja</span><button class="sw" id="redBtn" role="switch" aria-checked="false" aria-label="Luz roja"><i></i></button></div>
     <div class="srow col"><span class="sl">Idioma</span><div class="seg s3" id="langSeg"><button data-lang="es" lang="es">Español</button><button data-lang="ro" lang="ro">Română</button><button data-lang="en" lang="en">English</button></div></div>
     <div class="srow col"><span class="sl">Nivel</span><div class="seg s3 lvseg" id="lvSeg"><button data-lv="b">Principiante</button><button data-lv="i">Intermedio</button><button data-lv="p">Pro</button></div><small class="tsn" id="lvNote"></small></div>
-    <div class="srow col"><span class="sl">Versión</span><div class="seg" id="lookSeg"><button data-look="ana">Analógica</button><button data-look="dig">Digital</button></div></div>
     <div class="srow col"><span class="sl">Tamaño de letra</span><div class="seg s3" id="tsSeg"><button data-ts="1">100 %</button><button data-ts="1.15">115 %</button><button data-ts="1.3">130 %</button></div><small class="tsn" id="tsNote"></small></div>
     <div class="srow col"><span class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Copia de seguridad</span><small class="tsn" id="bkInfo"></small>
       <div class="bk2"><button id="bkExp">Exportar</button><button id="bkImp">Importar</button></div>
@@ -309,7 +316,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <label class="fld"><span>EV referido a</span><span class="sel"><select id="evref"><option value="100">ISO 100</option><option value="iso">ISO de la casilla</option></select></span></label>
   </div>
     <p class="small digonly ex">● paso completo · ⅓ y ⅔ son tercios de paso a partir del paso completo anterior.</p>
-    <p class="small anaonly ex">Gira los diales con el dedo o usa − y +. Las cifras son pasos completos y las rayitas cortas, tercios de paso. Los segundos van en ámbar.</p>
+    <p class="small anaonly ex">Gira los diales con el dedo o usa − y +, o toca el centro para elegir de una lista. Las cifras son pasos completos y las rayitas cortas, tercios de paso. Los segundos van en ámbar.</p>
   </div>
   <div class="grid2">
     <div class="fld isof"><span id="isoL">ISO del fotómetro</span><div class="isodw"><button type="button" class="isolk" id="isoLk"></button><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="ISO del fotómetro"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="ISO menor">−</button><button type="button" data-d="1" aria-label="ISO mayor">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
@@ -932,6 +939,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 :root:not(.ana):not(.red) .tbtn button:not(.p),:root:not(.ana):not(.red) .bot button:not(#bNext){background:linear-gradient(180deg,#232322,#171716);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #050505}
 </style>
 <div class="fsh" id="fSh" hidden role="dialog" aria-modal="true" aria-labelledby="fShT"><div class="fsbox"><div class="fshd"><b id="fShT">Emulsión</b><button type="button" class="fsx" id="fShX" aria-label="Cerrar">✕</button></div><input class="in fsq" id="fShQ" type="search" placeholder="Buscar película" autocomplete="off" enterkeyhint="search"><div class="fsl" id="fShL"></div></div></div>
+<div class="fsh vsh" id="vSh" hidden role="dialog" aria-modal="true" aria-labelledby="vShT"><div class="fsbox"><div class="fshd"><b id="vShT"></b><button type="button" class="fsx" id="vShX" aria-label="Cerrar">✕</button></div><div class="fsl" id="vShL" role="listbox"></div></div></div>
 <div class="vov" id="vov" hidden role="dialog" aria-modal="true" aria-label="Vídeo"><div class="vbox"><video id="vEl" controls playsinline preload="metadata"></video><button class="vx" id="vX" aria-label="Cerrar">✕</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span id="toastT" style="flex:1"></span><button id="toastU">Deshacer</button></div>
 <nav class="bot" aria-label="Navegación"><div class="row">
@@ -2276,15 +2284,29 @@ function dialMake(id){
   const d=w.querySelector('.dial'),g={sel,w,d,ring:w.querySelector('.ring'),p:sel.selectedIndex,drag:null};DLG[id]=g;
   const setI=i=>{i=Math.max(0,Math.min(sel.options.length-1,i));if(i===sel.selectedIndex)return;sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));try{navigator.vibrate&&navigator.vibrate(4)}catch(e){}};
   g.setI=setI;
-  d.addEventListener('pointerdown',e=>{if(e.button>0)return;d.setPointerCapture(e.pointerId);g.drag={last:dAng(d,e),off:0,i0:sel.selectedIndex};d.classList.add('drag')});
+  d.addEventListener('pointerdown',e=>{if(e.button>0)return;d.setPointerCapture(e.pointerId);const r=d.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+    g.drag={last:dAng(d,e),off:0,i0:sel.selectedIndex,hub:Math.hypot(dx,dy)<r.width*0.22,x:e.clientX,y:e.clientY,mv:0};d.classList.add('drag')});
   d.addEventListener('pointermove',e=>{const dr=g.drag;if(!dr)return;const a=dAng(d,e);let k=a-dr.last;if(k>180)k-=360;if(k<-180)k+=360;dr.last=a;dr.off+=k;
+    dr.mv=Math.max(dr.mv,Math.hypot(e.clientX-dr.x,e.clientY-dr.y));if(dr.hub&&dr.mv<10)return;
     g.p=Math.max(0,Math.min(sel.options.length-1,dr.i0-dr.off/DST));const ni=Math.round(g.p);if(ni!==sel.selectedIndex)setI(ni);else dialDraw(id)});
-  const end=()=>{if(!g.drag)return;g.drag=null;d.classList.remove('drag');g.p=sel.selectedIndex;dialDraw(id)};
+  const end=e=>{const dr=g.drag;if(!dr)return;g.drag=null;d.classList.remove('drag');g.p=sel.selectedIndex;dialDraw(id);
+    if(e&&e.type==='pointerup'&&dr.hub&&dr.mv<10&&sel.selectedIndex===dr.i0)vOpen(id)};
   d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
   d.addEventListener('wheel',e=>{e.preventDefault();setI(sel.selectedIndex+(e.deltaY>0?1:-1))},{passive:false});
-  d.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3}[e.key];if(k){e.preventDefault();setI(sel.selectedIndex+k)}else if(e.key==='Home'){e.preventDefault();setI(0)}else if(e.key==='End'){e.preventDefault();setI(sel.options.length-1)}});
+  d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vOpen(id);return}const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3}[e.key];if(k){e.preventDefault();setI(sel.selectedIndex+k)}else if(e.key==='Home'){e.preventDefault();setI(0)}else if(e.key==='End'){e.preventDefault();setI(sel.options.length-1)}});
   w.querySelector('.dbtn').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setI(sel.selectedIndex+ +b.dataset.d)};
 }
+/* Lista de valores de una rueda (al tocar su centro) */
+let vFor=null;
+function vOpen(id){const g=DLG[id];if(!g)return;vFor=id;const sel=g.sel;$('vShT').textContent=g.w.querySelector('.dlab').textContent;
+  $('vShL').innerHTML=[...sel.options].map((o,i)=>{const t=dTxt(o),full=dFull(o),m=(o.text.match(/[⅓⅔]\s*$/)||[''])[0].trim();
+    return `<button type="button" class="vso${full?'':' th'}${dSec(t)?' sec':''}${i===sel.selectedIndex?' on':''}" role="option" aria-selected="${i===sel.selectedIndex}" data-i="${i}"><span>${esc(t)}</span>${m?`<small>${m}</small>`:''}</button>`}).join('');
+  $('vSh').hidden=false;const on=$('vShL').querySelector('.on');if(on){on.scrollIntoView({block:'center'});on.focus({preventScroll:true})}}
+function vClose(){$('vSh').hidden=true;const g=vFor&&DLG[vFor];vFor=null;if(g)g.d.focus()}
+$('vShL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=DLG[vFor];if(g)g.setI(+b.dataset.i);vClose()};
+$('vShX').onclick=vClose;
+$('vSh').addEventListener('click',e=>{if(e.target===$('vSh'))vClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vSh').hidden)vClose()});
 function dialDraw(id){
   const g=DLG[id];if(!g)return;const sel=g.sel,os=sel.options,n=os.length,ci=sel.selectedIndex,p=g.drag?g.p:ci;
   if(!g.drag)g.p=ci;
@@ -2364,7 +2386,7 @@ document.querySelector('.isobtn').onclick=e=>{const b=e.target.closest('[data-d]
 window.addEventListener('resize',()=>isoSync());
 $('isoD').addEventListener('keydown',e=>{if(isoLocked())return;const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+k)});
 function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dialDraw(id)});gaugeDraw()}
-const setLook=v=>{S.look=v;document.documentElement.classList.toggle('ana',v==='ana');[...$('lookSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===v));save();anaSync();lcdDraw();isoSync()};
+const setLook=v=>{S.look='ana';document.documentElement.classList.add('ana');save();anaSync();isoSync()};
 const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)(window.gfLeave||(x=>location.replace(LANGF[x])))(l)};
 $('langSeg').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)};
 const LVN={b:'Explicaciones abiertas y vídeos de ayuda en cada pantalla.',i:'Explicaciones en texto, sin vídeos.',p:'Solo controles y avisos imprescindibles. El «?» de arriba muestra las explicaciones.'};
@@ -2377,7 +2399,6 @@ const setLv=(v,init)=>{S.lvl=v;const r=document.documentElement;['b','i','p'].fo
 document.querySelectorAll('details.gb').forEach(d=>d.addEventListener('toggle',()=>{S.gbO=S.gbO||{};S.gbO[d.id]=d.open;save()}));
 $('lvSeg').onclick=e=>{const b=e.target.closest('[data-lv]');if(b)setLv(b.dataset.lv)};
 $('exBtn').onclick=()=>{const on=document.documentElement.classList.toggle('exon');$('exBtn').setAttribute('aria-pressed',on)};
-$('lookSeg').onclick=e=>{const b=e.target.closest('[data-look]');if(b)setLook(b.dataset.look)};
 /* Tamaño de letra propio: la app ignora el del móvil (text-size-adjust:none) y, si aun así el sistema agranda el texto, lo compensa */
 let TSK=1;
 function tsProbe(){const d=document.createElement('div');d.style.cssText='position:absolute;left:-9999px;top:0;font:100px/1 sans-serif;white-space:nowrap;visibility:hidden';d.textContent='MMMMMMMMMM';document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h>0?h/100:1}
@@ -2424,7 +2445,7 @@ setRed(!!S.red);
 if(LANG!=='es')S.lang=LANG;else if(!S.lang){const nl=(navigator.language||'es').toLowerCase();S.lang=!FRESH?'es':/^ro/.test(nl)?'ro':/^(es|ca|gl|eu)\b/.test(nl)?'es':'en'}
 if(S.lang&&S.lang!==LANG&&LANGF[S.lang]){save();location.replace(LANGF[S.lang])}
 [...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
-$('verT').textContent='v'+APPV;setLv(S.lvl,true);setLook(S.look==="dig"?"dig":"ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
+$('verT').textContent='v'+APPV;setLv(S.lvl,true);setLook("ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
 if(S.step===REV)S.step=LAST;
 document.querySelectorAll('.scr').forEach(s=>s.hidden=+s.dataset.s!==S.step);
 render();
@@ -2442,6 +2463,7 @@ render();
   addEventListener('popstate',()=>{
     trapped=false;
     if(leaving){const l=leaving;leaving=null;location.replace(LANGF[l]);return}
+    if(!$('vSh').hidden){vClose();trap();return}
     if(!$('fSh').hidden){fClose();trap();return}
     if(!$('vov').hidden){vidClose();trap();return}
     if(!$('setP').hidden){setOpen(false);trap();return}
