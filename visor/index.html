@@ -6,9 +6,9 @@
 <title>Visor gran formato</title>
 <meta name="claude:search" content="Visor de encuadre para cámara de gran formato: usa la cámara del móvil o una foto y dibuja el marco que cubriría un objetivo en 4x5, 5x7 u 8x10. Incluye un catálogo de objetivos y cámaras con círculo de imagen, registro a infinito, fuelle y descentramientos, para elegir el equipo propio y el de cada sesión. Pantalla oscura tipo vidrio esmerilado, parecida a un visor de director o visor de cine.">
 <meta name="theme-color" content="#0e0d0c">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
 <style>
 /* VOICE: herramienta de campo, sobria, como las marcas grabadas de una cámara técnica
@@ -57,8 +57,9 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 .ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
 .icb{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(24,22,20,.72);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
 .icb svg{width:22px;height:22px}
+.ib.expo{min-height:44px;border-color:var(--acc);color:var(--acc);font-weight:600;font-size:15px;background:rgba(24,22,20,.72)}
 </style>
-<header id="top"><div id="sum"><div id="s1"><span class="l1">Visor gran formato</span><small>Elige una fuente para empezar</small></div><div id="warn"></div></div><button class="icb" id="bfs" data-a="fs" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icb" data-a="src" aria-label="Fuente: cámara o foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></header>
+<header id="top"><button class="icb" data-a="home" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button><div id="sum"><div id="s1"><span class="l1">Visor gran formato</span><small>Elige una fuente para empezar</small></div><div id="warn"></div></div><button class="ib expo" data-a="expo" aria-label="Exponer esta toma">Exponer</button><button class="icb" id="bfs" data-a="fs" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icb" data-a="src" aria-label="Fuente: cámara o foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></header>
 
 <style>
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);pointer-events:none}
@@ -210,6 +211,8 @@ const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(
 
 /* ---------- catálogo ----------
    Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø a f/22 (mm), registro a infinito (mm), fuente] */
+/* Catálogo de objetivos y cámaras de gran formato (compartido con el visor).
+   Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø (mm), registro a infinito (mm), fuente] */
 const SRC={s:'Catálogo de objetivos de gran formato de Schneider-Kreuznach',n:'Folleto de objetivos Nikkor de gran formato (Nikon)',r:'Catálogo de Rodenstock (vía ALPA); círculo a la abertura de trabajo recomendada',f:'Tabla de objetivos Fujinon de Sub Club',g:'Tabla de graflex.net (catálogos de 1976 a 1991)',bh:'Ficha de B&H',kd:'Ficha de Kudos Cameras',lx:'Web de Linhof',ad:'Ficha de Adorama',dl:'Fichas de distribuidores (Ffordes, Badger Graphic)',sn:'Catálogo del sistema Sinar',pp:'Anuncio de Intrepid (dic. 2026)',vc:'Anuncio de los modelos de 2019 de Intrepid (View Camera Australia)',ks:'Especificaciones de la campaña de Kickstarter de Intrepid (The Phoblographer, 2017)',u:'Datos tuyos'};
 const RAW_L=[
 ['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
@@ -291,8 +294,16 @@ if(!FMT[S.fmt])S.fmt='4x5';
 if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
 S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
 if(!TABS.some(t=>t[0]===S.tab))S.tab='obj';
+/* Equipo compartido con Exposición GF (misma web): «gf.eq» manda sobre lo guardado aquí */
+const EQK='gf.eq';
+function eqRead(){try{return JSON.parse(localStorage.getItem(EQK)||'null')}catch(e){return null}}
+(function(){const q=eqRead(),c0=S.ses.c;if(q&&q.v&&Array.isArray(q.c)&&Array.isArray(q.l)){S.own={l:q.l.filter(x=>x&&x.id),c:q.c.filter(x=>x&&x.id)};const z=q.ses||{};S.ses={c:z.c||null,l:Array.isArray(z.l)?z.l.slice():[]};if(z.lid)S.lid=z.lid}
+  /* si la cámara de hoy ha cambiado en Mi equipo, el formato pasa a ser el suyo */
+  const C=S.ses.c&&S.own.c.find(x=>x.id===S.ses.c);if(C&&S.ses.c!==c0&&FMT[C.fmt]&&C.fmt!=='otro')S.fmt=C.fmt;
+  S.ses.l=S.ses.l.filter(id=>S.own.l.some(x=>x.id===id));if(S.ses.c&&!S.own.c.some(x=>x.id===S.ses.c))S.ses.c=null})();
+function eqWrite(){const q=eqRead()||{};const o={v:1,c:S.own.c,l:S.own.l,fx:Array.isArray(q.fx)?q.fx:[],mt:q.mt&&typeof q.mt==='object'?q.mt:{},ses:{c:S.ses.c||null,l:S.ses.l.slice(),lid:S.lid||null}};try{localStorage.setItem(EQK,JSON.stringify(o))}catch(e){}}
 const DBX={db:null,uid:null,ready:false,synced:{},st:0};
-const save=()=>{store.set('s',S);syncDb()};
+const save=()=>{store.set('s',S);eqWrite();syncDb()};
 function saveInfo(){return DBX.ready?'Se guarda en tu cuenta de Claude: lo verás igual en otros dispositivos.':inFrame?'Se guarda en este dispositivo.':'Se guarda en este móvil, también sin conexión.'}
 function dbCol(){return DBX.db.collection('data/users/'+DBX.uid+'/lists/equipo')}
 function dbSesDoc(){return DBX.db.collection('data/users/'+DBX.uid).doc('sesion')}
@@ -923,12 +934,24 @@ async function capture(){
   const im=$('#shotimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);openSheet('shots');
 }
 
+/* ---------- vuelta a Exposición GF ---------- */
+function mainPage(){let l='es';try{l=(JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang)||'es'}catch(e){}return {es:'index.html',ro:'ro.html',en:'en.html'}[l]||'index.html'}
+/* «Exponer esta toma»: formato, cámara, objetivo, fuelle según el enfoque y filtro de la vista en B/N */
+function expo(){
+  const o=optics(),L=o.L,d=FOCUS[S.fi];
+  const t={t:Date.now(),fmt:S.fmt,cam:S.ses.c||null,lens:L.free?null:L.id,f:o.f,inf:!isFinite(d),draw:Math.round(o.draw*10)/10,v:Math.round(o.v*10)/10,mode:S.mode};
+  try{localStorage.setItem('gf.toma',JSON.stringify(t))}catch(e){}
+  save();location.href='../'+mainPage()+'#toma';
+}
+
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   switch(a){
     case 'tab':{const t=b.dataset.t;if(T.cal){endCal()}if(T.open&&S.tab===t)T.open=false;else{S.tab=t;T.open=true}break}
     case 'pclose':if(T.cal)endCal();T.open=false;break;
+    case 'home':save();location.href='../'+mainPage();return;
+    case 'expo':expo();return;
     case 'fs':{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Aquí no se puede poner a pantalla completa'))}catch(err){}return}
     case 'lens':S.lid=k;S.free=false;break;
     case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.free=true;break}
@@ -1032,7 +1055,8 @@ const ro2=new ResizeObserver(()=>{layout();refresh()});ro2.observe($('#top'));ro
 if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){T.newVer=true;refresh();toast('Hay una versión nueva: toca «Recargar» arriba')}});
-  navigator.serviceWorker.register('./sw.js').then(r=>r.update&&r.update()).catch(()=>{});
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(/\/visor\/$/.test(r.scope))r.unregister()})).catch(()=>{});
+  navigator.serviceWorker.register('../sw.js',{scope:'../'}).then(r=>r.update&&r.update()).catch(()=>{});
 });
 try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{T.dl=d}).catch(()=>{})}catch(e){}
 dbInit();

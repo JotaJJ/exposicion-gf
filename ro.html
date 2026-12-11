@@ -77,6 +77,45 @@ button{cursor:pointer}
 .fso .fi{flex:none;white-space:nowrap;color:var(--dim);font-size:calc(14px*var(--fs));font-variant-numeric:tabular-nums}
 .fso.on .fn b,.fso.on .fi{color:var(--acc)}.fso.on{box-shadow:inset 3px 0 0 var(--acc);padding-left:12px}
 .vsh .fsbox{height:72%}
+/* Inicio */
+.home{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;display:flex;justify-content:center;padding:max(24px,env(safe-area-inset-top)) max(5vw,18px) max(24px,env(safe-area-inset-bottom))}
+.hbox{width:100%;max-width:560px;display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.hhd{display:flex;align-items:baseline;gap:10px}
+.hhd h1{font:600 calc(40px*var(--fs))/1.05 'Barlow Condensed',sans-serif;margin:0}
+.hhd .ver{color:var(--dim);font-size:calc(14px*var(--fs))}
+.hsub{color:var(--dim);margin:6px 0 22px}
+.hbig{display:flex;align-items:center;gap:16px;width:100%;min-height:84px;margin:0 0 12px;padding:14px 18px;border-radius:18px;border:1px solid var(--line);background:var(--pan);color:var(--ink);text-align:left}
+.hbig svg{flex:none;width:34px;height:34px;color:var(--acc)}
+.hbig b{display:block;font:600 calc(24px*var(--fs))/1.1 'Barlow Condensed',sans-serif}
+.hbig small{display:block;color:var(--dim);font-size:calc(14px*var(--fs));margin-top:2px}
+.hbig.pri{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.hses{margin-top:8px;padding:12px 16px;border-radius:14px;border:1px dashed var(--line);color:var(--dim);font-size:calc(14px*var(--fs))}
+.hses b{display:block;color:var(--ink);font-weight:600;font-size:calc(16px*var(--fs))}
+/* Mi equipo */
+.eqsh .fsbox{height:96%}
+.eqh{font:600 calc(22px*var(--fs))/1.1 'Barlow Condensed',sans-serif;margin:22px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eqh:first-child{margin-top:8px}
+.eqi{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.eqi .nm{flex:1 1 11em;min-width:0}
+.eqi .nm+.tg{margin-left:auto}
+.eqi .nm b{display:block;font-weight:600;line-height:1.25}
+.eqi .nm small{display:block;color:var(--dim);font-size:calc(13px*var(--fs))}
+.eqi .tg{flex:none;min-height:40px;min-width:64px;padding:0 10px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--dim);font-weight:600;font-size:calc(14px*var(--fs))}
+.eqi .tg[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.eqi .ib2{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--dim);display:grid;place-items:center;padding:0}
+.eqi .ib2 svg{width:18px;height:18px}
+.eqadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:1px dashed var(--acc);background:none;color:var(--acc);font-weight:600}
+.eqnote{color:var(--dim);font-size:calc(13px*var(--fs));margin:6px 0 0}
+.eqchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.eqchips .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.eqfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:10px}
+.ts-l .eqfg{grid-template-columns:1fr}
+.eqfg .fld{margin:0}
+.eqfoot{display:flex;gap:10px;margin:18px 0 10px}
+.eqfoot button{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--pan);font-weight:600}
+.eqfoot .pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.eqfb{height:auto;max-height:92%}
+.fso .fsrc{display:block;margin-top:2px;color:var(--dim);font-size:calc(12px*var(--fs))}
 .vso{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 calc(20px*var(--fs))/1.2 Oswald,sans-serif;text-align:left}
 .vso.th{min-height:40px;color:var(--dim);font-size:calc(16px*var(--fs));padding-left:22px}
 .vso small{font:500 calc(12px*var(--fs))/1 Jost,sans-serif;color:var(--dim);letter-spacing:.06em}
@@ -124,6 +163,7 @@ button{cursor:pointer}
   <div class="row">
     <div class="brand">Exposición GF<span class="ver" id="verT"></span><small>Plăci până la 8×10</small></div>
     <div class="ctl">
+      <button class="ico" id="homeBtn" aria-label="Acasă" title="Acasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button>
       <button class="ico exb" id="exBtn" aria-pressed="false" aria-label="Arată explicațiile" title="Arată explicațiile" hidden>?</button>
       <button class="ico" id="setBtn" aria-expanded="false" aria-controls="setP" aria-label="Setări de ecran" title="Setări de ecran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>
     </div>
@@ -455,6 +495,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <div class="fld"><span class="lab">Contrast A/N (LEE)</span><div class="chips" id="cfC"></div></div>
     <div class="fld"><span class="lab">Polarizator</span><div class="chips" id="plC"></div></div>
     <div class="fld"><span class="lab">Densitate neutră (le poți suprapune)</span><div id="ndC"></div></div>
+    <button type="button" class="clr" id="fxAll" hidden style="margin:0 0 12px"></button>
     <div class="grid2">
       <label class="fld"><span>Alt filtru sau ajustare personală (EV)</span><input class="in num" id="oev" inputmode="decimal" value="0"></label>
       <div class="fld"><span>Total filtre</span><div class="out" id="fOut" style="min-height:48px;align-items:center"></div></div>
@@ -931,6 +972,17 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 :root.red:not(.ana) .isod .it.on{text-shadow:none}
 :root:not(.ana):not(.red) .tbtn button:not(.p),:root:not(.ana):not(.red) .bot button:not(#bNext){background:linear-gradient(180deg,#232322,#171716);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 2px 0 #050505}
 </style>
+<div class="home" id="home" hidden role="dialog" aria-modal="true" aria-labelledby="homeT"><div class="hbox">
+  <div class="hhd"><h1 id="homeT">Exposición GF</h1><span class="ver" id="homeV"></span></div>
+  <p class="hsub">Format mare, de la încadrare la placă.</p>
+  <button type="button" class="hbig" id="hVis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg><span><b>Vizor</b><small>Încadrează cu telefonul înainte să montezi camera</small></span></button>
+  <button type="button" class="hbig" id="hExp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l3-3M10 3h4M12 3v3"/></svg><span><b>Expunere</b><small>Măsoară, corectează și calculează timpul</small></span></button>
+  <button type="button" class="hbig" id="hEq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span><b>Echipamentul meu</b><small>Camere, obiective, filtre și exponometru</small></span></button>
+  <div class="hses" id="hSes"></div>
+</div></div>
+<div class="fsh eqsh" id="eqS" hidden role="dialog" aria-modal="true" aria-labelledby="eqT"><div class="fsbox"><div class="fshd"><b id="eqT">Echipamentul meu</b><button type="button" class="fsx" id="eqX" aria-label="Închide">✕</button></div><div class="fsl" id="eqB"></div></div></div>
+<div class="fsh" id="eqP" hidden role="dialog" aria-modal="true" aria-labelledby="eqPT"><div class="fsbox"><div class="fshd"><b id="eqPT"></b><button type="button" class="fsx" id="eqPX" aria-label="Închide">✕</button></div><input class="in fsq" id="eqPQ" type="search" placeholder="Caută: marcă, model sau focală" aria-label="Caută"><div class="fsl" id="eqPL" role="listbox"></div></div></div>
+<div class="fsh" id="eqF" hidden role="dialog" aria-modal="true" aria-labelledby="eqFT"><div class="fsbox eqfb"><div class="fshd"><b id="eqFT"></b><button type="button" class="fsx" id="eqFX" aria-label="Închide">✕</button></div><div class="fsl" id="eqFB"></div></div></div>
 <div class="fsh" id="fSh" hidden role="dialog" aria-modal="true" aria-labelledby="fShT"><div class="fsbox"><div class="fshd"><b id="fShT">Emulsie</b><button type="button" class="fsx" id="fShX" aria-label="Închide">✕</button></div><input class="in fsq" id="fShQ" type="search" placeholder="Caută filmul" autocomplete="off" enterkeyhint="search"><div class="fsl" id="fShL"></div></div></div>
 <div class="fsh vsh" id="vSh" hidden role="dialog" aria-modal="true" aria-labelledby="vShT"><div class="fsbox"><div class="fshd"><b id="vShT"></b><button type="button" class="fsx" id="vShX" aria-label="Închide">✕</button></div><div class="fsl" id="vShL" role="listbox"></div></div></div>
 <div class="vov" id="vov" hidden role="dialog" aria-modal="true" aria-label="Videoclip"><div class="vbox"><video id="vEl" controls playsinline preload="metadata"></video><button class="vx" id="vX" aria-label="Închide">✕</button></div></div>
@@ -1038,8 +1090,64 @@ const ND=[['ND rășină',[['n3','0.3',1],['n45','0.45',1.5],['n6','0.6',2],['n7
 const NDF=ND.flatMap(g=>g[1]);
 const FOC=[65,75,90,120,135,150,180,210,240,300,360,450,600];
 const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/30'],[1/60,'1/60'],[1/125,'1/125'],[1/250,'1/250'],[1/500,'1/500']];
+/*CAT>*/
+/* Catálogo de objetivos y cámaras de gran formato (compartido con el visor).
+   Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø (mm), registro a infinito (mm), fuente] */
+const CAT_SRC={s:'Catalogul de obiective de format mare Schneider-Kreuznach',n:'Broșura de obiective Nikkor de format mare (Nikon)',r:'Catalogul Rodenstock (prin ALPA); cerc la deschiderea de lucru recomandată',f:'Tabelul de obiective Fujinon de la Sub Club',g:'Tabelul de pe graflex.net (cataloage din 1976–1991)',bh:'Fișa B&H',kd:'Fișa Kudos Cameras',lx:'Site-ul Linhof',ad:'Fișa Adorama',dl:'Fișele distribuitorilor (Ffordes, Badger Graphic)',sn:'Catalogul sistemului Sinar',pp:'Anunțul Intrepid (dec. 2026)',vc:'Anunțul modelelor Intrepid din 2019 (View Camera Australia)',ks:'Specificațiile campaniei Kickstarter Intrepid (The Phoblographer, 2017)',u:'Datele tale'};
+const RAW_L=[
+['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
+['Schneider','Super-Symmar XL',80,4.5,211,84.7,'s'],['Schneider','Super-Symmar XL',110,5.6,288,117.2,'s'],['Schneider','Super-Symmar XL',150,5.6,386,157.9,'s'],['Schneider','Super-Symmar XL',210,5.6,500,216.3,'s'],
+['Schneider','Apo-Symmar L',120,5.6,189,116.3,'s'],['Schneider','Apo-Symmar L',150,5.6,233,142.2,'s'],['Schneider','Apo-Symmar L',180,5.6,277,177.7,'s'],['Schneider','Apo-Symmar L',210,5.6,321,208.1,'s'],['Schneider','Apo-Symmar L',300,5.6,430,283.1,'s'],['Schneider','Apo-Symmar L',480,8.4,500,454,'s'],
+['Schneider','Apo-Tele-Xenar',250,5.6,190,195.1,'s'],['Schneider','Apo-Tele-Xenar',400,5.6,250,285.1,'s'],['Schneider','Apo-Tele-Xenar',600,9,400,461.3,'s'],['Schneider','Apo-Tele-Xenar',800,12,480,628.2,'s'],
+['Schneider','Super-Angulon',47,5.6,123,52,'g'],['Schneider','Super-Angulon',65,5.6,170,73,'g'],['Schneider','Super-Angulon',75,5.6,198,85,'g'],['Schneider','Super-Angulon',90,5.6,235,103,'g'],['Schneider','Super-Angulon',90,8,216,99,'g'],['Schneider','Super-Angulon',120,8,288,133,'g'],['Schneider','Super-Angulon',165,8,395,181,'g'],['Schneider','Super-Angulon',210,8,500,231,'g'],
+['Schneider','Symmar-S',100,5.6,143,96,'g'],['Schneider','Symmar-S',135,5.6,190,129,'g'],['Schneider','Symmar-S',150,5.6,210,143,'g'],['Schneider','Symmar-S',180,5.6,252,171,'g'],['Schneider','Symmar-S',210,5.6,294,201,'g'],['Schneider','Symmar-S',240,5.6,337,229,'g'],['Schneider','Symmar-S',300,5.6,411,280,'g'],['Schneider','Symmar-S',360,6.8,491,336,'g'],['Schneider','Symmar-S',480,6.8,500,455,'g'],
+['Schneider','G-Claron',150,9,192,151,'g'],['Schneider','G-Claron',210,9,260,205,'g'],['Schneider','G-Claron',240,9,299,236,'g'],['Schneider','G-Claron',270,9,334,265,'g'],['Schneider','G-Claron',305,9,381,302,'g'],['Schneider','G-Claron',355,9,442,350,'g'],
+['Schneider','Xenar',150,5.6,173,142,'g'],['Schneider','Xenar',210,6.1,249,206,'g'],['Schneider','Xenar',300,5.6,347,290,'g'],['Schneider','Tele-Arton',250,5.6,158,207,'g'],['Schneider','Tele-Xenar',360,5.5,230,210,'g'],['Schneider','Apo-Artar',360,9,302,350,'g'],['Schneider','Apo-Artar',480,11,409,477,'g'],
+['Nikon','Nikkor-SW',65,4,170,70.8,'n'],['Nikon','Nikkor-SW',75,4.5,200,81.3,'n'],['Nikon','Nikkor-SW',90,4.5,235,97.4,'n'],['Nikon','Nikkor-SW',90,8,235,97,'n'],['Nikon','Nikkor-SW',120,8,312,130.7,'n'],['Nikon','Nikkor-SW',150,8,400,166,'g'],
+['Nikon','Nikkor-W',105,5.6,155,103.2,'n'],['Nikon','Nikkor-W',135,5.6,200,133.8,'n'],['Nikon','Nikkor-W',150,5.6,210,146.8,'n'],['Nikon','Nikkor-W',180,5.6,253,177,'n'],['Nikon','Nikkor-W',210,5.6,295,207,'n'],['Nikon','Nikkor-W',240,5.6,336,225.6,'n'],['Nikon','Nikkor-W',300,5.6,420,284.9,'n'],['Nikon','Nikkor-W',360,6.5,494,345.8,'n'],
+['Nikon','Nikkor-M',200,8,210,193.7,'n'],['Nikon','Nikkor-M',300,9,325,290,'n'],['Nikon','Nikkor-M',450,9,440,428.4,'n'],
+['Nikon','Nikkor-T ED',270,6.3,160,187.6,'n'],['Nikon','Nikkor-T ED',360,8,210,261,'n'],['Nikon','Nikkor-T ED',500,11,210,349.9,'n'],['Nikon','Nikkor-T ED',600,9,310,409.2,'n'],['Nikon','Nikkor-T ED',720,16,210,469.2,'n'],['Nikon','Nikkor-T ED',800,12,310,527.4,'n'],['Nikon','Nikkor-T ED',1200,18,310,755.7,'n'],
+['Rodenstock','Apo-Sironar-S',100,5.6,155,99,'r'],['Rodenstock','Apo-Sironar-S',135,5.6,208,132,'r'],['Rodenstock','Apo-Sironar-S',150,5.6,231,147,'r'],['Rodenstock','Apo-Sironar-S',180,5.6,276,177,'r'],['Rodenstock','Apo-Sironar-S',210,5.6,316,202,'r'],['Rodenstock','Apo-Sironar-S',240,5.6,372,230,'r'],['Rodenstock','Apo-Sironar-S',300,5.6,448,277,'r'],['Rodenstock','Apo-Sironar-S',360,6.8,468,330,'r'],
+['Rodenstock','Apo-Grandagon',35,4.5,125,43.2,'r'],['Rodenstock','Apo-Grandagon',45,4.5,131,55.5,'r'],['Rodenstock','Apo-Grandagon',55,4.5,163,67.6,'r'],
+['Rodenstock','Grandagon',65,4.5,170,72,'g'],['Rodenstock','Grandagon',75,4.5,195,83,'g'],['Rodenstock','Grandagon',75,6.8,187,79,'g'],['Rodenstock','Grandagon',90,4.5,236,100,'g'],['Rodenstock','Grandagon',90,6.8,221,94,'g'],['Rodenstock','Grandagon',115,6.8,291,null,'g'],
+['Rodenstock','Sironar-N',100,5.6,147,null,'g'],['Rodenstock','Sironar-N',135,5.6,200,130,'g'],['Rodenstock','Sironar-N',150,5.6,214,142,'g'],['Rodenstock','Sironar-N',180,5.6,262,174,'g'],['Rodenstock','Sironar-N',210,5.6,286,null,'g'],['Rodenstock','Sironar-N',240,5.6,350,231,'g'],['Rodenstock','Sironar-N',300,5.6,407,null,'g'],['Rodenstock','Sironar-N',360,6.8,435,null,'g'],['Rodenstock','Sironar-N',480,8.4,500,null,'g'],
+['Rodenstock','Apo-Ronar',240,9,212,235,'g'],['Rodenstock','Apo-Ronar',300,9,264,296,'g'],['Rodenstock','Apo-Ronar',360,9,318,351,'g'],
+['Rodenstock','Geronar',150,6.3,180,137,'g'],['Rodenstock','Geronar',210,6.8,230,195,'g'],['Rodenstock','Geronar',300,9,340,282,'g'],['Rodenstock','Geronar WA',90,8,170,87,'g'],
+['Fujinon','CM-W',105,5.6,174,103.4,'f'],['Fujinon','CM-W',125,5.6,204,119.9,'f'],['Fujinon','CM-W',135,5.6,214,132.4,'f'],['Fujinon','CM-W',150,5.6,223,144.3,'f'],['Fujinon','CM-W',180,5.6,260,170.7,'f'],['Fujinon','CM-W',210,5.6,309,208.7,'f'],['Fujinon','CM-W',250,6.3,320,239.9,'f'],['Fujinon','CM-W',300,5.6,412,295.5,'f'],['Fujinon','CM-W',360,6.5,485,354.1,'f'],['Fujinon','CM-W',450,8,520,442.9,'f'],
+['Fujinon','A',180,9,252,178.2,'f'],['Fujinon','A',240,9,336,237.9,'f'],['Fujinon','A',300,9,420,299.4,'f'],['Fujinon','A',360,10,500,359.7,'f'],['Fujinon','A',600,11,840,603.3,'f'],
+['Fujinon','C',300,8.5,380,282.3,'f'],['Fujinon','C',450,12.5,486,425.3,'f'],['Fujinon','C',600,11.5,620,573,'f'],
+['Fujinon','SWD',65,5.6,172,72.2,'f'],['Fujinon','SWD',75,5.6,200,84.6,'f'],['Fujinon','SWD',90,5.6,238,101.1,'f'],['Fujinon','SW',65,8,155,71,'f'],['Fujinon','W',150,6.3,198,143.5,'f'],
+['Fujinon','NSW',90,8,216,99,'g'],['Fujinon','NSW',105,8,250,116,'g'],['Fujinon','NSW',125,8,290,139,'g'],['Fujinon','NW',125,5.6,198,120,'g'],['Fujinon','NW',135,5.6,206,128,'g'],['Fujinon','NW',150,5.6,224,143,'g'],['Fujinon','NW',180,5.6,280,180,'g'],['Fujinon','NW',210,5.6,300,204,'g'],['Fujinon','W',250,6.7,398,246,'g'],
+['Fujinon','T',300,8,213,199,'g'],['Fujinon','T',400,8,220,260,'g'],['Fujinon','T',600,12,260,384,'g'],
+['Kodak','Commercial Ektar',210,6.3,270,null,'g'],['Kodak','Commercial Ektar',254,6.3,317,null,'g'],['Kodak','Commercial Ektar',305,6.3,380,null,'g'],['Kodak','Commercial Ektar',355,6.3,444,null,'g'],['Kodak','Wide Field Ektar',135,6.3,229,null,'g'],['Kodak','Wide Field Ektar',190,6.3,318,null,'g'],['Kodak','Wide Field Ektar',250,6.3,422,null,'g'],['Kodak','Ektar',152,4.5,182,null,'g']
+];
+/* Cámaras: fuelle mín./máx. (mm) y descentramientos del cuerpo delantero (mm) */
+const RAW_C=[
+{b:'Arca-Swiss',m:'F-Field 4x5',fmt:'4x5',mn:43,mx:240,r:25,d:35,sl:40,sr:40,src:'bh'},
+{b:'Arca-Swiss',m:'F-Classic 4x5',fmt:'4x5',mn:65,mx:380,r:100,d:0,sl:50,sr:50,src:'bh',nt:'minim cu plachetă adâncită de 13 mm; maxim cu șină de 40 cm'},
+{b:'Arca-Swiss',m:'F-Classic 8x10',fmt:'8x10',mn:null,mx:500,r:40,d:60,sl:50,sr:50,src:'bh'},
+{b:'Cambo',m:'SC-2 4x5',fmt:'4x5',mn:46,mx:480,r:null,d:null,sl:50,sr:50,src:'bh',nt:'ridicare și coborâre: 120 mm în total'},
+{b:'Chamonix',m:'45F-2',fmt:'4x5',mn:null,mx:380,r:45,d:25,sl:32,sr:32,src:'kd'},
+{b:'Chamonix',m:'810 Alpinist',fmt:'8x10',mn:60,mx:570,r:72,d:53,sl:50,sr:50,src:'kd',nt:'680 mm cu extensie'},
+{b:'Chamonix',m:'810AX Alpinist X',fmt:'8x10',mn:65,mx:680,r:87,d:75,sl:50,sr:50,src:'kd'},
+{b:'Intrepid',m:'4x5 (Mk5)',fmt:'4x5',mn:null,mx:300,r:null,d:null,sl:null,sr:null,src:'bh'},
+{b:'Intrepid',m:'4x5 Pro',fmt:'4x5',mn:null,mx:null,r:55,d:33,sl:40,sr:40,src:'pp'},
+{b:'Intrepid',m:'8x10',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh',nt:'model actual; obiective de 180–480 mm după B&H'},
+{b:'Intrepid',m:'8x10 Mk1 (2017)',fmt:'8x10',mn:40,mx:600,r:70,d:65,sl:55,sr:55,src:'ks',nt:'prima versiune (Kickstarter)'},
+{b:'Intrepid',m:'8x10 Mk2 (2019)',fmt:'8x10',mn:60,mx:560,r:70,d:60,sl:60,sr:60,src:'vc',nt:'plachetă de 140 mm compatibilă Sinar'},
+{b:'Linhof',m:'Master Technika 3000 / classic',fmt:'4x5',mn:null,mx:430,r:55,d:null,sl:40,sr:40,src:'lx',nt:'coborârea se obține înclinând baza'},
+{b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:null,sr:null,src:'ad',nt:'minim cu burduf pentru unghi larg'},
+{b:'Shen Hao',m:'HZX45-IIA',fmt:'4x5',mn:50,mx:360,r:37,d:32,sl:null,sr:null,src:'dl',nt:'deplasare laterală doar pe spate (±40 mm)'},
+{b:'Sinar',m:'P2 4x5',fmt:'4x5',mn:40,mx:450,r:40,d:40,sl:30,sr:50,src:'sn',nt:'cu burduf universal'},
+{b:'Sinar',m:'P2 8x10',fmt:'8x10',mn:50,mx:710,r:null,d:null,sl:null,sr:null,src:'sn'},
+{b:'Sinar',m:'X 4x5',fmt:'4x5',mn:63,mx:null,r:40,d:40,sl:30,sr:50,src:'bh',nt:'minim cu burduf pentru unghi larg (32 mm cu plachetă adâncită)'},
+{b:'Toyo',m:'45AX',fmt:'4x5',mn:70,mx:321,r:20.5,d:23.5,sl:7,sr:7,src:'bh',nt:'45 mm cu plachetă adâncită; baza se deplasează ±40 mm; 421 mm cu spate de extensie'},
+{b:'Toyo',m:'45CF',fmt:'4x5',mn:80.3,mx:356.7,r:28.5,d:20.5,sl:28.5,sr:28.5,src:'bh'},
+{b:'Toyo',m:'45GX',fmt:'4x5',mn:95,mx:485,r:145,d:null,sl:35,sr:35,src:'bh',nt:'minim cu burduf pentru unghi larg; 55 mm cu plachetă adâncită'}
+];
+/*<CAT*/
 
-const APPV='1.4';
+const APPV='1.5';
 const LANG='ro',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placă','Măsurare','Corecții','Expunere','Fișă'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1111,7 +1219,43 @@ const ISOS=[0.8,1,1.2,1.6,2,2.5,3,4,5,6,8,10,12,16,20,25,32,40,50,64,80,100,125,
 const boxIso=f=>f.id==='cus'?num(S.cIso):f.iso;
 /* «2 pasos», «⅔ de paso», «1 paso», «1⅓ pasos» */
 const pasosT=x=>{const n=Math.round(Math.abs(x)*3),w=Math.floor(n/3),r=n%3,t=(w||'')+(r===1?'⅓':r===2?'⅔':'');return n<3?t+' de treaptă':n===3?'1 treaptă':t+' trepte'};
-const mIsoV=()=>S.mIso>0?S.mIso:(num(S.iso)||100);
+/* ===================== Inicio y Mi equipo =====================
+   El equipo se guarda en «gf.eq» y lo comparten esta app y el visor (misma web).
+   { v:1, c:[cámaras], l:[objetivos], fx:[filtros que tienes], mt:{min,max} fotómetro, ses:{c, l:[], lid} lo de hoy } */
+const EQK='gf.eq';
+const eqSlug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const LDB=RAW_L.map(([b,s,f,ap,ic,ffd,src])=>({id:eqSlug(b+' '+s+' '+f+' '+ap),b,s,f,ap,ic,ffd,src}));
+const CDB=RAW_C.map(c=>Object.assign({id:eqSlug(c.b+' '+c.m)},c));
+const FMTN={'4x5':'4×5','5x7':'5×7','8x10':'8×10',otro:'Altul'};
+function eqNorm(v){v=v||{};const ses=Object.assign({c:null,l:[],lid:null},v.ses||{});if(!Array.isArray(ses.l))ses.l=[];
+  return {v:1,c:Array.isArray(v.c)?v.c.filter(x=>x&&x.id):[],l:Array.isArray(v.l)?v.l.filter(x=>x&&x.id):[],fx:Array.isArray(v.fx)?v.fx:[],mt:v.mt&&typeof v.mt==='object'?v.mt:{},ses}}
+function eqLoad(){
+  try{const v=JSON.parse(localStorage.getItem(EQK)||'null');if(v&&v.v)return eqNorm(v)}catch(e){}
+  /* primera vez: lo que ya tuvieras guardado en el visor */
+  try{const s=JSON.parse(localStorage.getItem('visorgf.s')||'null');if(s&&s.own)return eqNorm({c:s.own.c,l:s.own.l,ses:{c:s.ses&&s.ses.c,l:s.ses&&s.ses.l,lid:s.lid}})}catch(e){}
+  return eqNorm()}
+let EQ=eqLoad();
+const eqSave=()=>{try{localStorage.setItem(EQK,JSON.stringify(EQ))}catch(e){}};
+const eqL=id=>EQ.l.find(x=>x.id===id),eqC=id=>EQ.c.find(x=>x.id===id);
+const eqCam=()=>EQ.ses.c?eqC(EQ.ses.c)||null:null;
+const eqSesL=()=>EQ.ses.l.map(eqL).filter(Boolean).sort((a,b)=>a.f-b.f);
+const eqLn=l=>((l.b?l.b+' ':'')+(l.s||'')).trim()||'Obiectiv propriu';
+const eqCn=c=>((c.b?c.b+' ':'')+(c.m||'')).trim()||'Cameră proprie';
+const eqN=v=>fmtN(+v,1);
+function eqLSub(l,nof){return [l.f&&!nof?eqN(l.f)+' mm':'',l.ap?'f/'+eqN(l.ap):'',l.ic?'Ø '+eqN(l.ic)+' mm':'',l.ffd&&Math.abs(l.ffd-l.f)>0.5?'flanșă '+eqN(l.ffd)+' mm':''].filter(Boolean).join(' · ')}
+function eqCSub(c){return [FMTN[c.fmt]||c.fmt||'',(c.mn||c.mx)?'burduf '+(c.mn?eqN(c.mn):'?')+'–'+(c.mx?eqN(c.mx):'?')+' mm':''].filter(Boolean).join(' · ')}
+const eqHas=k=>EQ.fx.includes(k);
+/* cámara de hoy: el formato de Placa pasa a ser el suyo */
+function eqSetCam(id){EQ.ses.c=id;const c=eqCam();if(c&&FMTN[c.fmt]&&c.fmt!=='otro'){S.fmt=c.fmt;save()}}
+const EQI={edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>'};
+let undoX=null;
+
+/* ISO del fotómetro: la elegida en la rueda o, si no, el EI dentro del rango de tu fotómetro (Mi equipo) */
+/* Objetivo de Mi equipo elegido en Correcciones: su registro (si difiere de la focal) se descuenta del fuelle medido */
+const belLens=()=>S.lens?eqL(S.lens)||null:null;
+const belOff=()=>{const L=belLens();return L&&L.ffd>0&&Math.abs(L.ffd-L.f)>0.5&&Math.abs((num(S.fl)||0)-L.f)<0.01?L.ffd-L.f:0};
+const mIsoAuto=()=>{const E=num(S.iso)||100,mn=+EQ.mt.min||0,mx=+EQ.mt.max||0;return mn&&E<mn?mn:mx&&E>mx?mx:E};
+const mIsoV=()=>S.mIso>0?S.mIso:mIsoAuto();
 function calc(){
   const f=film(),r=filmR(f);
   /* EI = sensibilidad a la que se expone; M = ISO del fotómetro. Si difieren, la lectura se corrige lg(M/EI) pasos (no con EV referido a ISO 100) */
@@ -1124,7 +1268,7 @@ function calc(){
   const fl=num(S.fl)||150,bv=num(S.bv[S.bm]);
   let bf=1;
   if(!S.skip.bel){
-    if(S.bm==='ext'&&bv>0)bf=Math.max(1,(bv/fl)**2);
+    if(S.bm==='ext'&&bv>0)bf=Math.max(1,((bv-belOff())/fl)**2);
     if(S.bm==='delta'&&bv>0)bf=(1+bv/fl)**2;
     if(S.bm==='mag'&&bv>0)bf=(1+bv)**2;
   }
@@ -1143,6 +1287,7 @@ function calc(){
 }
 
 /* Controles */
+let fxAll=false;
 function chips(el,list,cur,on){
   el.innerHTML=list.map(([v,l,s])=>`<button class="chip${v===cur?' on':''}" data-v="${v}">${l}${s!=null?`<small>${s}</small>`:''}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(b){on(b.dataset.v);render()}};
@@ -1215,7 +1360,7 @@ build();
 const unskip=k=>{S.skip[k]=false};
 $('film').onchange=e=>{setFilm(e.target.value);buildFav();fShow();render()};
 [['tm','tm'],['nm','nm',1],['nt','nt',1],['evref','evref']].forEach(([id,k,n])=>{$(id).onchange=e=>{S[k]=n?+e.target.value:e.target.value;render()}});
-[['ev','ev'],['iso','iso'],['fl','fl','bel'],['oev','oev','fil'],['cIso','cIso'],['cP','cP']].forEach(([id,k,sk])=>{$(id).oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S[k]=v;if(sk)unskip(sk);if(id==='cIso'&&S.film==='cus'){S.iso=v;$('iso').value=fmtN(v,1)}render(1)}}});
+[['ev','ev'],['iso','iso'],['fl','fl','bel'],['oev','oev','fil'],['cIso','cIso'],['cP','cP']].forEach(([id,k,sk])=>{$(id).oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S[k]=v;if(id==='fl')S.lens=null;if(sk)unskip(sk);if(id==='cIso'&&S.film==='cus'){S.iso=v;$('iso').value=fmtN(v,1)}render(1)}}});
 $('bv').oninput=e=>{const v=num(e.target.value);if(isFinite(v)){S.bv[S.bm]=v;unskip('bel');render(1)}};
 /* Tiempo y diafragma ↔ Valor EV: la misma lectura en las dos pestañas */
 const evMeter=()=>{const t=(TL.find(x=>x[0]===S.tm)||TL[27])[1],N=2**(S.nm/6);return Math.log2(N*N/t)};
@@ -1252,7 +1397,7 @@ function render(typing){
   $('s1').dataset.m=S.mm;[...$('mmSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mm));
   $('mMeter').hidden=S.mm==='sh'&&c.zev;
   {const E=num(S.iso)||100,M=mIsoV(),L=[];
-   if(Math.abs(c.eio)>0.01)L.push(`Exponometru la ISO ${fmtN(M,1)} și film la EI ${fmtN(E,1)}: aplicația corectează citirea cu ${c.eio>0?'+':'−'}${pasosT(c.eio)}.`);
+   if(Math.abs(c.eio)>0.01)L.push((S.mIso>0?'':M<E?`Exponometrul tău nu trece de ISO ${fmtN(M,1)}. `:`Exponometrul tău nu coboară sub ISO ${fmtN(M,1)}. `)+`Exponometru la ISO ${fmtN(M,1)} și film la EI ${fmtN(E,1)}: aplicația corectează citirea cu ${c.eio>0?'+':'−'}${pasosT(c.eio)}.`);
    else if(Math.abs(M-E)>1e-6)L.push('Cu EV raportat la ISO 100, ISO-ul exponometrului nu contează.');
    else if(Math.abs(lg(boxIso(f)/E))>0.05)L.push(`Pune exponometrul la ISO ${fmtN(E,1)}, EI-ul ales la Placă. Dacă îl ai la alt ISO, deschide lacătul și rotește această roată la acel ISO.`);
    $('isoN').textContent=L.join(' ');$('isoN').hidden=!L.length}
@@ -1269,19 +1414,24 @@ function render(typing){
   /* fuelle */
   $('sk2').hidden=!S.skip.bel;$('b2').classList.toggle('dim',S.skip.bel);
   chips($('bmC'),[['inf','La infinit'],['delta','Extra față de infinit'],['ext','Extensie totală'],['mag','Mărire']],S.bm,v=>{S.bm=v;unskip('bel')});
-  chips($('flC'),FOC.map(x=>[String(x),x+' mm']),String(S.fl),v=>{S.fl=+v;$('fl').value=v;unskip('bel')});
+  {const own=eqSesL().length?eqSesL():EQ.l.slice().sort((a,b)=>a.f-b.f);
+   if(own.length)chips($('flC'),own.map(l=>['L:'+l.id,eqN(l.f)+' mm',l.s||l.b||'']),S.lens&&eqL(S.lens)?'L:'+S.lens:'',v=>{const l=eqL(v.slice(2));if(!l)return;S.lens=l.id;S.fl=+l.f;$('fl').value=fmtN(+l.f,1);unskip('bel')});
+   else chips($('flC'),FOC.map(x=>[String(x),x+' mm']),String(S.fl),v=>{S.fl=+v;S.lens=null;$('fl').value=v;unskip('bel')})}
   $('bvF').hidden=S.bm==='inf';
-  $('bvL').textContent={delta:'Cursă suplimentară (mm)',ext:'Extensie totală (mm)',mag:'Mărire (m)'}[S.bm]||'';
+  $('bvL').textContent={delta:'Cursă suplimentară (mm)',ext:belOff()?'Burduf măsurat (mm)':'Extensie totală (mm)',mag:'Mărire (m)'}[S.bm]||'';
   if(!typing||document.activeElement!==$('bv'))$('bv').value=S.bm==='inf'?'':fmtN(num(S.bv[S.bm]),2);
   const m=Math.sqrt(c.bf)-1;
   $('bOut').innerHTML=`<span>Factor <b class="num">×${fmtN(c.bf,2)}</b></span><span>Corecție <b class="num">${fmtEV(c.eb)} EV</b></span><span>Diafragmă efectivă <b class="num">f/${fmtN(apN(S.nt)*Math.sqrt(c.bf),0)}</b></span><span>Mărire <b class="num">${fmtN(m,2)}×</b></span>`;
-  $('bNote').textContent={inf:'Focalizat la infinit sau departe: fără corecție.',delta:'Măsoară cât ai scos burduful față de poziția de infinit. Merge pentru orice obiectiv, inclusiv teleobiective.',ext:'De la planul diafragmei (obiective simetrice) până la geamul mat. Cu teleobiective folosește «Extra față de infinit».',mag:'Mărimea unui obiect pe geamul mat ÷ mărimea reală. O riglă în scenă ușurează lucrul.'}[S.bm]+(c.bf>1&&c.eb<0.17?' Sub ⅙ de treaptă se poate ignora.':'');
+  $('bNote').textContent=(S.bm==='ext'&&belOff()?`Măsoară burduful de la placheta obiectivului la geamul mat. Cu distanța de flanșă a obiectivului tău (${eqN(belLens().ffd)} mm), aplicația calculează extensia reală.`:{inf:'Focalizat la infinit sau departe: fără corecție.',delta:'Măsoară cât ai scos burduful față de poziția de infinit. Merge pentru orice obiectiv, inclusiv teleobiective.',ext:'De la planul diafragmei (obiective simetrice) până la geamul mat. Cu teleobiective folosește «Extra față de infinit».',mag:'Mărimea unui obiect pe geamul mat ÷ mărimea reală. O riglă în scenă ușurează lucrul.'}[S.bm])+(c.bf>1&&c.eb<0.17?' Sub ⅙ de treaptă se poate ignora.':'');
   /* filtros */
   $('sk3').hidden=!S.skip.fil;$('b3').classList.toggle('dim',S.skip.fil);
-  chips($('cfC'),CF.map(x=>[x[0],x[1],(x[3]?'≈':'')+fmtEV(x[2])]),S.cf,v=>{S.cf=v===S.cf?'0':v;unskip('fil')});
-  chips($('plC'),PL.map(x=>[x[0],x[1],fmtEV(x[2])]),S.pl,v=>{S.pl=v===S.pl?'0':v;unskip('fil')});
-  $('ndC').innerHTML=ND.map(([g,l])=>`<div class="small" style="margin:0 0 6px">${g}</div><div class="chips">`+l.map(([id,n,ev])=>`<button class="chip" aria-pressed="${S.nd.includes(id)}" data-v="${id}">${n}<small>${fmtEV(ev)}</small></button>`).join('')+'</div>').join('');
-  $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.v;S.nd=S.nd.includes(id)?S.nd.filter(x=>x!==id):[...S.nd,id];unskip('fil');render()};
+  const mine=EQ.fx.length>0&&!fxAll,keep=(k,id,cur)=>!mine||id==='0'||cur||EQ.fx.includes(k+':'+id);
+  chips($('cfC'),CF.filter(x=>keep('cf',x[0],x[0]===S.cf)).map(x=>[x[0],x[1],(x[3]?'≈':'')+fmtEV(x[2])]),S.cf,v=>{S.cf=v===S.cf?'0':v;unskip('fil')});
+  chips($('plC'),PL.filter(x=>keep('pl',x[0],x[0]===S.pl)).map(x=>[x[0],x[1],fmtEV(x[2])]),S.pl,v=>{S.pl=v===S.pl?'0':v;unskip('fil')});
+  $('fxAll').hidden=!EQ.fx.length;$('fxAll').textContent=fxAll?'Doar filtrele mele':'Vezi toate filtrele';
+  $('ndC').innerHTML=ND.map(([g,l])=>[g,l.filter(([id])=>keep('nd',id,S.nd.includes(id)))]).filter(([,l])=>l.length).map(([g,l])=>`<div class="small" style="margin:0 0 6px">${g}</div><div class="chips">`+l.map(([id,n,ev])=>`<button class="chip" aria-pressed="${S.nd.includes(id)}" data-v="${id}">${n}<small>${fmtEV(ev)}</small></button>`).join('')+'</div>').join('');
+  $('fxAll').onclick=()=>{fxAll=!fxAll;render()};
+$('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.v;S.nd=S.nd.includes(id)?S.nd.filter(x=>x!==id):[...S.nd,id];unskip('fil');render()};
   $('fOut').innerHTML=`<span><b class="num">${fmtEV(c.fev)} EV</b></span><span>Factor <b class="num">×${fmtN(2**c.fev,c.fev>6?0:1)}</b></span>`;
   /* resultado */
   $('rT').textContent=fmtT(c.tc);
@@ -1314,7 +1464,8 @@ function render(typing){
     if(S.cf!=='0'&&S.cf!=='ir')w.push(['În zori sau la apus filtrele roșii cer mai puțin, iar cele verzi mai mult.','i ex']);
   }
   if(f.s==='ir'&&(S.skip.fil||S.cf!=='ir'))w.push([f.id==='rir'?'Fără filtru IR, Rollei Infrared se comportă ca un film pancromatic de ISO 400.':'Fără filtru IR nu vei avea efectul infraroșu.','i ex']);
-  if(!S.skip.bel&&S.bm==='ext'&&num(S.bv.ext)<c.fl)w.push(['Extensia totală nu poate fi mai mică decât distanța focală: verifică valoarea.']);
+  if(!S.skip.bel&&S.bm==='ext'&&num(S.bv.ext)-belOff()<c.fl)w.push(['Extensia totală nu poate fi mai mică decât distanța focală: verifică valoarea.']);
+  {const C=eqCam(),bv=num(S.bv.ext);if(!S.skip.bel&&S.bm==='ext'&&C&&bv>0){if(C.mx&&bv>C.mx)w.push([`Burduful (${eqN(bv)} mm) depășește maximul camerei tale ${eqCn(C)} (${eqN(C.mx)} mm).`]);else if(C.mn&&bv<C.mn)w.push([`Burduful (${eqN(bv)} mm) nu ajunge la minimul camerei tale ${eqCn(C)} (${eqN(C.mn)} mm).`])}}
   if(S.mode==='e'&&!isFinite(num(S.ev)))w.push(['Scrie un EV valid.']);
   $('rWarn').innerHTML=w.map(x=>`<li class="${x[1]||''}">${x[0]}</li>`).join('');
   const kb=S.nt-S.nt%3,kl=[];for(let k=Math.max(0,kb-12);k<=Math.min(57,kb+15);k+=3)kl.push(k);if(!kl.includes(S.nt)){kl.push(S.nt);kl.sort((a,b)=>a-b)}
@@ -1463,11 +1614,11 @@ const RESET={
   0:()=>{S.fmt='all';S.kind='all';S.cIso=DEF.cIso;S.cP=DEF.cP;S.film='';setFilm(DEF.film);S.place='';S.loc=null;S.shot=null},
   1:()=>{Object.assign(S,{mode:'t',tm:DEF.tm,nm:DEF.nm,nt:DEF.nt,ev:DEF.ev,evref:DEF.evref});S.mIso=null},
   2:()=>{S.z=Object.assign({},DEF.z);S.skip.zon=false;ZI=null;zPt=null;zHi=null;zView='z';zTapM='p';zBefore=false},
-  3:()=>{S.bm=DEF.bm;S.fl=DEF.fl;S.bv=Object.assign({},DEF.bv);S.skip.bel=false},
+  3:()=>{S.bm=DEF.bm;S.fl=DEF.fl;S.lens=null;S.bv=Object.assign({},DEF.bv);S.skip.bel=false},
   4:()=>{S.cf='0';S.pl='0';S.nd=[];S.oev=0;S.skip.fil=false}
 };
 let undo=null,toastId=0;
-function toast(msg,u=true){$('toastT').textContent=msg;$('toastU').hidden=!u;$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>{$('toast').hidden=true;undo=null},7000)}
+function toast(msg,u=true){if(!u)undoX=null;$('toastT').textContent=msg;$('toastU').hidden=!u;$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>{$('toast').hidden=true;undo=null;undoX=null},7000)}
 function clearSteps(list,msg){
   undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};
   list.forEach(i=>RESET[i]());
@@ -1475,7 +1626,7 @@ function clearSteps(list,msg){
 }
 document.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{const l=b.dataset.clr.split(',').map(Number);clearSteps(l,'Opțiuni pentru '+STEPS[S.step].toLowerCase()+' șterse.')});
 $('clrAll').onclick=()=>{clearSteps([0,1,2,3,4],'Totul a fost șters. Favoritele și caietul au fost păstrate.');S.seen=[0];S.hold=1;S.note='';render()};
-$('toastU').onclick=()=>{if(!undo)return;const keep=S.step;S=Object.assign({},DEF,JSON.parse(undo.s));S.step=keep;ZI=undo.zi;zPt=undo.pt;zHi=undo.hi;undo=null;$('toast').hidden=true;build();render()};
+$('toastU').onclick=()=>{if(undoX){const f=undoX;undoX=null;$('toast').hidden=true;f();return}if(!undo)return;const keep=S.step;S=Object.assign({},DEF,JSON.parse(undo.s));S.step=keep;ZI=undo.zi;zPt=undo.pt;zHi=undo.hi;undo=null;$('toast').hidden=true;build();render()};
 
 /* Revelado: tiempos de las fichas de cada fabricante, 20 °C. [nombre, tanque, bandeja] */
 const DEV={
@@ -1585,6 +1736,7 @@ function fichaTxt(c,di,code){
   const f=c.f,d=new Date(),L=[];
   const sh=shotTs();L.push(`*Caseta ${S.hold} · Placă ${code||nextCode()}* · ${sh?fmtDT(sh):fmtDT(d.getTime())+' (ora fișei)'}`);
   const lp=locTxt();if(lp)L.push('Loc: '+lp);
+  {const C=eqCam(),Lo=belLens();if(C||Lo)L.push(`Echipament: ${[C?eqCn(C):'',Lo?eqN(Lo.f)+' mm '+eqLn(Lo):''].filter(Boolean).join(' · ')}`)}
   L.push(`Film: ${fname(f)} (EI ${fmtN(num(S.iso),1)}${Math.abs(lg(boxIso(f)/num(S.iso)))>0.05?` · ISO ${fmtN(boxIso(f),1)}`:''})`);
   if(c.zev)L.push(`Măsurare: ${zRdTxt()} (exponometru la ISO ${fmtN(mIsoV(),1)}) · expunere la f/${apL(S.nt)}`);
   else L.push(`Măsurare: ${S.mode==='t'?S.tm.replace(/^(1\/\d+)$/,'$1 s')+' la f/'+apL(S.nm):'EV '+fmtN(num(S.ev),1)} → expunere f/${apL(S.nt)}`);
@@ -2368,7 +2520,7 @@ window.addEventListener('resize',()=>isoSync());
 $('isoD').addEventListener('keydown',e=>{if(isoLocked())return;const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+k)});
 function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dialDraw(id)});gaugeDraw()}
 const setLook=v=>{S.look='ana';document.documentElement.classList.add('ana');save();anaSync();isoSync()};
-const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)(window.gfLeave||(x=>location.replace(LANGF[x])))(l)};
+const setLang=l=>{if(!LANGF[l])return;S.lang=l;save();try{sessionStorage.setItem('gf.nohome','1')}catch(e){}[...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));if(l!==LANG)(window.gfLeave||(x=>location.replace(LANGF[x])))(l)};
 $('langSeg').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)};
 const LVN={b:'Explicații deschise și videoclipuri de ajutor pe fiecare ecran.',i:'Explicații în text, fără videoclipuri.',p:'Doar comenzi și avertizări esențiale. «?» de sus arată explicațiile.'};
 const setLv=(v,init)=>{S.lvl=v;const r=document.documentElement;['b','i','p'].forEach(k=>r.classList.toggle('lv-'+k,k===v));
@@ -2426,10 +2578,146 @@ setRed(!!S.red);
 if(LANG!=='es')S.lang=LANG;else if(!S.lang){const nl=(navigator.language||'es').toLowerCase();S.lang=!FRESH?'es':/^ro/.test(nl)?'ro':/^(es|ca|gl|eu)\b/.test(nl)?'es':'în'}
 if(S.lang&&S.lang!==LANG&&LANGF[S.lang]){save();location.replace(LANGF[S.lang])}
 [...$('langSeg').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+/* ---------- Inicio ---------- */
+function homeRender(){
+  const C=eqCam(),ls=eqSesL(),empty=!EQ.c.length&&!EQ.l.length;
+  $('homeV').textContent='v'+APPV;
+  $('hSes').innerHTML=empty?`<b>Încă fără echipament</b>Configurează-ți camerele și obiectivele o singură dată: vizorul și expunerea le vor folosi mereu.`
+    :`<b>${esc(C?eqCn(C):'Nicio cameră aleasă pentru azi')}</b>${ls.length?esc(ls.map(l=>eqN(l.f)+' mm').join(' · ')):'Niciun obiectiv ales pentru azi'}`;
+  $('hEq').classList.toggle('pri',empty);
+}
+function homeOpen(){homeRender();$('home').hidden=false;$('home').scrollTop=0}
+function homeClose(){$('home').hidden=true}
+$('hExp').onclick=()=>{homeClose();render()};
+$('hEq').onclick=()=>eqOpen();
+$('hVis').onclick=()=>{save();eqSave();location.href='visor/'};
+$('homeBtn').onclick=()=>homeOpen();
+
+/* ---------- Mi equipo ---------- */
+function eqOpen(){eqRender();$('eqS').hidden=false;$('eqB').scrollTop=0}
+function eqClose(){$('eqS').hidden=true;homeRender();render()}
+function eqRender(){
+  const sc=EQ.ses.c;let h=`<p class="eqnote">Se salvează pe acest telefon. Vizorul și expunerea folosesc același echipament; marchează cu «Azi» ce iei în sesiune.</p>`;
+  h+=`<div class="eqh">Camere</div>`;
+  h+=EQ.c.length?EQ.c.map(c=>`<div class="eqi"><div class="nm"><b>${esc(eqCn(c))}</b><small>${esc(eqCSub(c))}</small></div><button type="button" class="tg" data-eq="cses" data-id="${esc(c.id)}" aria-pressed="${sc===c.id}">Azi</button><button type="button" class="ib2" data-eq="cedit" data-id="${esc(c.id)}" aria-label="${'Editează'} ${esc(eqCn(c))}">${EQI.edit}</button><button type="button" class="ib2" data-eq="cdel" data-id="${esc(c.id)}" aria-label="${'Elimină'} ${esc(eqCn(c))}">${EQI.del}</button></div>`).join('')
+    :`<p class="eqnote">Încă nicio cameră.</p>`;
+  h+=`<button type="button" class="eqadd" data-eq="cadd">+ Adaugă o cameră</button>`;
+  h+=`<div class="eqh">Obiective</div>`;
+  const ls=EQ.l.slice().sort((a,b)=>a.f-b.f);
+  h+=ls.length?ls.map(l=>`<div class="eqi"><div class="nm"><b>${esc(eqN(l.f)+' mm · '+eqLn(l))}</b><small>${esc(eqLSub(l,1))}</small></div><button type="button" class="tg" data-eq="lses" data-id="${esc(l.id)}" aria-pressed="${EQ.ses.l.includes(l.id)}">Azi</button><button type="button" class="ib2" data-eq="ledit" data-id="${esc(l.id)}" aria-label="${'Editează'} ${esc(eqLn(l))}">${EQI.edit}</button><button type="button" class="ib2" data-eq="ldel" data-id="${esc(l.id)}" aria-label="${'Elimină'} ${esc(eqLn(l))}">${EQI.del}</button></div>`).join('')
+    :`<p class="eqnote">Încă niciun obiectiv.</p>`;
+  h+=`<button type="button" class="eqadd" data-eq="ladd">+ Adaugă un obiectiv</button>`;
+  h+=`<div class="eqh">Filtrele pe care le ai</div><p class="eqnote">La Corecții apar doar acestea, cu opțiunea de a le vedea pe toate.</p>`;
+  const fch=(k,n)=>`<button type="button" class="chip" data-eq="fx" data-k="${k}" aria-pressed="${eqHas(k)}">${esc(n)}</button>`;
+  h+=`<div class="fld"><span class="lab">Contrast A/N</span><div class="eqchips">${CF.filter(x=>x[0]!=='0').map(x=>fch('cf:'+x[0],x[1])).join('')}</div></div>`;
+  h+=`<div class="fld"><span class="lab">Polarizator</span><div class="eqchips">${PL.filter(x=>x[0]!=='0').map(x=>fch('pl:'+x[0],x[1])).join('')}</div></div>`;
+  h+=ND.map(([g,a])=>`<div class="fld"><span class="lab">${esc(g)}</span><div class="eqchips">${a.map(x=>fch('nd:'+x[0],x[1])).join('')}</div></div>`).join('');
+  h+=`<div class="eqh">Exponometru</div><p class="eqnote">Dacă alegi un EI în afara acestui interval, aplicația pune ISO-ul exponometrului la limita lui și corectează citirea.</p>`;
+  const iso=v=>`<option value="">—</option>`+ISOS.map(x=>`<option value="${x}"${+v===x?' selected':''}>${fmtN(x,1)}</option>`).join('');
+  h+=`<div class="eqfg"><label class="fld"><span>ISO minim</span><span class="sel"><select id="mtMin" class="num">${iso(EQ.mt.min)}</select></span></label><label class="fld"><span>ISO maxim</span><span class="sel"><select id="mtMax" class="num">${iso(EQ.mt.max)}</select></span></label></div>`;
+  $('eqB').innerHTML=h;
+  $('mtMin').onchange=e=>{EQ.mt.min=+e.target.value||null;eqSave()};
+  $('mtMax').onchange=e=>{EQ.mt.max=+e.target.value||null;eqSave()};
+}
+$('eqB').onclick=e=>{
+  const b=e.target.closest('[data-eq]');if(!b)return;const a=b.dataset.eq,id=b.dataset.id;
+  if(a==='cses'){eqSetCam(EQ.ses.c===id?null:id);eqSave();eqRender()}
+  else if(a==='lses'){const i=EQ.ses.l.indexOf(id);if(i<0)EQ.ses.l.push(id);else EQ.ses.l.splice(i,1);eqSave();eqRender()}
+  else if(a==='cadd')eqPick('c');
+  else if(a==='ladd')eqPick('l');
+  else if(a==='cedit')eqForm('c',id);
+  else if(a==='ledit')eqForm('l',id);
+  else if(a==='cdel'||a==='ldel'){
+    const k=a[0],it=k==='c'?eqC(id):eqL(id);if(!it)return;const snap=JSON.stringify(EQ);
+    if(k==='c'){EQ.c=EQ.c.filter(x=>x.id!==id);if(EQ.ses.c===id)EQ.ses.c=null}
+    else{EQ.l=EQ.l.filter(x=>x.id!==id);EQ.ses.l=EQ.ses.l.filter(x=>x!==id);if(EQ.ses.lid===id)EQ.ses.lid=null;if(S.lens===id){S.lens=null;save()}}
+    eqSave();eqRender();undo=null;undoX=()=>{EQ=eqNorm(JSON.parse(snap));eqSave();eqRender()};toast(`Eliminat: ${k==='c'?eqCn(it):eqLn(it)}.`);
+  }
+  else if(a==='fx'){const k=b.dataset.k,i=EQ.fx.indexOf(k);if(i<0)EQ.fx.push(k);else EQ.fx.splice(i,1);b.setAttribute('aria-pressed',i<0);eqSave()}
+};
+$('eqX').onclick=eqClose;
+
+/* ---------- catálogo ---------- */
+let eqPK='l';
+function eqPick(k){eqPK=k;$('eqPT').textContent=k==='c'?'Adaugă o cameră':'Adaugă un obiectiv';$('eqPQ').value='';eqPList('');$('eqP').hidden=false;$('eqPL').scrollTop=0}
+function eqPList(q){
+  q=eqSlug(q).replace(/-/g,' ').trim();const has=k=>q.split(' ').every(w=>k.includes(w));
+  const db=eqPK==='c'?CDB:LDB,own=eqPK==='c'?EQ.c:EQ.l;let h='',g='';
+  for(const x of db){
+    const key=eqSlug(eqPK==='c'?x.b+' '+x.m+' '+x.fmt:x.b+' '+x.s+' '+x.f+' '+x.f+'mm').replace(/-/g,' ');if(q&&!has(key))continue;
+    const grp=eqPK==='c'?x.b:x.b+' '+x.s;if(grp!==g){g=grp;h+=`<div class="fsg">${esc(grp)}</div>`}
+    const on=own.some(o=>o.id===x.id),nm=eqPK==='c'?x.m:eqN(x.f)+' mm'+(x.ap?' f/'+eqN(x.ap):''),sub=eqPK==='c'?eqCSub(x)+(x.nt?' · '+x.nt:''):eqLSub(x);
+    h+=`<button type="button" class="fso${on?' on':''}" data-id="${esc(x.id)}"><span class="fn"><b>${esc(nm)}</b><small>${esc(sub)}</small><span class="fsrc">${esc(CAT_SRC[x.src]||'')}</span></span><span class="fi">${on?'✓':'+'}</span></button>`;
+  }
+  h+=`<div class="fsg">${eqPK==='c'?'Altă cameră':'Alt obiectiv'}</div><button type="button" class="fso" data-id="__nuevo"><span class="fn"><b>Adaugă manual</b><small>${eqPK==='c'?'Format și burduf minim și maxim':'Focală, cerc de imagine și distanță de flanșă'}</small></span><span class="fi">+</span></button>`;
+  $('eqPL').innerHTML=h;
+}
+$('eqPQ').oninput=e=>eqPList(e.target.value);
+$('eqPL').onclick=e=>{
+  const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;
+  if(id==='__nuevo'){$('eqP').hidden=true;eqForm(eqPK,null);return}
+  const db=eqPK==='c'?CDB:LDB,x=db.find(o=>o.id===id);if(!x)return;
+  if(eqPK==='c'){if(!eqC(id))EQ.c.push(Object.assign({},x));if(!EQ.ses.c)eqSetCam(id)}
+  else{if(!eqL(id))EQ.l.push(Object.assign({},x));if(!EQ.ses.l.includes(id))EQ.ses.l.push(id)}
+  eqSave();$('eqP').hidden=true;eqRender();toast(`Adăugat: ${eqPK==='c'?eqCn(x):eqN(x.f)+' mm '+eqLn(x)}.`,false);
+};
+$('eqPX').onclick=()=>{$('eqP').hidden=true};
+
+/* ---------- ficha a mano ---------- */
+const EQFL=[['b','Marcă','text'],['s','Serie sau model','text'],['f','Focală (mm)','n'],['ap','Deschidere maximă (f/)','n'],['ic','Cerc de imagine Ø la f/22 (mm)','n'],['ffd','Distanță de flanșă la infinit (mm)','n']];
+const EQFC=[['b','Marcă','text'],['m','Model','text'],['fmt','Format','fmt'],['mn','Burduf minim (mm)','n'],['mx','Burduf maxim (mm)','n'],['r','Ridicare față (mm)','n'],['d','Coborâre față (mm)','n'],['sl','Deplasare laterală la stânga (mm)','n'],['sr','Deplasare laterală la dreapta (mm)','n']];
+let eqFK=null;
+function eqForm(k,id){
+  const it=id?(k==='c'?eqC(id):eqL(id)):null;eqFK={k,id};const F=k==='c'?EQFC:EQFL;
+  $('eqFT').textContent=k==='c'?(it?'Editează camera':'Adaugă o cameră'):(it?'Editează obiectivul':'Adaugă un obiectiv');
+  let h=k==='l'?`<p class="eqnote">Distanța de flanșă este distanța de la placheta obiectivului la film, cu focalizarea la infinit. La obiectivele normale coincide cu focala; la teleobiective este mai mică.</p>`:`<p class="eqnote">Burduful se măsoară de la placheta obiectivului la film.</p>`;
+  h+=`<div class="eqfg">`+F.map(([f,n,t])=>{const v=it&&it[f]!=null?it[f]:'';
+    if(t==='fmt')return `<label class="fld"><span>${esc(n)}</span><span class="sel"><select id="eqf_${f}">${Object.keys(FMTN).map(x=>`<option value="${x}"${(v||'4x5')===x?' selected':''}>${FMTN[x]}</option>`).join('')}</select></span></label>`;
+    return `<label class="fld"><span>${esc(n)}</span><input class="in${t==='n'?' num':''}" id="eqf_${f}" ${t==='n'?'inputmode="decimal"':''} value="${esc(t==='n'&&v!==''?fmtN(+v,2):String(v))}"></label>`}).join('')+`</div>`;
+  h+=`<p class="eqnote" id="eqFM" role="alert"></p><div class="eqfoot"><button type="button" id="eqFC">Renunță</button><button type="button" class="pri" id="eqFS">Salvează</button></div>`;
+  $('eqFB').innerHTML=h;$('eqF').hidden=false;
+  $('eqFC').onclick=()=>{$('eqF').hidden=true};
+  $('eqFS').onclick=eqFormSave;
+}
+function eqFormSave(){
+  const {k,id}=eqFK,F=k==='c'?EQFC:EQFL,o={};
+  for(const [f,,t] of F){const v=$('eqf_'+f).value.trim();o[f]=t==='n'?(v===''?null:num(v)):v}
+  for(const f of Object.keys(o))if(typeof o[f]==='number'&&!(o[f]>=0))o[f]=null;
+  if(k==='l'&&!(o.f>0)){$('eqFM').textContent='Lipsește focala.';return}
+  if(k==='c'&&o.mn&&o.mx&&o.mx<=o.mn){$('eqFM').textContent='Burduful maxim trebuie să fie mai mare decât cel minim.';return}
+  const list=k==='c'?EQ.c:EQ.l,old=id?list.find(x=>x.id===id):null;
+  if(old)Object.assign(old,o,{src:old.src==='u'?'u':old.src});
+  else{const nid='u'+Date.now().toString(36);list.push(Object.assign({id:nid,src:'u'},o));if(k==='c'){if(!EQ.ses.c)eqSetCam(nid)}else EQ.ses.l.push(nid)}
+  eqSave();$('eqF').hidden=true;eqRender();
+}
+$('eqFX').onclick=()=>{$('eqF').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('eqF').hidden)$('eqF').hidden=true;else if(!$('eqP').hidden)$('eqP').hidden=true;else if(!$('eqS').hidden)eqClose()});
+
+/* ---------- toma que llega del visor ---------- */
+const VMODE={y8:'8',o21:'21',r25:'25',g11:'11',pan:'0'};
+function tomaApply(){
+  let t=null;try{t=JSON.parse(localStorage.getItem('gf.toma')||'null')}catch(e){}
+  try{localStorage.removeItem('gf.toma')}catch(e){}
+  if(!t||!(Date.now()-t.t<6*3600e3))return false;
+  const snap=JSON.stringify(S),parts=[];
+  if(t.fmt&&FMTN[t.fmt]&&t.fmt!=='otro'){S.fmt=t.fmt;parts.push(FMTN[t.fmt])}
+  if(t.f>0){S.fl=+t.f;S.lens=t.lens&&eqL(t.lens)?t.lens:null;parts.push(eqN(t.f)+' mm')}
+  if(t.inf){S.bm='inf'}else if(t.draw>0){S.bm='ext';S.bv.ext=Math.round(t.draw);parts.push('burduf '+eqN(Math.round(t.draw))+' mm')}
+  S.skip.bel=false;
+  if(t.mode&&VMODE[t.mode]!=null){S.cf=VMODE[t.mode];S.skip.fil=false;if(S.cf!=='0')parts.push('filtru '+S.cf)}
+  save();build();
+  undoX=null;undo={s:snap,zi:ZI,pt:zPt,hi:zHi};toast('Din vizor: '+parts.join(' · ')+'.');
+  return true;
+}
+
 $('verT').textContent='v'+APPV;setLv(S.lvl,true);setLook("ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
 if(S.step===REV)S.step=LAST;
 document.querySelectorAll('.scr').forEach(s=>s.hidden=+s.dataset.s!==S.step);
 render();
+/* Al abrir: Inicio, salvo al volver del visor con una toma o tras cambiar de idioma */
+(function(){let nh=false;try{nh=sessionStorage.getItem('gf.nohome')==='1';sessionStorage.removeItem('gf.nohome')}catch(e){}
+  if(location.hash==='#toma'){try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}if(tomaApply()){render();return}}
+  if(!nh)homeOpen()})();
 {const r=sessionStorage.getItem('expgf.rest');if(r!=null){sessionStorage.removeItem('expgf.rest');let prev=null;try{prev=localStorage.getItem(LS+'.antes')}catch(e){}if(prev)undo={s:prev,zi:ZI,pt:zPt,hi:zHi};toast(`Copie restaurată. Casete în caiet: ${S.log.length}.`,!!prev)}}
 
 /* Botón atrás de Android con la app instalada: cierra el vídeo o los ajustes, o vuelve un paso.
@@ -2444,11 +2732,15 @@ render();
   addEventListener('popstate',()=>{
     trapped=false;
     if(leaving){const l=leaving;leaving=null;location.replace(LANGF[l]);return}
+    if(!$('eqF').hidden){$('eqF').hidden=true;trap();return}
+    if(!$('eqP').hidden){$('eqP').hidden=true;trap();return}
+    if(!$('eqS').hidden){eqClose();trap();return}
     if(!$('vSh').hidden){vClose();trap();return}
     if(!$('fSh').hidden){fClose();trap();return}
     if(!$('vov').hidden){vidClose();trap();return}
     if(!$('setP').hidden){setOpen(false);trap();return}
-    if(S.step>0){go(S.step-1);trap();return}
+    if(S.step>0&&$('home').hidden){go(S.step-1);trap();return}
+    if($('home').hidden){homeOpen();trap();return}
     toast('Apasă înapoi încă o dată ca să ieși',false);
   });
   window.gfLeave=l=>{if(trapped){leaving=l;history.back()}else location.replace(LANGF[l])};
