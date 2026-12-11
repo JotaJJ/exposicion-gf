@@ -198,7 +198,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 
 <script>
 {
-const VER='15';
+const VER='16';
 const $=s=>document.querySelector(s);
 const nf=(x,d=0)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const n1=x=>nf(x,x%1?1:0);
@@ -284,6 +284,8 @@ if(Array.isArray(S.lenses)){
 }
 if(!S.own||!Array.isArray(S.own.l)||!Array.isArray(S.own.c))S.own={l:[],c:[]};
 if(!S.ses||!Array.isArray(S.ses.l))S.ses={c:null,l:[]};
+// Al abrir, el marco siempre sale centrado (sin subida ni desplazamiento)
+S.rise=0;S.shift=0;
 if('thirds' in S){if(S.thirds===false)S.grid='none';delete S.thirds}
 if(!FMT[S.fmt])S.fmt='4x5';
 if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
