@@ -309,7 +309,6 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
   <div id="modeT" class="grid2">
     <label class="fld"><span>Tiempo que marca</span><span class="sel"><select id="tm" class="num"></select></span></label>
     <label class="fld"><span>a diafragma</span><span class="sel"><select id="nm" class="num"></select></span></label>
-    <div class="evmini" id="evMini" role="status"></div>
   </div>
   <div id="modeE" class="grid2" hidden>
     <label class="fld"><span>EV medido</span><input class="in num" id="ev" inputmode="decimal" value="10"></label>
@@ -876,12 +875,6 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 /* Rodillo de ISO: se ven el valor elegido, el anterior y el siguiente */
 .isof>span{display:block}
 .isodw{position:relative;margin-top:2px}
-#modeT{position:relative}
-.evmini{grid-column:1/-1;justify-self:center;min-width:60px;height:44px;padding:0 9px;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:#0c0b09;box-shadow:inset 0 1px 4px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.evmini i{font:600 9px/1 Jost,sans-serif;font-style:normal;letter-spacing:.14em;color:var(--dim)}
-.evmini b{font:500 min(calc(19px*var(--fs)),23px)/1 Oswald,sans-serif;color:var(--acc);white-space:nowrap}
-.ana #evMini{position:absolute;left:50%;transform:translateX(-50%);margin:0}
-.evmini.sm{min-width:42px;padding:0 4px}.evmini.sm b{font-size:16px}.evmini.sm i{font-size:8px}
 #mMeter.mT #evG,#mMeter.mT #evL{display:none!important}
 .isonotes{margin:10px 0 22px}.isonotes p{margin:0}.isonotes p+p{margin-top:8px}
 .isolk{position:absolute;top:6px;right:6px;z-index:2;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--dim);padding:0}
@@ -1329,7 +1322,6 @@ function render(typing){
   if(!T.on)showClock(c.tc);
   zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
-  evMini();
   isoSync();isoLkRender();bkRender();
   $('zRd').open=true;
   save();
@@ -2326,17 +2318,6 @@ function evNow(){
   if(S.mode==='e'){const v=num(S.ev);return isFinite(v)?{ev:v,ref:S.evref==='100'?'ISO 100':'ISO '+fmtN(mIsoV(),1)}:null}
   const t=(TL.find(x=>x[0]===S.tm)||[])[1],N=2**(S.nm/6);return t?{ev:Math.log2(N*N/t),ref:'ISO '+fmtN(mIsoV(),1)}:null;
 }
-/* Ventanita del EV entre las dos ruedas (Tiempo y diafragma) */
-function evMini(){const el=$('evMini');if(!el)return;const v=S.mode==='t'?evNow():null;
-  el.innerHTML=`<i>EV</i><b>${v?evThird(v.ev):'—'}</b>`;el.setAttribute('aria-label',v?`EV ${evThird(v.ev)} a ${v.ref}`:'EV');el.title=v?`EV ${evThird(v.ev)} · ${v.ref}`:'';evMiniPos()}
-function evMiniPos(){const el=$('evMini'),m=$('modeT');if(!el||!m||S.look!=='ana'||m.hidden)return;const b=m.querySelectorAll('.dialw .dbtn button');if(b.length<4)return;
-  /* entre el «+» de la primera rueda y el «−» de la segunda; si no cabe, más estrecha y, si aun así no cabe, debajo */
-  const r0=m.getBoundingClientRect(),a=b[1].getBoundingClientRect(),c=b[2].getBoundingClientRect();
-  el.classList.remove('sm');m.style.paddingBottom='';let gap=c.left-a.right;
-  if(gap<el.offsetWidth+12){el.classList.add('sm');}
-  if(gap>=el.offsetWidth+8)el.style.top=(a.top-r0.top+(a.height-el.offsetHeight)/2)+'px';
-  else{el.style.top=(Math.max(a.bottom,c.bottom)-r0.top+8)+'px';m.style.paddingBottom=(el.offsetHeight+10)+'px'}}
-addEventListener('resize',evMiniPos);
 function evThird(e){const r=Math.round(e*3)/3,w=Math.trunc(r),f=Math.round(Math.abs(r-w)*3);return (r<0&&w===0?'−':'')+(w<0?'−'+Math.abs(w):w)+(f===1?'⅓':f===2?'⅔':'')}
 function gaugeDraw(){
   const el=$('evG');if(!el)return;const v=evNow();

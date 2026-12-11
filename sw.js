@@ -1,7 +1,7 @@
 /* Exposición GF (español, rumano e inglés): copia local para usarla sin conexión.
    La página se pide primero a la red (así recibe las actualizaciones) y, sin cobertura, sale de la copia guardada.
    Las fuentes se guardan la primera vez que se abren con conexión. */
-const V='expgf-v22';
+const V='expgf-v23';
 const CORE=['./','./index.html','./ro.html','./en.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
