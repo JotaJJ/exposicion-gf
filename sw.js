@@ -4,12 +4,10 @@
 const V='expgf-v21';
 const CORE=['./','./index.html','./ro.html','./en.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('expgf-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
-  /* el visor (carpeta visor/) tiene su propia copia sin conexión: aquí no se toca */
-  if(u.origin===location.origin&&/\/visor(\/|$)/.test(u.pathname))return;
   if(r.mode==='navigate'){
     const pg=/ro\.html$/.test(u.pathname)?'./ro.html':/en\.html$/.test(u.pathname)?'./en.html':'./index.html';
     e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(pg,cp))}return res}).catch(()=>caches.match(pg)));
