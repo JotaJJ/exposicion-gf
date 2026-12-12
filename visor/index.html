@@ -195,7 +195,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 <div class="sheet" id="shots"><div class="card">
 <h2>Encuadre capturado</h2>
 <img id="shotimg" alt="Encuadre capturado con sus datos">
-<p class="info">Aquí no se ha podido guardar. En la versión publicada en tu web, este botón comparte la imagen (WhatsApp, Galería…).</p>
+<p class="info">No se ha podido guardar la imagen en este dispositivo.</p>
 <button class="big pri" data-a="close">Cerrar</button>
 </div></div>
 
@@ -576,7 +576,7 @@ function eqRead(){try{return JSON.parse(localStorage.getItem(EQK)||'null')}catch
 function eqWrite(){const q=eqRead()||{};const o={v:1,c:S.own.c,l:S.own.l,fx:Array.isArray(q.fx)?q.fx:[],mt:q.mt&&typeof q.mt==='object'?q.mt:{},ses:{c:S.ses.c||null,l:S.ses.l.slice(),lid:S.lid||null}};try{localStorage.setItem(EQK,JSON.stringify(o))}catch(e){}}
 const DBX={db:null,uid:null,ready:false,synced:{},st:0};
 const save=()=>{store.set('s',S);eqWrite();syncDb()};
-function saveInfo(){return DBX.ready?'Se guarda en tu cuenta de Claude: lo verás igual en otros dispositivos.':inFrame?'Se guarda en este dispositivo.':'Se guarda en este móvil, también sin conexión.'}
+function saveInfo(){return DBX.ready?'Se guarda en tu cuenta: lo verás igual en otros dispositivos.':inFrame?'Se guarda en este dispositivo.':'Se guarda en este móvil, también sin conexión.'}
 function dbCol(){return DBX.db.collection('data/users/'+DBX.uid+'/lists/equipo')}
 function dbSesDoc(){return DBX.db.collection('data/users/'+DBX.uid).doc('sesion')}
 const quiet=p=>{try{Promise.resolve(p).catch(()=>{})}catch(e){}};
@@ -881,7 +881,7 @@ const PANELS={
     +'<div class="lbl">Rejilla</div><div class="row">'+GRIDS.map(([k,n])=>chip(S.grid===k,n,'grid',k)).join('')+'</div>'
     +(S.grid==='n'?'<div class="inl" style="margin-top:8px"><label>Divisiones <input type="number" id="gn" min="2" max="12" value="'+(S.gn|0||4)+'"></label></div>':'')
     +'<div class="lbl">Ayudas</div><div class="row">'+[['level','Nivel'],['mask','Oscurecer fuera'],['ic','Círculo de imagen'],['gg','Vidrio esmerilado'],['neg','Negativo']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
-    +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">El nivel necesita el sensor de movimiento del móvil, que aquí no llega. En la web publicada sí funciona.</p>':'')
+    +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">El nivel necesita el sensor de movimiento del móvil, que aquí no llega.</p>':'')
     +'<p class="info">Nivel: la línea marca el horizonte real y se pone verde con el móvil nivelado; ↔ es la inclinación lateral y ▲▼ hacia dónde apunta la cámara.</p>'
     +'<p class="info">Filtros y papel se simulan mezclando los canales de color del móvil: sirven para prever tonos, no son exactos. «Vidrio esmerilado» gira la imagen 180°, como se ve en el respaldo.</p>',
   enf:()=>{const C=cam();return '<div class="lbl">Distancia de enfoque: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distancia de enfoque">'
@@ -970,7 +970,7 @@ function openStart(msg){
   const empty=!S.own.l.length&&!S.own.c.length;
   $('#bses').classList.toggle('pri',empty);
   $('#blive').classList.toggle('pri',!inFrame&&!empty);$('#bcap').classList.toggle('pri',inFrame&&!empty);
-  $('#snote').textContent=inFrame?'Estás dentro de la app de Claude, que no deja usar la cámara en directo: haz una foto y el visor dibuja el marco encima. Publicado en tu web funciona en directo.':'La primera vez el navegador te pedirá permiso para usar la cámara. Versión '+VER+'.';
+  $('#snote').textContent=inFrame?'Aquí no se puede usar la cámara en directo: haz una foto y el visor dibuja el marco encima.':'La primera vez el navegador te pedirá permiso para usar la cámara. Versión '+VER+'.';
   openSheet('start');
 }
 function renderSes(){
@@ -1086,7 +1086,7 @@ function diagHTML(){
   const f={environment:'trasera',user:'delantera'};
   return '<div class="det"><b>Lo que da Chrome en este móvil</b>'+(d.model?'<br>Modelo: '+esc(d.model):'')
     +d.cams.map(c=>'<br>'+c.n+' · '+esc(c.label)+(c.err?' · no se abre ('+esc(c.err)+')':(c.facing?' · '+esc(f[c.facing]||c.facing):'')+(c.max?' · máx. '+esc(c.max):'')+' · '+(c.zoom?'zoom '+esc(c.zoom):'sin zoom'))).join('')
-    +'</div><p class="info">Mándame una captura de esta lista y te digo si hay forma de llegar al gran angular.</p>';
+    +'</div>';
 }
 function freeze(on){
   const s=T.src;if(!s||s.kind!=='live')return;
@@ -1119,7 +1119,7 @@ async function startLive(id){
     openSheet('');ui();refresh();T.raf=requestAnimationFrame(loop);
   }catch(e){
     if(T.src&&T.src.kind==='live')T.src=null;ui();refresh();
-    openStart('La cámara en directo no está disponible aquí'+(inFrame?' (la app de Claude la bloquea)':'')+'. Usa «Hacer una foto» o «Elegir foto de la galería».');
+    openStart('La cámara en directo no está disponible aquí. Usa «Hacer una foto» o «Elegir foto de la galería».');
   }
 }
 function exif(buf){

@@ -2100,7 +2100,7 @@ $('geoB').onclick=()=>{
   const fail=m=>{delete g.dataset.busy;if(zGps){S.loc=Object.assign({},zGps,{src:'foto'});render();g.textContent=m+' Using the photo’s coordinates.'}else g.textContent=m+' Type the place by hand.'};
   if(!navigator.geolocation){fail('This browser does not provide location.');return}
   g.dataset.busy=1;g.textContent='Finding location…';
-  try{navigator.geolocation.getCurrentPosition(p=>{delete g.dataset.busy;S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps'};render()},e=>fail(e.code===1?'No location permission (not allowed inside Claude; in the installed app, accept the permission).':'Could not get the location.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail('No location permission.')}
+  try{navigator.geolocation.getCurrentPosition(p=>{delete g.dataset.busy;S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps'};render()},e=>fail(e.code===1?'No location permission: turn it on in your browser or phone settings.':'Could not get the location.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail('No location permission.')}
 };
 /* Coordenadas GPS guardadas dentro de la foto (EXIF de JPEG) */
 function exifGPS(buf){

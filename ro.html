@@ -2100,7 +2100,7 @@ $('geoB').onclick=()=>{
   const fail=m=>{delete g.dataset.busy;if(zGps){S.loc=Object.assign({},zGps,{src:'foto'});render();g.textContent=m+' Folosesc coordonatele fotografiei.'}else g.textContent=m+' Scrie locul manual.'};
   if(!navigator.geolocation){fail('Acest browser nu oferă locația.');return}
   g.dataset.busy=1;g.textContent='Se caută locația…';
-  try{navigator.geolocation.getCurrentPosition(p=>{delete g.dataset.busy;S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps'};render()},e=>fail(e.code===1?'Fără permisiune de localizare (în Claude nu este permisă; în aplicația instalată, acceptă permisiunea).':'Nu s-a putut obține locația.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail('Fără permisiune de localizare.')}
+  try{navigator.geolocation.getCurrentPosition(p=>{delete g.dataset.busy;S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps'};render()},e=>fail(e.code===1?'Fără permisiune de localizare: activeaz-o în setările browserului sau ale telefonului.':'Nu s-a putut obține locația.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail('Fără permisiune de localizare.')}
 };
 /* Coordenadas GPS guardadas dentro de la foto (EXIF de JPEG) */
 function exifGPS(buf){

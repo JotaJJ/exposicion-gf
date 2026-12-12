@@ -195,7 +195,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 <div class="sheet" id="shots"><div class="card">
 <h2>Încadrare capturată</h2>
 <img id="shotimg" alt="Encuadre capturado con sus datos">
-<p class="info">Aici nu s-a putut salva. În versiunea publicată pe site-ul tău, acest buton partajează imaginea (WhatsApp, Galerie…).</p>
+<p class="info">Imaginea nu a putut fi salvată pe acest dispozitiv.</p>
 <button class="big pri" data-a="close">Închide</button>
 </div></div>
 
@@ -576,7 +576,7 @@ function eqRead(){try{return JSON.parse(localStorage.getItem(EQK)||'null')}catch
 function eqWrite(){const q=eqRead()||{};const o={v:1,c:S.own.c,l:S.own.l,fx:Array.isArray(q.fx)?q.fx:[],mt:q.mt&&typeof q.mt==='object'?q.mt:{},ses:{c:S.ses.c||null,l:S.ses.l.slice(),lid:S.lid||null}};try{localStorage.setItem(EQK,JSON.stringify(o))}catch(e){}}
 const DBX={db:null,uid:null,ready:false,synced:{},st:0};
 const save=()=>{store.set('s',S);eqWrite();syncDb()};
-function saveInfo(){return DBX.ready?'Se salvează în contul tău Claude: îl vei vedea la fel pe alte dispozitive.':inFrame?'Se salvează pe acest dispozitiv.':'Se salvează pe acest telefon, și fără conexiune.'}
+function saveInfo(){return DBX.ready?'Se salvează în contul tău: îl vei vedea la fel pe alte dispozitive.':inFrame?'Se salvează pe acest dispozitiv.':'Se salvează pe acest telefon, și fără conexiune.'}
 function dbCol(){return DBX.db.collection('data/users/'+DBX.uid+'/lists/equipo')}
 function dbSesDoc(){return DBX.db.collection('data/users/'+DBX.uid).doc('sesion')}
 const quiet=p=>{try{Promise.resolve(p).catch(()=>{})}catch(e){}};
@@ -881,7 +881,7 @@ const PANELS={
     +'<div class="lbl">Grilă</div><div class="row">'+GRIDS.map(([k,n])=>chip(S.grid===k,n,'grid',k)).join('')+'</div>'
     +(S.grid==='n'?'<div class="inl" style="margin-top:8px"><label>Diviziuni <input type="number" id="gn" min="2" max="12" value="'+(S.gn|0||4)+'"></label></div>':'')
     +'<div class="lbl">Ajutoare</div><div class="row">'+[['level','Nivel'],['mask','Întunecă în afară'],['ic','Cerc de imagine'],['gg','Sticlă mată'],['neg','Negativ']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
-    +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">Nivelul are nevoie de senzorul de mișcare al telefonului, care aici nu ajunge. Pe site-ul publicat funcționează.</p>':'')
+    +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">Nivelul are nevoie de senzorul de mișcare al telefonului, care aici nu ajunge.</p>':'')
     +'<p class="info">Nivel: linia arată orizontul real și devine verde când telefonul e drept; ↔ e înclinarea laterală, iar ▲▼ arată încotro e îndreptată camera.</p>'
     +'<p class="info">Filtrele și hârtia sunt simulate amestecând canalele de culoare ale telefonului: ajută la anticiparea tonurilor, dar nu sunt exacte. «Sticlă mată» rotește imaginea cu 180°, cum se vede pe spatele camerei.</p>',
   enf:()=>{const C=cam();return '<div class="lbl">Distanța de focalizare: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distanța de focalizare">'
@@ -970,7 +970,7 @@ function openStart(msg){
   const empty=!S.own.l.length&&!S.own.c.length;
   $('#bses').classList.toggle('pri',empty);
   $('#blive').classList.toggle('pri',!inFrame&&!empty);$('#bcap').classList.toggle('pri',inFrame&&!empty);
-  $('#snote').textContent=inFrame?'Ești în aplicația Claude, care nu permite camera live: fă o fotografie și vizorul desenează cadrul peste ea. Publicat pe site-ul tău funcționează live.':'Prima dată browserul îți va cere permisiunea să folosească camera. Versiunea '+VER+'.';
+  $('#snote').textContent=inFrame?'Aici nu se poate folosi camera live: fă o fotografie și vizorul desenează cadrul peste ea.':'Prima dată browserul îți va cere permisiunea să folosească camera. Versiunea '+VER+'.';
   openSheet('start');
 }
 function renderSes(){
@@ -1086,7 +1086,7 @@ function diagHTML(){
   const f={environment:'spate',user:'față'};
   return '<div class="det"><b>Ce oferă Chrome pe acest telefon</b>'+(d.model?'<br>Model: '+esc(d.model):'')
     +d.cams.map(c=>'<br>'+c.n+' · '+esc(c.label)+(c.err?' · nu se deschide ('+esc(c.err)+')':(c.facing?' · '+esc(f[c.facing]||c.facing):'')+(c.max?' · max. '+esc(c.max):'')+' · '+(c.zoom?'zoom '+esc(c.zoom):'fără zoom'))).join('')
-    +'</div><p class="info">Trimite-mi o captură a acestei liste și îți spun dacă se poate ajunge la unghiul larg.</p>';
+    +'</div>';
 }
 function freeze(on){
   const s=T.src;if(!s||s.kind!=='live')return;
@@ -1119,7 +1119,7 @@ async function startLive(id){
     openSheet('');ui();refresh();T.raf=requestAnimationFrame(loop);
   }catch(e){
     if(T.src&&T.src.kind==='live')T.src=null;ui();refresh();
-    openStart('Camera live nu e disponibilă aici'+(inFrame?' (aplicația Claude o blochează)':'')+'. Folosește «Fă o fotografie» sau «Alege o fotografie din galerie».');
+    openStart('Camera live nu e disponibilă aici. Folosește «Fă o fotografie» sau «Alege o fotografie din galerie».');
   }
 }
 function exif(buf){
