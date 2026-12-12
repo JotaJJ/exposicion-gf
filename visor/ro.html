@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<script>/* idioma: el visor en rumano está en ro.html */try{if((JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang)==='ro'&&!/ro\.html$/.test(location.pathname))location.replace('ro.html'+location.hash)}catch(e){}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vizor format mare</title>
+<meta name="claude:search" content="Vizor de încadrare pentru aparate de format mare: folosește camera telefonului sau o fotografie și desenează cadrul pe care l-ar acoperi un obiectiv în 4x5, 5x7 sau 8x10. Include un catalog de obiective și camere cu cerc de imagine, distanță de flanșă la infinit, burduf și descentrări, pentru a alege echipamentul propriu și pe cel din fiecare sesiune. Ecran întunecat ca o sticlă mată, asemănător unui vizor de regizor.">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+/* VOICE: herramienta de campo, sobria, como las marcas grabadas de una cámara técnica
+   IDEA: el vidrio esmerilado de una cámara de placas: marco, cruz central, círculo de imagen
+   PICTURE: la propia imagen de la cámara con el marco encima, casi a pantalla completa
+   COLOUR and TYPE: negro de cuarto oscuro, blanco papel, rojo de luz inactínica; Barlow y Barlow Condensed
+   LAYOUT: datos arriba, visor en el centro, pestañas de control abajo (a la derecha en horizontal) */
+:root{color-scheme:dark;--bg:#0e0d0c;--pan:#181614;--pan2:#25221f;--ink:#efe9df;--mute:#a59e93;--acc:#ff5b3a;--line:rgba(239,233,223,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;overflow:hidden;background:#000}
+#stage{position:absolute;inset:0;overflow:hidden;background:#000;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .35s ease-out}
+@keyframes fl{from{opacity:.8}to{opacity:0}}
+#toast{position:absolute;left:50%;top:42%;max-width:86%;transform:translate(-50%,-8px);background:var(--ink);color:#141210;padding:8px 14px;border-radius:14px;font-weight:600;text-align:center;opacity:0;transition:.25s;pointer-events:none;z-index:6}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.glass{background:rgba(20,18,16,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+</style>
+<div id="app">
+<main id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="vid" playsinline muted autoplay></video><div id="empty">Încă fără imagine</div><div id="flash"></div><div id="toast"></div></main>
+
+<style>
+#top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;gap:8px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(rgba(10,9,8,.9),rgba(10,9,8,.62))}
+#sum{flex:1;min-width:0}
+#s1{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;font-size:17px;line-height:1.15}
+#s1 .l1,#s1 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s1 small{font-weight:500;font-size:13.5px;color:var(--mute)}
+#warn{display:flex;gap:6px;margin-top:4px;overflow-x:auto;scrollbar-width:none}
+#warn:empty{display:none}
+.tag{flex:none;white-space:nowrap;font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:rgba(37,34,31,.9);color:var(--mute)}
+.tag.bad{background:#4b1a10;color:#ffb8a6}
+button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
+.icb{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(24,22,20,.72);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.icb svg{width:22px;height:22px}
+.ib.expo{min-height:44px;border-color:var(--acc);color:var(--acc);font-weight:600;font-size:15px;background:rgba(24,22,20,.72)}
+</style>
+<header id="top"><button class="icb" data-a="home" aria-label="Acasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button><div id="sum"><div id="s1"><span class="l1">Vizor format mare</span><small>Alege o sursă ca să începi</small></div><div id="warn"></div></div><button class="ib expo" data-a="expo" aria-label="Expune acest cadru">Expune</button><button class="icb" id="bfs" data-a="fs" aria-label="Ecran complet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icb" data-a="src" aria-label="Sursa: cameră sau fotografie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></header>
+
+<style>
+#dock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);pointer-events:none}
+#dock>*{pointer-events:auto}
+#panel{display:none;margin:0 8px 4px;border-radius:16px;border:1px solid var(--line);max-height:40vh;max-height:40dvh;overflow:hidden;flex-direction:column}
+#panel.open{display:flex}
+#phd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 0 14px;flex:none}
+#phd b{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:600}
+#phd .icb{width:40px;height:40px;background:none;border:0}
+#body{overflow-y:auto;padding:0 12px 12px}
+#quick{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 10px;pointer-events:none}
+#quick>*{pointer-events:auto}
+#lchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#lchips .chip{min-height:40px;padding:2px 12px;background:rgba(24,22,20,.78)}
+#lchips .chip.on{background:var(--ink)}
+#shot{position:relative;flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none;margin-left:auto}
+#shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
+#shot.on{display:block}
+#frz,#lk{display:none;width:52px;height:52px;border-radius:50%}
+#lk.on{display:grid}
+#lk[aria-pressed=true]{background:var(--ink);color:#151311;border-color:var(--ink)}
+#frz.on{display:grid}
+#frz[aria-pressed=true]{background:var(--acc);color:#1d0a05;border-color:var(--acc)}
+#bar{display:flex;justify-content:space-around;padding:2px 4px 4px;background:linear-gradient(rgba(10,9,8,.55),rgba(10,9,8,.92))}
+#bar button{flex:1 1 0;min-width:0;min-height:54px;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 2px}
+#bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar button svg{width:24px;height:24px;flex:none}
+#bar button[aria-pressed=true]{color:var(--acc)}
+#app.clean #top,#app.clean #bar,#app.clean #panel,#app.clean #lchips{display:none}
+.lbl{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.lbl b{color:var(--ink);font-size:15px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;line-height:1.1;text-align:center}
+.chip small{display:block;font-size:12px;color:var(--mute)}
+.chip.on{background:var(--ink);color:#151311;border-color:var(--ink)}
+.chip.on small{color:#4d4740}
+.chip:disabled{opacity:.4;cursor:default}
+.inl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inl label{display:flex;gap:8px;align-items:center}
+input[type=number],input[type=text],input[type=search],select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);padding:0 10px;font-size:16px}
+input[type=number]{width:6em}
+input[type=text],input[type=search],select{width:100%}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
+.info{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.mv b{font-family:'Barlow Condensed',sans-serif;font-size:18px;min-width:4.2em;text-align:right;white-space:nowrap}
+.mv small{display:block;color:var(--mute);font-size:12px}
+.det{background:rgba(37,34,31,.9);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.det b{font-family:'Barlow Condensed',sans-serif;font-size:17px}
+#body p{margin:6px 0}
+#body ol{margin:6px 0;padding-left:20px}
+@media (orientation:landscape) and (max-height:620px){
+ #top{right:auto;max-width:calc(100vw - 150px);border-bottom-right-radius:16px;background:linear-gradient(90deg,rgba(10,9,8,.9),rgba(10,9,8,.7))}
+ #dock{left:auto;top:0;flex-direction:row;align-items:stretch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+ #panel{margin:8px 4px 8px 0;max-height:none;width:min(380px,46vw)}
+ #quick{flex-direction:column;justify-content:flex-end;padding:8px 6px;width:auto}
+ #lchips{flex:1;flex-direction:column;overflow-x:hidden;overflow-y:auto;justify-content:flex-end}
+ #shot{margin:0}
+ #app.pop #top{max-width:calc(100vw - 154px - min(380px,46vw))}
+ #bar{flex-direction:column;justify-content:center;padding:4px 2px;background:linear-gradient(90deg,rgba(10,9,8,.55),rgba(10,9,8,.92))}
+ #bar button{flex:0 0 auto;min-height:56px;width:64px}
+}
+</style>
+<div id="dock">
+<section id="panel" class="glass"><div id="phd"><b id="ptl"></b><button class="icb" data-a="pclose" aria-label="Închide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="body"></div></section>
+<div id="quick"><div id="lchips"></div><button class="icb" id="lk" data-a="lk" aria-pressed="false" aria-label="Deblochează mișcările cadrului"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button><button class="icb" id="frz" data-a="frz" aria-label="Îngheață imaginea" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg></button><button id="shot" data-a="shot" aria-label="Salvează încadrarea"></button></div>
+<nav id="bar"></nav>
+</div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(8,7,6,.9);display:none;place-items:center;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
+.sheet.open{display:grid}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card.tall{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.card h1{font-size:34px}
+.card h2{font-size:26px}
+.big{display:flex;align-items:center;width:100%;min-height:54px;margin-top:10px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);font-weight:600;font-size:16px;cursor:pointer;text-align:left}
+.big.pri{background:var(--acc);border-color:var(--acc);color:#1d0a05}
+.msg{color:#ffb8a6;font-weight:500}
+.msg:empty{display:none}
+.gg{width:100%;height:auto;display:block;margin-bottom:14px;border-radius:10px}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:12px}
+.box b{font-family:'Barlow Condensed',sans-serif;font-size:18px}
+.lst{overflow:auto;flex:1;margin-top:8px;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.it b{font-weight:600}
+.it small{display:block;color:var(--mute);font-size:13px}
+.vb{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;font-weight:600;font-size:12.5px;line-height:1.5}.vb.ok{color:#a9dca6;background:rgba(150,210,140,.13)}.vb.rev{color:#ffc874;background:rgba(255,190,90,.13)}.vb.u{color:var(--ink);background:rgba(239,233,223,.1)}
+.it .acts{display:flex;gap:6px}
+.sec{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.fg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.fg input,.fg select{width:100%}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.foot .big{flex:1 1 140px;margin-top:0}
+#shotimg{width:100%;border-radius:8px;display:block;margin-top:6px}
+</style>
+<div class="sheet open" id="start"><div class="card">
+<svg class="gg" viewBox="0 0 320 150" aria-hidden="true">
+<defs><linearGradient id="sk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f3d4f"/><stop offset="1" stop-color="#c08d5c"/></linearGradient></defs>
+<rect width="320" height="150" fill="url(#sk)"/>
+<path d="M0 0H320V56L272 38 226 66 176 28 124 60 80 42 34 64 0 50Z" fill="#1c241f"/>
+<g stroke="rgba(255,255,255,.2)"><path d="M64 0V150M128 0V150M192 0V150M256 0V150M0 38H320M0 75H320M0 112H320"/></g>
+<circle cx="160" cy="75" r="72" fill="none" stroke="#ff5b3a" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="100" y="27" width="120" height="96" fill="none" stroke="#fff" stroke-width="2"/>
+<path d="M153 75h14M160 68v14" stroke="#fff" stroke-width="1.5"/>
+</svg>
+<h1>Vizor format mare</h1>
+<p>Alege-ți echipamentul și vei vedea ce ar cuprinde camera ta cu plăci înainte s-o montezi.</p>
+<div class="box"><div id="sesSum"></div><button class="big" id="bses" data-a="ses">Echipament…</button></div>
+<p class="msg" id="smsg"></p>
+<button class="big" id="blive" data-a="live">Camera live</button>
+<label class="big" id="bcap">Fă o fotografie<input type="file" accept="image/*" capture="environment" id="cap" hidden></label>
+<label class="big" id="bgal">Alege o fotografie din galerie<input type="file" accept="image/*" id="gal" hidden></label>
+<button class="big" id="sclose" data-a="close">Înapoi la vizor</button>
+<p class="info" id="snote"></p>
+</div></div>
+
+<div class="sheet" id="sess"><div class="card"><div id="sesb"></div></div></div>
+
+<div class="sheet" id="pick"><div class="card tall">
+<h2 id="pkh"></h2>
+<input type="search" id="q" placeholder="Caută: marcă, model sau focală" aria-label="Caută">
+<div class="row" id="pkf" style="margin-top:8px"></div>
+<div class="lst" id="pkl"></div>
+<div class="foot"><button class="big pri" data-a="pkok">Gata</button></div>
+</div></div>
+
+<div class="sheet" id="frm"><div class="card"><div id="frmb"></div></div></div>
+
+<div class="sheet" id="shots"><div class="card">
+<h2>Încadrare capturată</h2>
+<img id="shotimg" alt="Encuadre capturado con sus datos">
+<p class="info">Aici nu s-a putut salva. În versiunea publicată pe site-ul tău, acest buton partajează imaginea (WhatsApp, Galerie…).</p>
+<button class="big pri" data-a="close">Închide</button>
+</div></div>
+
+<script>
+{
+const VER='16';
+const $=s=>document.querySelector(s);
+const nf=(x,d=0)=>Number(x).toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const n1=x=>nf(x,x%1?1:0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:null};
+const store={get(k,d){try{const v=localStorage.getItem('visorgf.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('visorgf.'+k,JSON.stringify(v))}catch(e){}}};
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+
+/* ---------- catálogo ----------
+   Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø a f/22 (mm), registro a infinito (mm), fuente] */
+/* Catálogo de objetivos y cámaras de gran formato (compartido con el visor).
+   Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø (mm), registro a infinito (mm), fuente] */
+const SRC={s:'Catalogul de obiective de format mare Schneider-Kreuznach',n:'Broșura de obiective Nikkor de format mare (Nikon)',r:'Catalogul Rodenstock (prin ALPA); cerc la deschiderea de lucru recomandată',f:'Tabelul de obiective Fujinon de la Sub Club',g:'Tabelul de pe graflex.net (cataloage din 1976–1991)',bh:'Fișa B&H',kd:'Fișa Kudos Cameras',lx:'Site-ul Linhof',ad:'Fișa Adorama',dl:'Fișele distribuitorilor (Ffordes, Badger Graphic)',sn:'Catalogul sistemului Sinar',pp:'Anunțul Intrepid (dec. 2026)',vc:'Anunțul modelelor Intrepid din 2019 (View Camera Australia)',ks:'Specificațiile campaniei Kickstarter Intrepid (The Phoblographer, 2017)',man:'Manualul sau broșura originală a producătorului',tn:'Fișe de magazine (Blue Moon Camera, Kamerastore, KEH, Surplus Camera Gear, Amazon)',gs:'Tabel comparativ colaborativ al camerelor 4x5 (Google Sheets)',cw:'Camera-wiki.org',kr:'Măsurători de Ken Rockwell',us:'Recenzii și măsurători ale utilizatorilor (largeformatphotography.info, Photrio, photo.net); orientativ',rv:'Recenzii în reviste (ePHOTOzine, Shutterbug)',eb:'Catalogul Ebony',ty:'Site-ul Toyo-View',sd:'Încă fără date tehnice fiabile',wf:'Site-ul producătorului',tc:'Catalogul Toyo-View (Pacific Rim Camera)',dv:'Fișe ale distribuitorilor de echipament nou (Freestyle, NT Photoworks)',ph:'Referințe istorice ale colecționarilor (graflex.org, piercevaubel.com, Wikipedia)',u:'Datele tale'};
+const RAW_L=[
+['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
+['Schneider','Super-Symmar XL',80,4.5,211,84.7,'s'],['Schneider','Super-Symmar XL',110,5.6,288,117.2,'s'],['Schneider','Super-Symmar XL',150,5.6,386,157.9,'s'],['Schneider','Super-Symmar XL',210,5.6,500,216.3,'s'],
+['Schneider','Apo-Symmar L',120,5.6,189,116.3,'s'],['Schneider','Apo-Symmar L',150,5.6,233,142.2,'s'],['Schneider','Apo-Symmar L',180,5.6,277,177.7,'s'],['Schneider','Apo-Symmar L',210,5.6,321,208.1,'s'],['Schneider','Apo-Symmar L',300,5.6,430,283.1,'s'],['Schneider','Apo-Symmar L',480,8.4,500,454,'s'],
+['Schneider','Apo-Tele-Xenar',250,5.6,190,195.1,'s'],['Schneider','Apo-Tele-Xenar',400,5.6,250,285.1,'s'],['Schneider','Apo-Tele-Xenar',600,9,400,461.3,'s'],['Schneider','Apo-Tele-Xenar',800,12,480,628.2,'s'],
+['Schneider','Super-Angulon',47,5.6,123,52,'g'],['Schneider','Super-Angulon',65,5.6,170,73,'g'],['Schneider','Super-Angulon',75,5.6,198,85,'g'],['Schneider','Super-Angulon',90,5.6,235,103,'g'],['Schneider','Super-Angulon',90,8,216,99,'g'],['Schneider','Super-Angulon',120,8,288,133,'g'],['Schneider','Super-Angulon',165,8,395,181,'g'],['Schneider','Super-Angulon',210,8,500,231,'g'],
+['Schneider','Symmar-S',100,5.6,143,96,'g'],['Schneider','Symmar-S',135,5.6,190,129,'g'],['Schneider','Symmar-S',150,5.6,210,143,'g'],['Schneider','Symmar-S',180,5.6,252,171,'g'],['Schneider','Symmar-S',210,5.6,294,201,'g'],['Schneider','Symmar-S',240,5.6,337,229,'g'],['Schneider','Symmar-S',300,5.6,411,280,'g'],['Schneider','Symmar-S',360,6.8,491,336,'g'],['Schneider','Symmar-S',480,6.8,500,455,'g'],
+['Schneider','G-Claron',150,9,192,151,'g'],['Schneider','G-Claron',210,9,260,205,'g'],['Schneider','G-Claron',240,9,299,236,'g'],['Schneider','G-Claron',270,9,334,265,'g'],['Schneider','G-Claron',305,9,381,302,'g'],['Schneider','G-Claron',355,9,442,350,'g'],
+['Schneider','Xenar',150,5.6,173,142,'g'],['Schneider','Xenar',210,6.1,249,206,'g'],['Schneider','Xenar',300,5.6,347,290,'g'],['Schneider','Tele-Arton',250,5.6,158,207,'g'],['Schneider','Tele-Xenar',360,5.5,230,210,'g'],['Schneider','Apo-Artar',360,9,302,350,'g'],['Schneider','Apo-Artar',480,11,409,477,'g'],
+['Nikon','Nikkor-SW',65,4,170,70.8,'n'],['Nikon','Nikkor-SW',75,4.5,200,81.3,'n'],['Nikon','Nikkor-SW',90,4.5,235,97.4,'n'],['Nikon','Nikkor-SW',90,8,235,97,'n'],['Nikon','Nikkor-SW',120,8,312,130.7,'n'],['Nikon','Nikkor-SW',150,8,400,166,'g'],
+['Nikon','Nikkor-W',105,5.6,155,103.2,'n'],['Nikon','Nikkor-W',135,5.6,200,133.8,'n'],['Nikon','Nikkor-W',150,5.6,210,146.8,'n'],['Nikon','Nikkor-W',180,5.6,253,177,'n'],['Nikon','Nikkor-W',210,5.6,295,207,'n'],['Nikon','Nikkor-W',240,5.6,336,225.6,'n'],['Nikon','Nikkor-W',300,5.6,420,284.9,'n'],['Nikon','Nikkor-W',360,6.5,494,345.8,'n'],
+['Nikon','Nikkor-M',200,8,210,193.7,'n'],['Nikon','Nikkor-M',300,9,325,290,'n'],['Nikon','Nikkor-M',450,9,440,428.4,'n'],
+['Nikon','Nikkor-T ED',270,6.3,160,187.6,'n'],['Nikon','Nikkor-T ED',360,8,210,261,'n'],['Nikon','Nikkor-T ED',500,11,210,349.9,'n'],['Nikon','Nikkor-T ED',600,9,310,409.2,'n'],['Nikon','Nikkor-T ED',720,16,210,469.2,'n'],['Nikon','Nikkor-T ED',800,12,310,527.4,'n'],['Nikon','Nikkor-T ED',1200,18,310,755.7,'n'],
+['Rodenstock','Apo-Sironar-S',100,5.6,155,99,'r'],['Rodenstock','Apo-Sironar-S',135,5.6,208,132,'r'],['Rodenstock','Apo-Sironar-S',150,5.6,231,147,'r'],['Rodenstock','Apo-Sironar-S',180,5.6,276,177,'r'],['Rodenstock','Apo-Sironar-S',210,5.6,316,202,'r'],['Rodenstock','Apo-Sironar-S',240,5.6,372,230,'r'],['Rodenstock','Apo-Sironar-S',300,5.6,448,277,'r'],['Rodenstock','Apo-Sironar-S',360,6.8,468,330,'r'],
+['Rodenstock','Apo-Grandagon',35,4.5,125,43.2,'r'],['Rodenstock','Apo-Grandagon',45,4.5,131,55.5,'r'],['Rodenstock','Apo-Grandagon',55,4.5,163,67.6,'r'],
+['Rodenstock','Grandagon',65,4.5,170,72,'g'],['Rodenstock','Grandagon',75,4.5,195,83,'g'],['Rodenstock','Grandagon',75,6.8,187,79,'g'],['Rodenstock','Grandagon',90,4.5,236,100,'g'],['Rodenstock','Grandagon',90,6.8,221,94,'g'],['Rodenstock','Grandagon',115,6.8,291,null,'g'],
+['Rodenstock','Sironar-N',100,5.6,147,null,'g'],['Rodenstock','Sironar-N',135,5.6,200,130,'g'],['Rodenstock','Sironar-N',150,5.6,214,142,'g'],['Rodenstock','Sironar-N',180,5.6,262,174,'g'],['Rodenstock','Sironar-N',210,5.6,286,null,'g'],['Rodenstock','Sironar-N',240,5.6,350,231,'g'],['Rodenstock','Sironar-N',300,5.6,407,null,'g'],['Rodenstock','Sironar-N',360,6.8,435,null,'g'],['Rodenstock','Sironar-N',480,8.4,500,null,'g'],
+['Rodenstock','Apo-Ronar',240,9,212,235,'g'],['Rodenstock','Apo-Ronar',300,9,264,296,'g'],['Rodenstock','Apo-Ronar',360,9,318,351,'g'],
+['Rodenstock','Geronar',150,6.3,180,137,'g'],['Rodenstock','Geronar',210,6.8,230,195,'g'],['Rodenstock','Geronar',300,9,340,282,'g'],['Rodenstock','Geronar WA',90,8,170,87,'g'],
+['Fujinon','CM-W',105,5.6,174,103.4,'f'],['Fujinon','CM-W',125,5.6,204,119.9,'f'],['Fujinon','CM-W',135,5.6,214,132.4,'f'],['Fujinon','CM-W',150,5.6,223,144.3,'f'],['Fujinon','CM-W',180,5.6,260,170.7,'f'],['Fujinon','CM-W',210,5.6,309,208.7,'f'],['Fujinon','CM-W',250,6.3,320,239.9,'f'],['Fujinon','CM-W',300,5.6,412,295.5,'f'],['Fujinon','CM-W',360,6.5,485,354.1,'f'],['Fujinon','CM-W',450,8,520,442.9,'f'],
+['Fujinon','A',180,9,252,178.2,'f'],['Fujinon','A',240,9,336,237.9,'f'],['Fujinon','A',300,9,420,299.4,'f'],['Fujinon','A',360,10,500,359.7,'f'],['Fujinon','A',600,11,840,603.3,'f'],
+['Fujinon','C',300,8.5,380,282.3,'f'],['Fujinon','C',450,12.5,486,425.3,'f'],['Fujinon','C',600,11.5,620,573,'f'],
+['Fujinon','SWD',65,5.6,172,72.2,'f'],['Fujinon','SWD',75,5.6,200,84.6,'f'],['Fujinon','SWD',90,5.6,238,101.1,'f'],['Fujinon','SW',65,8,155,71,'f'],['Fujinon','W',150,6.3,198,143.5,'f'],
+['Fujinon','NSW',90,8,216,99,'g'],['Fujinon','NSW',105,8,250,116,'g'],['Fujinon','NSW',125,8,290,139,'g'],['Fujinon','NW',125,5.6,198,120,'g'],['Fujinon','NW',135,5.6,206,128,'g'],['Fujinon','NW',150,5.6,224,143,'g'],['Fujinon','NW',180,5.6,280,180,'g'],['Fujinon','NW',210,5.6,300,204,'g'],['Fujinon','W',250,6.7,398,246,'g'],
+['Fujinon','T',300,8,213,199,'g'],['Fujinon','T',400,8,220,260,'g'],['Fujinon','T',600,12,260,384,'g'],
+['Kodak','Commercial Ektar',210,6.3,270,null,'g'],['Kodak','Commercial Ektar',254,6.3,317,null,'g'],['Kodak','Commercial Ektar',305,6.3,380,null,'g'],['Kodak','Commercial Ektar',355,6.3,444,null,'g'],['Kodak','Wide Field Ektar',135,6.3,229,null,'g'],['Kodak','Wide Field Ektar',190,6.3,318,null,'g'],['Kodak','Wide Field Ektar',250,6.3,422,null,'g'],['Kodak','Ektar',152,4.5,182,null,'g']
+];
+/* Cámaras: fuelle mín./máx. (mm) y descentramientos del cuerpo delantero (mm) */
+const RAW_C=[
+{b:'Agfa Ansco',m:'Commercial View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Agfa Ansco',m:'Universal View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Arca-Swiss',m:'A / B / C (Oschwald)',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'dinainte de 1984; primele modele ale lui Alfred Oschwald; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Arca-Swiss',m:'Discovery 4x5',fmt:'4x5',mn:75,mx:300,r:null,d:null,sl:null,sr:null,src:'bh',nt:'minim cu plachetă adâncită; ridicare și coborâre: 100 mm în total'},
+{b:'Arca-Swiss',m:'F-Classic 4x5',fmt:'4x5',mn:65,mx:380,r:100,d:0,sl:50,sr:50,src:'bh',y:[1984,0],nt:'minim cu plachetă adâncită de 13 mm; maxim cu șină de 40 cm'},
+{b:'Arca-Swiss',m:'F-Classic 8x10',fmt:'8x10',mn:null,mx:500,r:40,d:60,sl:50,sr:50,src:'bh',y:[1984,0]},
+{b:'Arca-Swiss',m:'F-Field 4x5',fmt:'4x5',mn:43,mx:240,r:25,d:35,sl:40,sr:40,src:'bh'},
+{b:'Arca-Swiss',m:'F-Metric 4x5',fmt:'4x5',mn:80,mx:380,r:100,d:null,sl:80,sr:80,src:'bh',nt:'deplasare laterală: 30 mm cu angrenaj + 50 mm fără angrenaj; 65 mm cu plachetă adâncită de 13 mm'},
+{b:'Arca-Swiss',m:'F-Metric 8x10',fmt:'8x10',mn:null,mx:500,r:40,d:60,sl:50,sr:50,src:'bh',nt:'deplasare laterală: 31 mm cu angrenaj + 19 mm fără angrenaj'},
+{b:'Arca-Swiss',m:'F-Universalis',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'gândită mai ales pentru spate digitale; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Arca-Swiss',m:'M-Monolith 4x5',fmt:'4x5',mn:80,mx:380,r:70,d:null,sl:50,sr:50,src:'bh',nt:'+50 mm deplasare laterală fără angrenaj; 65 mm cu plachetă adâncită de 13 mm'},
+{b:'Arca-Swiss',m:'M-Monolith 8x10',fmt:'8x10',mn:null,mx:500,r:9,d:61,sl:50,sr:50,src:'bh',nt:'+50 mm deplasare laterală fără angrenaj; spate: ridicare 70 mm'},
+{b:'Arca-Swiss',m:'Misura',fmt:'4x5',mn:null,mx:null,r:78,d:null,sl:70,sr:70,src:'bh',nt:'șină pliabilă de 32 cm; spate: ridicare 85 mm'},
+{b:'Argentum',m:'Excursor 4x5',fmt:'4x5',mn:null,mx:400,r:null,d:null,sl:null,sr:null,src:'us',nt:'model de bază: doar ridicare, coborâre și basculare'},
+{b:'Argentum',m:'Excursor 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Argentum',m:'Explorator 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Argentum',m:'Explorator 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Bender',m:'4x5',fmt:'4x5',mn:null,mx:559,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră pe șină, kit din lemn de asamblat; șină de 28 cm'},
+{b:'Bender',m:'8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'kit din lemn de asamblat; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Burke & James',m:'Commercial View 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Burke & James',m:'Commercial View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Burke & James',m:'Grover 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Burke & James',m:'Grover 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Burke & James',m:'Orbit 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră pe șină din anii 60; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Burke & James',m:'Watson Press 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'cameră de presă; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Busch',m:'Pressman D',fmt:'4x5',mn:null,mx:null,r:51,d:null,sl:null,sr:null,src:'us',y:[1952],nt:'cameră de presă; ridicare aproximativă; fără mișcări pe spate'},
+{b:'Calumet',m:'45N',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Calumet',m:'45NX / Cambo SC',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'aceeași cameră ca Cambo SC, sub altă marcă; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Calumet',m:'C-1',fmt:'8x10',mn:102,mx:864,r:null,d:null,sl:51,sr:51,src:'tn',nt:'ridicare și coborâre: circa 130 mm în total; versiunea verde din magneziu e mai ușoară'},
+{b:'Calumet',m:'Cadet / Cambo Cadet',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'obiective de la 75 la 305 mm cu burduful standard; există o versiune cu burduf sac pentru 47–150 mm'},
+{b:'Calumet',m:'CC-400',fmt:'4x5',mn:null,mx:406,r:76,d:25,sl:22,sr:22,src:'tn',y:[1955,null,1],nt:'copie a Kodak Master View 4x5; șină de 50 cm'},
+{b:'Calumet',m:'CC-401',fmt:'4x5',mn:null,mx:559,r:76,d:25,sl:22,sr:22,src:'cw',nt:'versiune cu burduf lung; mișcări ca la CC-400'},
+{b:'Calumet',m:'CC-402',fmt:'4x5',mn:null,mx:183,r:76,d:25,sl:22,sr:22,src:'cw',nt:'versiune pentru unghi larg; mișcări ca la CC-400'},
+{b:'Calumet',m:'Wood Field XM',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'este o Tachihara 4x5 sub altă marcă'},
+{b:'Cambo',m:'45SF',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Legend 4x5',fmt:'4x5',mn:null,mx:533,r:70,d:null,sl:null,sr:null,src:'tn',y:[1987],nt:'deplasare laterală cu angrenaj de 70 mm; șină de 42 cm'},
+{b:'Cambo',m:'Legend 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1987],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Master',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1988],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'SC-2 4x5',fmt:'4x5',mn:46,mx:480,r:null,d:null,sl:50,sr:50,src:'bh',nt:'ridicare și coborâre: 120 mm în total'},
+{b:'Cambo',m:'SC-4 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'versiunea 8x10 a seriei SC; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'SCX',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1982],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Ultima 45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'toate mișcările cu angrenaj; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Wide 470 / 650',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră pentru unghiuri largi cu focalizare elicoidală, fără burduf'},
+{b:'Canham',m:'8x10 Lightweight Wood',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Canham',m:'8x10 Wood Field',fmt:'8x10',mn:83,mx:914,r:60,d:95,sl:null,sr:null,src:'us'},
+{b:'Canham',m:'DLC45 / DLC2',fmt:'4x5',mn:53,mx:520,r:63,d:25,sl:9.5,sr:9.5,src:'gs'},
+{b:'Canham',m:'JMC810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'8x10 metalică; ridicare și coborâre: 135 mm în total'},
+{b:'Canham',m:'KBC 4x5/5x7',fmt:'4x5',mn:76,mx:711,r:28.6,d:50.8,sl:22,sr:22,src:'gs',nt:'și cu spate 5x7; deplasarea laterală e pe spate'},
+{b:'Century (Folmer & Schwing)',m:'Century View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chamonix',m:'45F-1',fmt:'4x5',mn:null,mx:null,r:70,d:41,sl:40,sr:40,src:'tn',y:[2013,2017],nt:'înlocuită de 45F-2'},
+{b:'Chamonix',m:'45F-2',fmt:'4x5',mn:null,mx:380,r:45,d:25,sl:32,sr:32,src:'kd',y:[2017]},
+{b:'Chamonix',m:'45H-1',fmt:'4x5',mn:60,mx:350,r:70,d:41,sl:40,sr:40,src:'gs',nt:'spate: ridicare 40 mm și deplasare laterală 50 mm'},
+{b:'Chamonix',m:'45Hs-1',fmt:'4x5',mn:50,mx:250,r:70,d:41,sl:40,sr:40,src:'gs'},
+{b:'Chamonix',m:'45N-1',fmt:'4x5',mn:null,mx:null,r:70,d:41,sl:40,sr:40,src:'tn'},
+{b:'Chamonix',m:'45N-2',fmt:'4x5',mn:52,mx:395,r:45,d:30,sl:20,sr:20,src:'gs',nt:'520 mm cu extensie'},
+{b:'Chamonix',m:'810 Alpinist',fmt:'8x10',mn:60,mx:570,r:72,d:53,sl:50,sr:50,src:'kd',y:[2017,0],nt:'680 mm cu extensie'},
+{b:'Chamonix',m:'810AX Alpinist X',fmt:'8x10',mn:65,mx:680,r:87,d:75,sl:50,sr:50,src:'kd'},
+{b:'Chamonix',m:'810V',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chamonix',m:'Saber 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chroma Camera',m:'Advanced45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chroma Camera',m:'Carbon Adventurer 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chroma Camera',m:'Chroma 4x5',fmt:'4x5',mn:85,mx:300,r:25,d:25,sl:30,sr:30,src:'rv',y:[2018]},
+{b:'Deardorff',m:'4x5 Field',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'s-au făcut foarte puține; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Deardorff',m:'4x5 Special',fmt:'4x5',mn:null,mx:508,r:null,d:null,sl:null,sr:null,src:'us',nt:'este o 5x7 cu spate reductor la 4x5'},
+{b:'Deardorff',m:'Commercial Series 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Deardorff',m:'Studio 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Deardorff',m:'V8 8x10',fmt:'8x10',mn:null,mx:762,r:null,d:null,sl:0,sr:0,src:'tn',y:[1923],nt:'ridicare și coborâre: 165 mm în total; fără deplasare laterală; burduful minim nu e clar (între 102 și 160 mm după sursă)'},
+{b:'Deardorff',m:'V8 NFS',fmt:'8x10',mn:null,mx:762,r:null,d:null,sl:0,sr:0,src:'tn',y:[1923,1950,1],nt:'V8 fără rotire în față (dinainte de 1950); ridicare și coborâre: 165 mm în total'},
+{b:'Ebony',m:'45S',fmt:'4x5',mn:null,mx:270,r:50,d:25,sl:38,sr:38,src:'eb',nt:'Ebony a încetat producția în 2016; 360 mm cu spatele de extensie 452; spate: ridicare 50 mm și deplasare laterală ±60 mm'},
+{b:'Ebony',m:'45SU',fmt:'4x5',mn:null,mx:365,r:null,d:null,sl:null,sr:null,src:'us',nt:'Ebony a încetat producția în 2016'},
+{b:'Ebony',m:'810S',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'Ebony a încetat producția în 2016; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Ebony',m:'RSW45',fmt:'4x5',mn:null,mx:190,r:null,d:null,sl:null,sr:null,src:'us',nt:'Ebony a încetat producția în 2016; făcută la comandă pentru Robert White; fără mișcări pe spate'},
+{b:'Ebony',m:'RW45 / RW45E',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'Ebony a încetat producția în 2016; peste 300 mm de burduf după utilizatori; burduful e rigid cu unghiuri largi sub 90 mm'},
+{b:'Ebony',m:'SLW810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'Ebony a încetat producția în 2016; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Ebony',m:'SV45TE / SV45Ti',fmt:'4x5',mn:85,mx:445,r:45,d:null,sl:50,sr:50,src:'eb',nt:'Ebony a încetat producția în 2016; cu basculări și ridicare: de la 55 la 530 mm'},
+{b:'Ebony',m:'SV45U',fmt:'4x5',mn:85,mx:445,r:45,d:null,sl:50,sr:50,src:'us',nt:'Ebony a încetat producția în 2016; ca SV45TE: cu basculări și ridicare, de la 55 la 530 mm'},
+{b:'Ebony',m:'SV45U2',fmt:'4x5',mn:85,mx:510,r:45,d:null,sl:50,sr:50,src:'eb',nt:'Ebony a încetat producția în 2016; cu basculări și ridicare: de la 55 la 590 mm'},
+{b:'Ebony',m:'SV810',fmt:'8x10',mn:null,mx:null,r:80,d:null,sl:50,sr:50,src:'eb',nt:'Ebony a încetat producția în 2016'},
+{b:'Ebony',m:'SV810U',fmt:'8x10',mn:null,mx:500,r:80,d:40,sl:50,sr:50,src:'us',nt:'Ebony a încetat producția în 2016; spate: ridicare 80 mm'},
+{b:'Ebony',m:'SW45',fmt:'4x5',mn:46,mx:190,r:60,d:25,sl:38,sr:38,src:'us',nt:'Ebony a încetat producția în 2016; pentru unghiuri largi; spate: ridicare 50 mm; obiective de la 35 la 180 mm'},
+{b:'Ebony',m:'SW810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'Ebony a încetat producția în 2016; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Fatif',m:'DS 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Fatif',m:'DS2 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Fatif',m:'DS2 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'deplasare laterală cu angrenaj; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Fotoman',m:'45PS',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'fără burduf: focalizare cu elicoid; obiective de la 47 la 150 mm în conuri proprii'},
+{b:'Fotoman',m:'45SPS',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'fără burduf: focalizare cu elicoid; obiective de la 47 la 150 mm în conuri proprii'},
+{b:'Gandolfi',m:'Precision 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gandolfi',m:'Precision 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gandolfi',m:'Traditional 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gandolfi',m:'Traditional 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gandolfi',m:'Variant 4x5 (I)',fmt:'4x5',mn:null,mx:313,r:null,d:null,sl:null,sr:null,src:'rv'},
+{b:'Gandolfi',m:'Variant 4x5 (II/III)',fmt:'4x5',mn:null,mx:485,r:null,d:null,sl:null,sr:null,src:'rv'},
+{b:'Gandolfi',m:'Variant 8x10',fmt:'8x10',mn:117,mx:565,r:null,d:null,sl:null,sr:null,src:'dl',nt:'cu basculări: de la 58 la 620 mm'},
+{b:'Gibellini',m:'ACN45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'AG810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'Bellatrix 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'Bellatrix 8x10',fmt:'8x10',mn:30,mx:580,r:65,d:55,sl:45,sr:45,src:'dv',nt:'cu burduf sac: de la 0 la 400 mm'},
+{b:'Gibellini',m:'GP45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'GP810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'Proxima 45',fmt:'4x5',mn:50,mx:340,r:55,d:35,sl:null,sr:null,src:'dv',nt:'cu burduf sac: de la 0 la 400 mm'},
+{b:'Gilles-Faller',m:'Chambre de voyage',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'cameră de teren veche din lemn; fiecare e diferită: măsoar-o pe a ta'},
+{b:'Gowland',m:'Aerial 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gowland',m:'Gowlandflex 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gowland',m:'Gowlandflex 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gowland',m:'Pocket View 4x5',fmt:'4x5',mn:null,mx:318,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Gowland',m:'Pocket View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Graflex',m:'Anniversary Speed Graphic',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1940,1947],nt:'baza coboară sub orizontală; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Graflex',m:'Crown Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',y:[1947,1973],nt:'cameră de presă; ridicare: ceva peste 30 mm; coborârea se obține înclinând baza'},
+{b:'Graflex',m:'Graphic View I',fmt:'4x5',mn:null,mx:305,r:null,d:null,sl:null,sr:null,src:'ph',y:[1941,1949],nt:'cameră pe șină'},
+{b:'Graflex',m:'Graphic View II',fmt:'4x5',mn:null,mx:381,r:null,d:null,sl:null,sr:null,src:'ph',y:[1949],nt:'cameră pe șină'},
+{b:'Graflex',m:'Pre-Anniversary Speed Graphic',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'dinainte de 1940; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Graflex',m:'RB Super D / Series D',fmt:'4x5',mn:null,mx:305,r:null,d:null,sl:null,sr:null,src:'us',nt:'reflex cu un singur obiectiv; Super D s-a fabricat între 1948 și 1958'},
+{b:'Graflex',m:'Speed Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',y:[1947,1973],nt:'ca la Crown Graphic, cu obturator în plan focal'},
+{b:'Graflex',m:'Super Graphic / Super Speed Graphic',fmt:'4x5',mn:70,mx:308,r:29,d:null,sl:13,sr:13,src:'rv',y:[1958,1973],nt:'baza coboară 15°'},
+{b:'Hermagis',m:'Chambre de voyage',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'cameră de teren veche din lemn; fiecare e diferită: măsoar-o pe a ta'},
+{b:'Horseman',m:'450',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'serie pe șină dinaintea seriei L (450 EX, EMB, EMII); încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'45FA',fmt:'4x5',mn:null,mx:272,r:28,d:null,sl:30,sr:30,src:'man',nt:'maxim retrăgând spatele cu 27 mm'},
+{b:'Horseman',m:'45HD',fmt:'4x5',mn:null,mx:249,r:null,d:null,sl:null,sr:null,src:'rv'},
+{b:'Horseman',m:'45HF',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'810L',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'L45',fmt:'4x5',mn:60,mx:null,r:null,d:null,sl:null,sr:null,src:'tn',nt:'minim cu burduf pentru unghi larg'},
+{b:'Horseman',m:'LE',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'LS',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'aproape la fel ca LX; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'LX',fmt:'4x5',mn:null,mx:null,r:30,d:30,sl:null,sr:null,src:'ad',nt:'spatele se ridică 40 mm paralel cu filmul'},
+{b:'Horseman',m:'LX-C',fmt:'4x5',mn:null,mx:null,r:30,d:30,sl:null,sr:null,src:'us',nt:'LX cu calculator de focalizare; mișcări ca la LX'},
+{b:'Horseman',m:'Woodman 45',fmt:'4x5',mn:null,mx:315,r:35,d:25,sl:10,sr:10,src:'tn'},
+{b:'Ikeda Anba',m:'4x5',fmt:'4x5',mn:65,mx:315,r:null,d:null,sl:null,sr:null,src:'us',nt:'ridicare, coborâre, basculare și rotire doar în față'},
+{b:'Ikeda Anba',m:'8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Intrepid',m:'4x5 (Mk5)',fmt:'4x5',mn:75,mx:300,r:42,d:30,sl:30,sr:30,src:'bh',y:[2022,0]},
+{b:'Intrepid',m:'4x5 Black Edition',fmt:'4x5',mn:null,mx:300,r:42,d:30,sl:30,sr:30,src:'bh',y:[2021,0]},
+{b:'Intrepid',m:'4x5 Mk1',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[2015],nt:'prima versiune (Kickstarter); încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Intrepid',m:'4x5 Mk2 / Mk3',fmt:'4x5',mn:65,mx:320,r:42,d:30,sl:30,sr:30,src:'gs',y:[2017,2018]},
+{b:'Intrepid',m:'4x5 Mk4',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[2019],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Intrepid',m:'4x5 Pro',fmt:'4x5',mn:null,mx:null,r:55,d:33,sl:40,sr:40,src:'pp'},
+{b:'Intrepid',m:'8x10',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh',y:[2022,0],nt:'model actual; obiective de 180–480 mm după B&H'},
+{b:'Intrepid',m:'8x10 Black Edition',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh',y:[2023,0]},
+{b:'Intrepid',m:'8x10 Mk1 (2017)',fmt:'8x10',mn:40,mx:600,r:70,d:65,sl:55,sr:55,src:'ks',y:[2017],nt:'prima versiune (Kickstarter)'},
+{b:'Intrepid',m:'8x10 Mk2 (2019)',fmt:'8x10',mn:60,mx:560,r:70,d:60,sl:60,sr:60,src:'vc',y:[2019],nt:'plachetă de 140 mm compatibilă Sinar'},
+{b:'J. Lancaster',m:'Instantograph / Field',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'cameră de teren veche din lemn; fiecare e diferită: măsoar-o pe a ta'},
+{b:'Kodak',m:'Century Universal 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Kodak',m:'Commercial View 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',y:[1937,1945],nt:'corp din magneziu; numită și Eastman All-Metal Commercial'},
+{b:'Kodak',m:'Eastman 2D 8x10',fmt:'8x10',mn:null,mx:750,r:102,d:13,sl:null,sr:null,src:'us',y:[1921,1950],nt:'maxim cu șina de extensie'},
+{b:'Kodak',m:'Eastman All-Metal Commercial 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',y:[1937,1945],nt:'aceeași cameră ca Kodak Commercial View 8x10'},
+{b:'Kodak',m:'Eastman View No. 2',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Kodak',m:'Master View 4x5',fmt:'4x5',mn:null,mx:381,r:76,d:25,sl:null,sr:null,src:'man',y:[1947,1955],nt:'șină de 48 cm'},
+{b:'Kodak',m:'Master View 8x10',fmt:'8x10',mn:51,mx:711,r:102,d:57,sl:57,sr:57,src:'tn',y:[1953,1961],nt:'până la 914 mm cu burduf de schimb; reglaj fin de ±13 mm la ridicare'},
+{b:'Korona (Gundlach)',m:'Commercial 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Korona (Gundlach)',m:'View 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1909,null,1],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Korona (Gundlach)',m:'View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1909,null,1],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Bi 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1968],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Bi 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1968],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Color 45S',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'rv',nt:'model economic de la începutul anilor 60; cu unghiuri largi sub 135 mm e nevoie de burduf sac'},
+{b:'Linhof',m:'Kardan GT / GTL 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan GTL 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Master L 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Super Color 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1975],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Master Technika 2000',fmt:'4x5',mn:null,mx:430,r:null,d:null,sl:40,sr:40,src:'man',nt:'bază triplă; coboară 15°, 30° sau 55°'},
+{b:'Linhof',m:'Master Technika 3000 / classic',fmt:'4x5',mn:null,mx:430,r:55,d:null,sl:40,sr:40,src:'lx',y:[1972,0],nt:'coborârea se obține înclinând baza'},
+{b:'Linhof',m:'Super Technika IV',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',y:[1956,1964],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Super Technika V',fmt:'4x5',mn:null,mx:400,r:56,d:null,sl:25,sr:25,src:'man',y:[1963,1972],nt:'spatele adaugă 35 mm; baza coboară 15° sau 30°'},
+{b:'Linhof',m:'Technika III (v5)',fmt:'4x5',mn:null,mx:null,r:70,d:null,sl:20,sr:20,src:'tn',y:[1946,1956],nt:'versiunea 5 a Technika III; fără ridicare sau deplasare laterală pe spate'},
+{b:'Linhof',m:'Technikardan 45',fmt:'4x5',mn:60,mx:480,r:null,d:null,sl:null,sr:null,src:'tn',y:[1985,null,1],nt:'versiunea dinaintea 45S'},
+{b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:55,sr:20,src:'ad',nt:'minim cu burduf pentru unghi larg'},
+{b:'Lotus',m:'View Rapid Field 4x5',fmt:'4x5',mn:null,mx:610,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Lotus',m:'View Rapid Field 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'ridicare și coborâre: 126 mm în total'},
+{b:'Mackenstein',m:'Chambre de voyage',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'cameră de teren veche din lemn; fiecare e diferită: măsoar-o pe a ta'},
+{b:'Mentor',m:'Panorama / Studio',fmt:'13x18',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Mentor',m:'Studio',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Meridian',m:'45A',fmt:'4x5',mn:null,mx:350,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră de presă cu extensie triplă și mișcări pe spate'},
+{b:'Meridian',m:'45B',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'sfârșitul anilor 40; circa 2000 de bucăți; acceptă obiective de până la 16"'},
+{b:'MPP',m:'Micro Technical Mk VI',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1952],nt:'extensie triplă; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'MPP',m:'Micro Technical Mk VII',fmt:'4x5',mn:null,mx:381,r:null,d:null,sl:null,sr:null,src:'us',y:[1956],nt:'de la 380 la 430 mm de burduf după reglajul spatelui'},
+{b:'MPP',m:'Micro Technical Mk VIII',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1963],nt:'ultimul din serie; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Nagaoka',m:'4x5 Field',fmt:'4x5',mn:null,mx:330,r:null,d:null,sl:0,sr:0,src:'rv',nt:'proiectată în anii 70; obiective de la 65 la 300 mm; fără deplasare laterală'},
+{b:'Nagaoka',m:'8x10 Field',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Osaka',m:'4x5',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'este o Tachihara 4x5 sub altă marcă'},
+{b:'Phillips',m:'4x5',fmt:'4x5',mn:null,mx:457,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Phillips',m:'Advantage 8x10',fmt:'8x10',mn:null,mx:787,r:null,d:null,sl:null,sr:null,src:'us',nt:'anii 90; spate rotativ'},
+{b:'Phillips',m:'Compact 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'dinaintea Compact II, fără extensie în spate; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Phillips',m:'Compact II 8x10',fmt:'8x10',mn:null,mx:667,r:null,d:null,sl:null,sr:null,src:'us',nt:'ridicare și coborâre: 100 mm în total'},
+{b:'Phillips',m:'Explorer 8x10',fmt:'8x10',mn:null,mx:533,r:null,d:null,sl:null,sr:null,src:'us',nt:'doar orizontal'},
+{b:'Plaubel',m:'Peco Junior',fmt:'9x12',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Plaubel',m:'Peco Profia 4x5',fmt:'4x5',mn:95,mx:390,r:null,d:null,sl:null,sr:null,src:'tn',nt:'fabricată până în 2017'},
+{b:'Plaubel',m:'Peco Profia 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Plaubel',m:'Peco Universal II / III 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1960],nt:'șină de 550 mm; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Plaubel',m:'Peco Universal II / III 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Polaroid',m:'Alpenhause 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'conversie a unei Polaroid 110A/110B la 4x5: obiectiv fix cu telemetru, fără burduf de vizare și fără mișcări'},
+{b:'Polaroid',m:'Byron 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'conversie a unei Polaroid 110A/110B la 4x5: obiectiv fix cu telemetru, fără burduf de vizare și fără mișcări'},
+{b:'Polaroid',m:'Littman 45 Single',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'conversie a unei Polaroid 110A/110B la 4x5: obiectiv fix cu telemetru, fără burduf de vizare și fără mișcări'},
+{b:'Polaroid',m:'Razzle 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'conversie a unei Polaroid 110A/110B la 4x5: obiectiv fix cu telemetru, fără burduf de vizare și fără mișcări'},
+{b:'Rajah',m:'4x5 Field',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Richard Ritter',m:'4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Richard Ritter',m:'8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'șine din fibră de carbon; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Rittreck',m:'Rittreck View',fmt:'5x7',mn:null,mx:396,r:50,d:35,sl:null,sr:null,src:'us',nt:'are de obicei spate de 4x5; o făcea Musashino, care a devenit apoi Wista'},
+{b:'Rochester Optical',m:'Empire State 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1893,1913],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Seneca',m:'Improved View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',y:[1904,1930],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'FCL810-A',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'HZX45-IIA',fmt:'4x5',mn:50,mx:360,r:37,d:32,sl:null,sr:null,src:'dl',nt:'deplasare laterală doar pe spate (±40 mm)'},
+{b:'Shen Hao',m:'HZX810-IIAT',fmt:'8x10',mn:90,mx:800,r:60,d:30,sl:50,sr:50,src:'us',nt:'spate: ridicare 80 mm'},
+{b:'Shen Hao',m:'PTB45',fmt:'4x5',mn:45,mx:390,r:45,d:32,sl:38,sr:38,src:'gs'},
+{b:'Shen Hao',m:'PTB810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'TFC45-IIB',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'TFC810-A',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'TZ45-IIB',fmt:'4x5',mn:80,mx:340,r:23,d:43,sl:12,sr:12,src:'tn',nt:'spate: ridicare 55 mm'},
+{b:'Shen Hao',m:'TZ45-IIC',fmt:'4x5',mn:75,mx:340,r:23,d:43,sl:36,sr:36,src:'gs',nt:'spate: ridicare 55 mm'},
+{b:'Shen Hao',m:'XPO 4x5',fmt:'4x5',mn:null,mx:350,r:null,d:null,sl:null,sr:null,src:'us',nt:'nepliabilă; succesoarea HCZ II'},
+{b:'Silvestri',m:'Biccam',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Silvestri',m:'SLV',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră pentru unghiuri largi cu focalizare elicoidală, fără burduf; descentrare de 25 mm'},
+{b:'Silvestri',m:'T30',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',y:[1997],nt:'cameră pentru unghiuri largi cu focalizare elicoidală, fără burduf; descentrare de 30 mm'},
+{b:'Sinar',m:'Alpina / A1',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'gama economică Sinar, cu șină proprie; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'C / C2 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'C 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'F / F1 4x5',fmt:'4x5',mn:60,mx:450,r:110,d:110,sl:50,sr:30,src:'tn',nt:'maxim cu burduf universal și șină lungă'},
+{b:'Sinar',m:'F2 4x5',fmt:'4x5',mn:60,mx:450,r:110,d:110,sl:50,sr:30,src:'tn',nt:'maxim cu burduf universal și șină lungă'},
+{b:'Sinar',m:'F2 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'Handy',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră de mână pentru unghiuri largi cu obiective în montură elicoidală, fără burduf de focalizare'},
+{b:'Sinar',m:'Norma 4x5',fmt:'4x5',mn:60,mx:265,r:null,d:null,sl:null,sr:null,src:'tn',y:[1948,1970],nt:'maxim cu șina standard, extensibil cu șine și burdufuri'},
+{b:'Sinar',m:'Norma 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1948,1970],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'P 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'tn',y:[1970,0],nt:'mișcări asemănătoare cu P2'},
+{b:'Sinar',m:'P 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1970,0],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'P2 4x5',fmt:'4x5',mn:40,mx:450,r:40,d:40,sl:30,sr:50,src:'sn',nt:'cu burduf universal'},
+{b:'Sinar',m:'P2 8x10',fmt:'8x10',mn:50,mx:710,r:null,d:null,sl:null,sr:null,src:'sn'},
+{b:'Sinar',m:'X 4x5',fmt:'4x5',mn:63,mx:null,r:40,d:40,sl:30,sr:50,src:'bh',nt:'minim cu burduf pentru unghi larg (32 mm cu plachetă adâncită)'},
+{b:'Smartflex',m:'4x5 SLR',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'reflex 4x5 modern (Kickstarter); fără burduf'},
+{b:'Standard Cameras',m:'Standard 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'StenopeiKa',m:'264SE',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cu orificiu stenopeic: fără obiectiv și fără burduf'},
+{b:'StenopeiKa',m:'Air 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cu orificiu stenopeic: fără obiectiv și fără burduf'},
+{b:'StenopeiKa',m:'Leonardo 8x10 Mk2 / Mk3',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cu orificiu stenopeic: fără obiectiv și fără burduf'},
+{b:'StenopeiKa',m:'Michelangelo 4x5 Mk1 / Mk2',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cu orificiu stenopeic: fără obiectiv și fără burduf'},
+{b:'Svedovsky',m:'4x5 Field',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Svedovsky',m:'8x10 Field',fmt:'8x10',mn:120,mx:800,r:87,d:47,sl:60,sr:60,src:'wf'},
+{b:'Svedovsky',m:'8x10W',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Tachihara',m:'8x10 Double Extension',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Tachihara',m:'8x10 Triple',fmt:'8x10',mn:135,mx:840,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Tachihara',m:'Fiel Stand 4x5',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'ridicare și coborâre măsurate (broșura dă 70 mm în total); fără deplasare laterală în față'},
+{b:'Thornton-Pickard',m:'Imperial / Royal Ruby',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'cameră de teren veche din lemn; fiecare e diferită: măsoar-o pe a ta'},
+{b:'Toho',m:'Shimo FC-45A',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'șină fixă de 300 mm (opțional 400 mm); încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toho',m:'Shimo FC-45X',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'șină telescopică împărțită; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45A',fmt:'4x5',mn:null,mx:330,r:null,d:null,sl:null,sr:null,src:'us',nt:'432 mm cu spatele de extensie'},
+{b:'Toyo',m:'45AII / 45AII L',fmt:'4x5',mn:null,mx:324,r:20,d:23,sl:7,sr:7,src:'tc',nt:'43 mm cu plachetă pentru unghi larg; 424 mm cu tub de extensie; 45AII L coboară 25 mm'},
+{b:'Toyo',m:'45AX',fmt:'4x5',mn:70,mx:321,r:20.5,d:23.5,sl:7,sr:7,src:'bh',nt:'45 mm cu plachetă adâncită; baza se deplasează ±40 mm; 421 mm cu spate de extensie'},
+{b:'Toyo',m:'45C',fmt:'4x5',mn:null,mx:449,r:120,d:null,sl:45,sr:45,src:'tc',nt:'42 mm cu plachetă pentru unghi larg; obiective de până la 360 mm cu burduful standard'},
+{b:'Toyo',m:'45CF',fmt:'4x5',mn:80.3,mx:356.7,r:28.5,d:20.5,sl:28.5,sr:28.5,src:'bh'},
+{b:'Toyo',m:'45CX',fmt:'4x5',mn:80,mx:435,r:80,d:null,sl:30,sr:30,src:'bh',nt:'67,5 mm cu plachetă adâncită; spate: deplasare laterală ±45 mm'},
+{b:'Toyo',m:'45D',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45E',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45F',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45G',fmt:'4x5',mn:null,mx:485,r:145,d:null,sl:35,sr:35,src:'us',y:[1978],nt:'la fel ca 45GII, în afară de butoane'},
+{b:'Toyo',m:'45GII',fmt:'4x5',mn:110,mx:500,r:145,d:null,sl:35,sr:35,src:'bh',nt:'85 mm cu burduf pentru unghi larg; 50 mm dacă adaugi plachetă adâncită'},
+{b:'Toyo',m:'45GX',fmt:'4x5',mn:95,mx:485,r:145,d:null,sl:35,sr:35,src:'bh',nt:'minim cu burduf pentru unghi larg; 55 mm cu plachetă adâncită'},
+{b:'Toyo',m:'810G',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'810GII',fmt:'8x10',mn:85,mx:500,r:85,d:60,sl:35,sr:35,src:'bh',nt:'45 mm cu plachetă adâncită; spate: ridicare 170 mm și deplasare laterală ±60 mm'},
+{b:'Toyo',m:'810M',fmt:'8x10',mn:null,mx:660,r:null,d:null,sl:null,sr:null,src:'us',nt:'circa 800 mm întorcând standardul din față'},
+{b:'Toyo',m:'810MII',fmt:'8x10',mn:null,mx:822,r:44,d:46,sl:40,sr:40,src:'tc',nt:'48 mm cu plachetă pentru unghi larg; maximul cu standardul din față întors'},
+{b:'Toyo',m:'Robos 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'toate mișcările cu angrenaj; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'VX125',fmt:'4x5',mn:null,mx:327,r:70,d:null,sl:30,sr:40,src:'tc',nt:'maxim cu tub de extensie; 27 mm cu burduf pentru unghi larg'},
+{b:'Toyo',m:'VX125B',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'variantă a VX125; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Walker Cameras',m:'Titan 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Walker Cameras',m:'Titan SF 4x5',fmt:'4x5',mn:null,mx:430,r:null,d:null,sl:null,sr:null,src:'us',nt:'fără deplasare laterală în față; spatele se deplasează lateral'},
+{b:'Walker Cameras',m:'Titan XL 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:0,sr:0,src:'us',nt:'pentru unghiuri largi, nepliabilă; fără mișcări pe spate și fără deplasare laterală în față'},
+{b:'Wanderlust',m:'Travelwide 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'fără burduf: focalizare cu elicoid; gândită pentru obiective de 90 mm'},
+{b:'Wehman',m:'8x10 Field',fmt:'8x10',mn:null,mx:813,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Wehman',m:'8x10 Ultralight',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'WillTravel',m:'4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wisner',m:'Expedition 4x5',fmt:'4x5',mn:null,mx:521,r:null,d:null,sl:null,sr:null,src:'us',nt:'variantă mai ușoară a Technical Field'},
+{b:'Wisner',m:'Expedition 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wisner',m:'Flight 4x5',fmt:'4x5',mn:null,mx:480,r:null,d:null,sl:null,sr:null,src:'us',nt:'ultimul model Wisner, derivat din Pocket Expedition'},
+{b:'Wisner',m:'Pocket Expedition 4x5',fmt:'4x5',mn:null,mx:480,r:null,d:null,sl:null,sr:null,src:'us',nt:'maxim cu basculări și ridicare'},
+{b:'Wisner',m:'Pocket Expedition 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wisner',m:'Technical Field 4x5',fmt:'4x5',mn:null,mx:584,r:null,d:null,sl:null,sr:null,src:'bh',nt:'pentru unghiuri largi scurte e nevoie de burduf sac'},
+{b:'Wisner',m:'Technical Field 8x10',fmt:'8x10',mn:null,mx:800,r:null,d:null,sl:null,sr:null,src:'cw',nt:'peste 800 mm cu cele patru baze'},
+{b:'Wisner',m:'Traditional L 4x5',fmt:'4x5',mn:null,mx:521,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Wisner',m:'Traditional L 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45D',fmt:'4x5',mn:null,mx:null,r:36,d:29,sl:null,sr:null,src:'tn'},
+{b:'Wista',m:'45DX',fmt:'4x5',mn:51,mx:305,r:36,d:29,sl:16,sr:16,src:'bh',nt:'deplasarea laterală e pe spate; obiective de la 90 la 360 mm'},
+{b:'Wista',m:'45DXII',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45DXIII',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45N',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45RF',fmt:'4x5',mn:66,mx:300,r:56,d:null,sl:40,sr:40,src:'man',nt:'cu telemetru; 600 mm cu șine și burduf de extensie'},
+{b:'Wista',m:'45SP',fmt:'4x5',mn:51,mx:300,r:56,d:null,sl:40,sr:40,src:'bh',nt:'coborâre: circa 50 mm înclinând baza; mai mult burduf cu șine și burduf lung opționale'},
+{b:'Wista',m:'45SW',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'burduf interschimbabil și deplasare laterală pe spate; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45VX',fmt:'4x5',mn:51,mx:300,r:40,d:null,sl:null,sr:null,src:'cw',nt:'burduf ca la 45SP'},
+{b:'Wista',m:'Field 810 / 810DX',fmt:'8x10',mn:null,mx:null,r:88,d:null,sl:0,sr:0,src:'bh',nt:'fără deplasare laterală'},
+{b:'Wista',m:'M450',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Zone VI',m:'8x10',fmt:'8x10',mn:null,mx:864,r:null,d:null,sl:null,sr:null,src:'us',nt:'după catalogul Zone VI din 1993'},
+{b:'Zone VI',m:'Classic 4x5',fmt:'4x5',mn:null,mx:457,r:null,d:null,sl:null,sr:null,src:'tn',nt:'obiective de până la 360 mm'},
+{b:'Zone VI',m:'Lightweight 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'aproape 450 mm de burduf după utilizatori'}
+];
+const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
+const LDB=RAW_L.map(([b,s,f,ap,ic,ffd,src])=>({id:slug(b+' '+s+' '+f+' '+ap),b,s,f,ap,ic,ffd,src}));
+const VNOTE='✓ Verificat: date ale producătorului (catalog, manual, site sau fișa tehnică publicată de magazinele de echipament nou). ⚠ Revizuiește datele: măsurători ale utilizatorilor, forumuri, reviste sau magazine second-hand; verifică-le cu echipamentul tău. Ce corectezi tu rămâne ca «Datele tale».';
+function vb(x){const v=x.src==='u'||x.mod?['u','Datele tale']:CAT_OK[x.src]?['ok','✓ Verificat']:['rev','⚠ Revizuiește datele'];return '<span class="vb '+v[0]+'">'+v[1]+'</span>'}
+const CDB=RAW_C.map(c=>Object.assign({id:slug(c.b+' '+c.m)},c));
+
+// Área útil aproximada de cada chasis, en mm
+const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10':{n:'8×10″',w:248,h:197},'9x12':{n:'9×12 cm',w:113,h:84},'13x18':{n:'13×18 cm',w:173,h:124},'18x24':{n:'18×24 cm',w:234,h:174},otro:{n:'Altul'}};
+function yrs(y){if(y==null||y==='')return '';if(typeof y==='string')return y;const a=(y[2]?'≈':'')+y[0];return y.length<2?a:y[1]===0?'din '+a:y[1]==null?a+'–?':y[1]===y[0]?a:a+'–'+y[1]}
+const MODES=[['color','Color',null],['pan','A/N',[.30,.59,.11]],['y8','Galben 8',[.334,.623,.043]],['o21','Portocaliu 21',[.476,.515,.009]],['r25','Roșu 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Albastru 47',[.034,.337,.629]],['pg','Hârtie cu gradație fixă',[.02,.08,.90]],['pmg','Hârtie multigrad',[.02,.40,.58]]];
+const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
+const TABS=[['obj','Echipament'],['fmt','Format'],['vista','Vedere'],['enf','Focalizare'],['cam','Telefon']];
+const SV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const ICO={obj:SV('<path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5" r="3.5"/>'),fmt:SV('<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8 4v3M16 4v3M5 9h14"/>'),vista:SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),enf:SV('<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="2.5"/>'),cam:SV('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>')};
+const covers=ic=>!ic?'':ic>=312?'acoperă 8×10':ic>=205?'acoperă 5×7':ic>=148?'acoperă 4×5':'nu acoperă 4×5';
+
+/* ---------- estado ---------- */
+const S=Object.assign({grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+// Versión anterior: objetivos simples {f,ic}. Si no eran los de ejemplo, pasan a «Mi equipo»
+if(Array.isArray(S.lenses)){
+  const def='90/216,150/210,210/295,300/420',was=S.lenses.map(l=>l.f+'/'+l.ic).join(',');
+  if(was!==def)S.lenses.forEach((l,i)=>{if(+l.f>0){const o={id:'u'+Date.now()+i,b:'',s:'Propriu',f:+l.f,ap:null,ic:+l.ic||null,ffd:null,src:'u'};S.own.l.push(o);S.ses.l.push(o.id)}});
+  delete S.lenses;delete S.li;
+}
+if(!S.own||!Array.isArray(S.own.l)||!Array.isArray(S.own.c))S.own={l:[],c:[]};
+if(!S.ses||!Array.isArray(S.ses.l))S.ses={c:null,l:[]};
+// Al abrir, el marco siempre sale centrado (sin subida ni desplazamiento)
+S.rise=0;S.shift=0;
+if('thirds' in S){if(S.thirds===false)S.grid='none';delete S.thirds}
+if(!FMT[S.fmt])S.fmt='4x5';
+if(!MODES.some(m=>m[0]===S.mode))S.mode='color';
+S.fi=Math.min(FOCUS.length-1,Math.max(0,S.fi|0));
+if(!TABS.some(t=>t[0]===S.tab))S.tab='obj';
+/* Equipo compartido con Exposición GF (misma web): «gf.eq» manda sobre lo guardado aquí */
+const EQK='gf.eq';
+function eqRead(){try{return JSON.parse(localStorage.getItem(EQK)||'null')}catch(e){return null}}
+(function(){const q=eqRead(),c0=S.ses.c;if(q&&q.v&&Array.isArray(q.c)&&Array.isArray(q.l)){S.own={l:q.l.filter(x=>x&&x.id),c:q.c.filter(x=>x&&x.id)};const z=q.ses||{};S.ses={c:z.c||null,l:Array.isArray(z.l)?z.l.slice():[]};if(z.lid)S.lid=z.lid}
+  /* si la cámara de hoy ha cambiado en Mi equipo, el formato pasa a ser el suyo */
+  const C=S.ses.c&&S.own.c.find(x=>x.id===S.ses.c);if(C&&S.ses.c!==c0&&FMT[C.fmt]&&C.fmt!=='otro')S.fmt=C.fmt;
+  S.ses.l=S.ses.l.filter(id=>S.own.l.some(x=>x.id===id));if(S.ses.c&&!S.own.c.some(x=>x.id===S.ses.c))S.ses.c=null})();
+function eqWrite(){const q=eqRead()||{};const o={v:1,c:S.own.c,l:S.own.l,fx:Array.isArray(q.fx)?q.fx:[],mt:q.mt&&typeof q.mt==='object'?q.mt:{},ses:{c:S.ses.c||null,l:S.ses.l.slice(),lid:S.lid||null}};try{localStorage.setItem(EQK,JSON.stringify(o))}catch(e){}}
+const DBX={db:null,uid:null,ready:false,synced:{},st:0};
+const save=()=>{store.set('s',S);eqWrite();syncDb()};
+function saveInfo(){return DBX.ready?'Se salvează în contul tău Claude: îl vei vedea la fel pe alte dispozitive.':inFrame?'Se salvează pe acest dispozitiv.':'Se salvează pe acest telefon, și fără conexiune.'}
+function dbCol(){return DBX.db.collection('data/users/'+DBX.uid+'/lists/equipo')}
+function dbSesDoc(){return DBX.db.collection('data/users/'+DBX.uid).doc('sesion')}
+const quiet=p=>{try{Promise.resolve(p).catch(()=>{})}catch(e){}};
+// Sube solo lo que cambió: un documento por cámara u objetivo y otro con la selección actual
+function syncDb(){
+  if(!DBX.ready)return;
+  const now={},sy=DBX.synced;
+  for(const l of S.own.l)now['l_'+l.id]=JSON.stringify({k:'l',it:l});
+  for(const c of S.own.c)now['c_'+c.id]=JSON.stringify({k:'c',it:c});
+  for(const k in now)if(sy[k]!==now[k]){sy[k]=now[k];try{quiet(dbCol().doc(k).set(JSON.parse(now[k])))}catch(e){}}
+  for(const k of Object.keys(sy))if(k[0]!=='$'&&!(k in now)){delete sy[k];try{quiet(dbCol().doc(k).delete())}catch(e){}}
+  const sj=JSON.stringify({c:S.ses.c||null,l:S.ses.l});
+  if(sy.$ses!==sj){sy.$ses=sj;clearTimeout(DBX.st);DBX.st=setTimeout(()=>{try{quiet(dbSesDoc().set(JSON.parse(sj)))}catch(e){}},400)}
+}
+async function dbInit(){
+  try{
+    if(!window.claude||typeof window.claude.use!=='function')return;
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    DBX.db=db;DBX.uid=uid;
+    const read=Promise.all([dbCol().get(),dbSesDoc().get()]);
+    const [snap,ses]=await Promise.race([read,new Promise((_,no)=>setTimeout(()=>no(new Error('tiempo')),10000))]);
+    const cached=!!(snap.metadata&&snap.metadata.fromCache);
+    const items=(snap.docs||[]).map(d=>d.data()).filter(x=>x&&x.it&&x.it.id&&(x.k==='l'||x.k==='c'));
+    if(items.length){
+      S.own={l:items.filter(x=>x.k==='l').map(x=>Object.assign({},x.it)),c:items.filter(x=>x.k==='c').map(x=>Object.assign({},x.it))};
+      for(const x of items)DBX.synced[x.k+'_'+x.it.id]=JSON.stringify({k:x.k,it:x.it});
+      if(ses&&ses.exists){const d=ses.data()||{};S.ses={c:d.c||null,l:Array.isArray(d.l)?d.l.slice():[]};DBX.synced.$ses=JSON.stringify({c:S.ses.c||null,l:S.ses.l})}
+      S.ses.l=S.ses.l.filter(id=>ownL(id));if(S.ses.c&&!ownC(S.ses.c))S.ses.c=null;
+    }else if(cached)return;
+    DBX.ready=true;save();ui();refresh();
+    if($('#start').classList.contains('open'))$('#sesSum').innerHTML=sesSummary();
+    if($('#sess').classList.contains('open'))renderSes();
+  }catch(e){}
+}
+
+const T={mov:false,limHit:false,frozen:false,g:null,gAt:0,ovq:0,r:null,diag:null,track:null,zcap:null,zoom:1,open:false,tap:null,hint:false,dl:null,src:null,stream:null,dev:'x',devs:[],raf:0,up:false,cal:null,calF:0,ori:[],A:null,B:null,mA:.3,mB:.7,gmsg:'',pf35:0,drag:null,o:null,paused:false,tt:0,pk:'l',pkFrom:'',cov:true,q:'',frm:null,back:null};
+const V={sc:1,cx:0,cy:0,rot:false,W:1,H:1,ox:0,oy:0,it:0,ir:0,ib:0};
+const stage=$('#stage'),glc=$('#gl'),ov=$('#ov'),vid=$('#vid');
+
+/* ---------- equipo ---------- */
+const ownL=id=>S.own.l.find(x=>x.id===id);
+const ownC=id=>S.own.c.find(x=>x.id===id);
+const sesL=()=>S.ses.l.map(ownL).filter(Boolean).sort((a,b)=>a.f-b.f);
+const cam=()=>S.ses.c?ownC(S.ses.c)||null:null;
+const lname=l=>l.free?'Focală liberă':((l.b?l.b+' ':'')+(l.s||'')).trim()||'Obiectiv propriu';
+const cname=c=>((c.b?c.b+' ':'')+(c.m||'')).trim()||'Cameră proprie';
+function lens(){
+  if(!S.free){
+    let l=S.lid&&S.ses.l.includes(S.lid)?ownL(S.lid):null;
+    if(!l){l=sesL()[0]||null;if(l)S.lid=l.id}
+    if(l)return l;
+  }
+  return {f:Math.max(10,+S.ff||150),ic:0,ffd:null,free:true};
+}
+function setCam(id){S.ses.c=id;const c=cam();if(c&&FMT[c.fmt]&&c.fmt!=='otro')S.fmt=c.fmt;clampMov()}
+// Ajusta subida/caída y desplazamiento lateral a lo que permite la cámara elegida
+function clampMov(feel){
+  const C=cam();let hit=false;if(!C){T.limHit=false;return false}
+  if(C.r!=null&&S.rise>C.r){S.rise=C.r;hit=true}
+  if(C.d!=null&&S.rise<-C.d){S.rise=-C.d;hit=true}
+  if(C.sr!=null&&S.shift>C.sr){S.shift=C.sr;hit=true}
+  if(C.sl!=null&&S.shift<-C.sl){S.shift=-C.sl;hit=true}
+  if(hit&&feel&&!T.limHit){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+  T.limHit=hit;return hit;
+}
+function addOwn(kind,item){
+  if(kind==='l'){if(!ownL(item.id)){S.own.l.push(Object.assign({},item));}if(!S.ses.l.includes(item.id))S.ses.l.push(item.id)}
+  else{if(!ownC(item.id))S.own.c.push(Object.assign({},item));if(!S.ses.c)setCam(item.id)}
+}
+function delOwn(kind,id){
+  if(kind==='l'){S.own.l=S.own.l.filter(x=>x.id!==id);S.ses.l=S.ses.l.filter(x=>x!==id);if(S.lid===id)S.lid=null}
+  else{S.own.c=S.own.c.filter(x=>x.id!==id);if(S.ses.c===id)S.ses.c=null}
+}
+
+/* ---------- óptica ---------- */
+function film(){let w,h;if(S.fmt==='otro'){w=Math.max(10,+S.cw||100);h=Math.max(10,+S.ch||80)}else{w=FMT[S.fmt].w;h=FMT[S.fmt].h}const a=Math.max(w,h),b=Math.min(w,h);return S.vert?{w:b,h:a}:{w:a,h:b}}
+function filmTxt(){const f=film();return nf(Math.max(f.w,f.h))+'×'+nf(Math.min(f.w,f.h))+' mm'}
+function fmtName(){return S.fmt==='otro'?filmTxt():FMT[S.fmt].n}
+function distTxt(d){return isFinite(d)?nf(d,d<10&&d%1?1:0)+' m':'∞'}
+const mTxt=mm=>{const d=mm/1000;return nf(d,d<1?2:1)+' m'};
+function optics(){
+  const L=lens(),f=+L.f,ffd=L.ffd>0?+L.ffd:f,d=FOCUS[S.fi]*1000;let dl=0,near=false;
+  if(isFinite(d)){if(d>f*1.2)dl=f*f/(d-f);else{near=true;dl=5*f}}
+  const v=f+dl,draw=ffd+dl,fm=film(),ic=L.ic?L.ic*v/f:0;let far=0;
+  for(const a of[-1,1])for(const b of[-1,1])far=Math.max(far,Math.hypot(S.shift+a*fm.w/2,S.rise+b*fm.h/2));
+  const deg=x=>2*Math.atan(x/2/v)*180/Math.PI,C=cam();
+  const o={L,f,v,dl,ffd,ffdKnown:L.ffd>0,draw,fm,ic,near,vig:ic>0&&far>ic/2+.5,ev:2*Math.log2(v/f),eq:v*43.267/Math.hypot(fm.w,fm.h),ah:deg(fm.w),av:deg(fm.h),out:false,C,noInf:false,dFar:Infinity,dMin:null,belOut:false,movOut:false};
+  if(C){
+    if(C.mn&&ffd<C.mn){o.noInf=true;o.dFar=f+f*f/(C.mn-ffd)}
+    if(C.mx&&C.mx>ffd)o.dMin=f+f*f/(C.mx-ffd);
+    o.belOut=(C.mx&&draw>C.mx)||(C.mn&&draw<C.mn)||(C.mx&&C.mx<=ffd);
+    o.movOut=(C.r!=null&&S.rise>C.r)||(C.d!=null&&-S.rise>C.d)||(C.sr!=null&&S.shift>C.sr)||(C.sl!=null&&-S.shift>C.sl);
+  }
+  return o;
+}
+// Focal de la fuente en píxeles
+const calKey=()=>'cal.'+T.dev+(T.zoom&&Math.abs(T.zoom-1)>.01?'@'+(+T.zoom).toFixed(2):'');
+function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get(calKey(),0)||(store.get('cal.'+T.dev,0)*(T.zoom||1));return k?k*L:26*(T.zoom||1)*D/43.267}
+function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!(store.get(calKey(),0)||store.get('cal.'+T.dev,0))}
+const angL=F=>{const s=T.src;return 2*Math.atan(Math.max(s.w,s.h)/2/F)*180/Math.PI};
+// Eje del objetivo en la imagen del móvil: el centro, desplazado por el paralaje a la distancia de enfoque
+function frameSrc(o){
+  const s=T.src,F=Fpx(),D=FOCUS[S.fi]*1000,pl=isFinite(D)&&D>0;
+  const ax=s.w/2-(pl?F*(+S.plh||0)/D:0),ay=s.h/2+(pl?F*(+S.plv||0)/D:0);
+  const hw=F*o.fm.w/2/o.v,hh=F*o.fm.h/2/o.v,cx=ax+F*S.shift/o.v,cy=ay-F*S.rise/o.v;
+  return {x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh,cx,cy,ax,ay,F};
+}
+function setView(r){
+  const s=T.src;V.rot=S.gg&&!T.cal;const aw=Math.max(40,V.W-V.ir),ah=Math.max(40,V.H-V.it-V.ib);V.ox=aw/2;V.oy=V.it+ah/2;
+  if(T.drag&&T.drag.on&&V.sc>0)return; // mientras se arrastra el marco, la vista no se mueve
+  if(S.zoom&&!T.cal){V.sc=Math.min(aw/((r.x1-r.x0)*1.1),ah/((r.y1-r.y0)*1.1));V.cx=r.cx;V.cy=r.cy;return}
+  // Si el marco se sale de lo que ve el móvil, se encoge la imagen para que quepa el marco entero
+  const out=!T.cal&&(r.x0<0||r.y0<0||r.x1>s.w||r.y1>s.h);
+  const bx0=out?Math.min(0,r.x0):0,bx1=out?Math.max(s.w,r.x1):s.w,by0=out?Math.min(0,r.y0):0,by1=out?Math.max(s.h,r.y1):s.h,m=out?1.06:1;
+  V.sc=Math.min(aw/((bx1-bx0)*m),ah/((by1-by0)*m));V.cx=(bx0+bx1)/2;V.cy=(by0+by1)/2;
+}
+function P(x,y){let X=(x-V.cx)*V.sc,Y=(y-V.cy)*V.sc;if(V.rot){X=-X;Y=-Y}return [V.ox+X,V.oy+Y]}
+// Márgenes que ocupan los controles visibles: la imagen se encaja en el hueco libre
+function layout(){
+  let t=0,r=0,b=0;
+  if(!$('#app').classList.contains('clean')){
+    const sr=stage.getBoundingClientRect(),tr=$('#top').getBoundingClientRect(),dr=$('#dock').getBoundingClientRect();
+    t=Math.max(0,tr.bottom-sr.top);
+    if(dr.height>sr.height*.9)r=Math.max(0,sr.right-dr.left);else b=Math.max(0,sr.bottom-dr.top);
+  }
+  V.it=t;V.ir=r;V.ib=b;
+}
+
+/* ---------- imagen (WebGL, con plan B en 2D) ---------- */
+function initGL(c){
+  const gl=c.getContext('webgl',{antialias:false});if(!gl)return null;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 t;varying vec2 vt;void main(){vt=t;gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 vt;uniform sampler2D u;uniform vec3 w;uniform float g;uniform float n;void main(){vec3 c=texture2D(u,vt).rgb;float y=dot(c,w);vec3 o=mix(c,vec3(y),g);o=mix(o,1.-o,n);gl_FragColor=vec4(o,1.);}'));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);
+  const tb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+  const lt=gl.getAttribLocation(pr,'t');gl.enableVertexAttribArray(lt);gl.vertexAttribPointer(lt,2,gl.FLOAT,false,0,0);
+  const pb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pb);const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  return {gl,pb,uw:gl.getUniformLocation(pr,'w'),ug:gl.getUniformLocation(pr,'g'),un:gl.getUniformLocation(pr,'n'),max:gl.getParameter(gl.MAX_TEXTURE_SIZE)||4096};
+}
+let G=null;try{G=initGL(glc)}catch(e){G=null}
+const ctx2=G?null:glc.getContext('2d');
+function draw(upload){
+  const s=T.src;if(!s)return;const m=MODES.find(x=>x[0]===S.mode);
+  if(G){
+    const gl=G.gl;
+    if(upload){try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s.el)}catch(e){}}
+    const q=[];for(const [x,y] of [[0,0],[s.w,0],[0,s.h],[s.w,s.h]]){const [X,Y]=P(x,y);q.push(X/V.W*2-1,1-Y/V.H*2)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,G.pb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q),gl.DYNAMIC_DRAW);
+    gl.uniform3fv(G.uw,m[2]||[.3,.59,.11]);gl.uniform1f(G.ug,m[2]?1:0);gl.uniform1f(G.un,S.neg?1:0);
+    gl.viewport(0,0,glc.width,glc.height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }else if(ctx2){
+    const x=ctx2,r=glc.width/V.W;x.setTransform(1,0,0,1,0,0);x.filter='none';x.fillStyle='#000';x.fillRect(0,0,glc.width,glc.height);
+    x.setTransform(r,0,0,r,0,0);x.filter=((m[2]?'grayscale(1) ':'')+(S.neg?'invert(1)':'')).trim()||'none';
+    const [X0,Y0]=P(0,0);x.save();x.translate(X0,Y0);if(V.rot)x.rotate(Math.PI);x.drawImage(s.el,0,0,s.w*V.sc,s.h*V.sc);x.restore();
+  }
+}
+
+/* ---------- capa del marco ---------- */
+function overlay(o,r){
+  const x=ov.getContext('2d'),d=ov.width/V.W;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,V.W,V.H);
+  const s=T.src;if(!s)return;
+  if(T.cal){calOverlay(x);return}
+  const a=P(r.x0,r.y0),b=P(r.x1,r.y1),X0=Math.min(a[0],b[0]),X1=Math.max(a[0],b[0]),Y0=Math.min(a[1],b[1]),Y1=Math.max(a[1],b[1]),c=P(r.ax,r.ay);
+  if(S.mask){x.fillStyle='rgba(8,7,6,.62)';x.beginPath();x.rect(0,0,V.W,V.H);x.rect(X0,Y0,X1-X0,Y1-Y0);x.fill('evenodd')}
+  if(o.out){
+    const p=P(0,0),q=P(s.w,s.h),IX=Math.min(p[0],q[0]),IY=Math.min(p[1],q[1]),IW=Math.abs(q[0]-p[0]),IH=Math.abs(q[1]-p[1]);
+    x.save();x.beginPath();x.rect(X0,Y0,X1-X0,Y1-Y0);x.rect(IX,IY,IW,IH);x.clip('evenodd');
+    x.fillStyle='rgba(28,25,22,.9)';x.fillRect(X0,Y0,X1-X0,Y1-Y0);
+    x.strokeStyle='rgba(255,194,74,.28)';x.lineWidth=1;x.beginPath();for(let k=X0-(Y1-Y0);k<X1;k+=11){x.moveTo(k,Y1);x.lineTo(k+(Y1-Y0),Y0)}x.stroke();x.restore();
+    x.setLineDash([4,5]);x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.6)';x.strokeRect(IX,IY,IW,IH);x.setLineDash([]);
+  }
+  if(S.ic&&o.ic){const R=r.F*o.ic/2/o.v*V.sc;x.setLineDash([6,6]);x.lineWidth=1.5;x.strokeStyle='rgba(255,91,58,.95)';x.beginPath();x.arc(c[0],c[1],R,0,Math.PI*2);x.stroke();x.setLineDash([])}
+  drawGrid(x,X0,Y0,X1,Y1);
+  const col=o.vig?'#ff5b3a':o.movOut?'#ffc24a':'#ffffff';
+  x.lineWidth=3.5;x.strokeStyle='rgba(0,0,0,.55)';x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
+  x.lineWidth=1.6;x.strokeStyle=col;x.strokeRect(X0,Y0,X1-X0,Y1-Y0);
+  const k=Math.min(22,(X1-X0)/6,(Y1-Y0)/6);x.lineWidth=3.5;x.beginPath();
+  for(const [px,py,sx,sy] of [[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]]){x.moveTo(px,py+sy*k);x.lineTo(px,py);x.lineTo(px+sx*k,py)}x.stroke();
+  x.lineWidth=1.2;x.strokeStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(c[0]-9,c[1]);x.lineTo(c[0]+9,c[1]);x.moveTo(c[0],c[1]-9);x.lineTo(c[0],c[1]+9);x.stroke();
+  if(!S.zoom)edgeArrows(x,r);
+  if(S.level&&s.kind==='live'&&!T.frozen)drawLevel(x,r);
+}
+const GRIDS=[['none','Niciuna'],['thirds','Treimi'],['phi','Proporția de aur'],['tri','Triunghiuri de aur'],['sq','Pătrat'],['n','Grilă']];
+function drawGrid(x,X0,Y0,X1,Y1){
+  const g=S.grid,w=X1-X0,h=Y1-Y0;if(g==='none')return;
+  x.strokeStyle='rgba(255,255,255,.42)';x.lineWidth=1;x.beginPath();
+  const lines=ts=>{for(const t of ts){x.moveTo(X0+w*t,Y0);x.lineTo(X0+w*t,Y1);x.moveTo(X0,Y0+h*t);x.lineTo(X1,Y0+h*t)}};
+  if(g==='thirds')lines([1/3,2/3]);
+  else if(g==='phi')lines([.382,.618]);
+  else if(g==='n'){const n=Math.min(12,Math.max(2,S.gn|0||4)),ts=[];for(let i=1;i<n;i++)ts.push(i/n);lines(ts)}
+  else if(g==='sq'){if(w>=h){const m=(w-h)/2;x.moveTo(X0+m,Y0);x.lineTo(X0+m,Y1);x.moveTo(X1-m,Y0);x.lineTo(X1-m,Y1)}else{const m=(h-w)/2;x.moveTo(X0,Y0+m);x.lineTo(X1,Y0+m);x.moveTo(X0,Y1-m);x.lineTo(X1,Y1-m)}}
+  else if(g==='tri'){
+    const A=[X0,Y1],B=[X1,Y0],foot=p=>{const dx=B[0]-A[0],dy=B[1]-A[1],t=((p[0]-A[0])*dx+(p[1]-A[1])*dy)/(dx*dx+dy*dy);return [A[0]+t*dx,A[1]+t*dy]};
+    x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);
+    for(const p of[[X0,Y0],[X1,Y1]]){const f=foot(p);x.moveTo(p[0],p[1]);x.lineTo(f[0],f[1])}
+  }
+  x.stroke();
+}
+// Si el marco se sale de lo que ve el móvil, flecha en ese borde con los grados que faltan
+function edgeArrows(x,r){
+  const s=T.src,F=r.F,cx=s.w/2,cy=s.h/2,deg=v=>v*180/Math.PI,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),A=Math.atan;
+  const sides=[];
+  if(r.y0<-1)sides.push([cl(r.cx,s.w*.1,s.w*.9),0,0,-1,deg(A((cy-r.y0)/F)-A(cy/F))]);
+  if(r.y1>s.h+1)sides.push([cl(r.cx,s.w*.1,s.w*.9),s.h,0,1,deg(A((r.y1-cy)/F)-A((s.h-cy)/F))]);
+  if(r.x0<-1)sides.push([0,cl(r.cy,s.h*.1,s.h*.9),-1,0,deg(A((cx-r.x0)/F)-A(cx/F))]);
+  if(r.x1>s.w+1)sides.push([s.w,cl(r.cy,s.h*.1,s.h*.9),1,0,deg(A((r.x1-cx)/F)-A((s.w-cx)/F))]);
+  x.font='600 15px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  for(const [sx,sy,dx,dy,dg] of sides){
+    const p=P(sx,sy),q=P(sx+dx,sy+dy),L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,ux=(q[0]-p[0])/L,uy=(q[1]-p[1])/L;
+    const tx=p[0]-ux*16,ty=p[1]-uy*16,nx=-uy,ny=ux;
+    x.beginPath();x.moveTo(tx+ux*9,ty+uy*9);x.lineTo(tx-ux*5+nx*9,ty-uy*5+ny*9);x.lineTo(tx-ux*5-nx*9,ty-uy*5-ny*9);x.closePath();
+    x.fillStyle='#ffc24a';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=2;x.stroke();x.fill();
+    const lx=p[0]-ux*38,ly=p[1]-uy*38,t='+'+nf(dg,dg<10?1:0)+'°',tw=x.measureText(t).width+12;
+    x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx-tw/2,ly-11,tw,22);x.fillStyle='#ffc24a';x.fillText(t,lx,ly);
+  }
+  x.textAlign='start';x.textBaseline='alphabetic';
+}
+// Nivel: línea del horizonte real (girada por la inclinación lateral y desplazada por la inclinación adelante/atrás)
+function drawLevel(x,r){
+  const g=T.g;if(!g||Date.now()-T.gAt>1500)return;
+  const s=T.src,ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180;
+  const up=g[1]*Math.cos(ang)+g[0]*Math.sin(ang),right=g[0]*Math.cos(ang)-g[1]*Math.sin(ang),hz=Math.hypot(up,right)||1;
+  const roll=Math.atan2(right,up),pitch=Math.atan2(g[2],hz);
+  let ux=right/hz,uy=-up/hz;if(V.rot){ux=-ux;uy=-uy}
+  const c=P(s.w/2,s.h/2),dist=r.F*Math.tan(pitch)*V.sc,hx=c[0]+ux*dist,hy=c[1]+uy*dist,dx=-uy,dy=ux;
+  const len=Math.min(V.W,V.H)*.42,ok=Math.abs(roll)<.5*Math.PI/180&&Math.abs(pitch)<1*Math.PI/180,col=ok?'#7fe08a':'#ffc24a';
+  x.lineWidth=3.5;x.strokeStyle='rgba(0,0,0,.5)';x.beginPath();x.moveTo(hx-dx*len,hy-dy*len);x.lineTo(hx-dx*24,hy-dy*24);x.moveTo(hx+dx*24,hy+dy*24);x.lineTo(hx+dx*len,hy+dy*len);x.stroke();
+  x.lineWidth=1.6;x.strokeStyle=col;x.stroke();
+  const t='↔ '+nf(Math.abs(roll*180/Math.PI),1)+'°  '+(pitch>0?'▼ ':'▲ ')+nf(Math.abs(pitch*180/Math.PI),1)+'°';
+  x.font='600 15px "Barlow Condensed",sans-serif';const tw=x.measureText(t).width+14,lx=Math.min(V.W-tw-6,Math.max(6,hx-tw/2)),ly=Math.min(V.H-V.ib-28,Math.max(V.it+4,hy+16));
+  x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx,ly,tw,22);x.fillStyle=col;x.fillText(t,lx+7,ly+16);
+}
+function redrawOv(){T.ovq=0;if(T.o&&T.r&&T.src)overlay(T.o,T.r)}
+window.addEventListener('devicemotion',e=>{
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  const v=[a.x,a.y,a.z];T.g=T.g?T.g.map((p,i)=>p*.8+v[i]*.2):v;T.gAt=Date.now();
+  if(S.level&&T.src&&T.src.kind==='live'&&!T.frozen&&!T.ovq)T.ovq=requestAnimationFrame(redrawOv);
+});
+function calOverlay(x){
+  const s=T.src,ls=T.cal==='gyro'?[[.1,'A'],[.9,'B']]:T.cal==='measure'?[[T.mA,'A'],[T.mB,'B']]:[];
+  x.font='600 16px "Barlow Condensed",sans-serif';
+  for(const [f,l] of ls){const a=P(s.w*f,0),b=P(s.w*f,s.h);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;x.stroke();x.strokeStyle='#ff5b3a';x.lineWidth=2;x.stroke();x.fillStyle='#ff5b3a';x.fillText(l,a[0]+6,Math.max(a[1],0)+22)}
+  if(T.cal==='measure'){const a=P(s.w*T.mA,s.h/2),b=P(s.w*T.mB,s.h/2);x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}
+}
+
+/* ---------- textos del visor ---------- */
+function rangeTxt(o){
+  const C=o.C;if(!C||o.L.free)return '';
+  const reg=o.ffdKnown?'distanța de flanșă de '+n1(o.ffd)+' mm':'distanța de flanșă (fără date, se ia focala)';
+  if(C.mx&&C.mx<=o.ffd)return 'Cu '+cname(C)+' nu se poate folosi: burduful maxim ('+n1(C.mx)+' mm) nu ajunge la '+reg+'.';
+  if(o.noInf)return 'Cu '+cname(C)+' nu ajunge la infinit ('+reg+', burduf minim '+n1(C.mn)+' mm): focalizează doar până la '+mTxt(o.dFar)+'. Ai nevoie de plachetă adâncită sau de burduf sac.';
+  return 'Cu '+cname(C)+' ('+reg+') focalizează de la ∞ '+(o.dMin?'până la '+mTxt(o.dMin):'(burduf maxim fără date)')+'.';
+}
+function live(o){
+  if(!o)return;const d=FOCUS[S.fi],L=o.L;
+  $('#s1').innerHTML='<span class="l1">'+nf(o.f)+' mm'+(L.s?' '+esc(L.s):'')+' · '+esc(fmtName())+(S.vert?' vertical':' orizontal')+'</span><small>≈ '+nf(o.eq)+' mm în 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'° · burduf '+nf(o.draw)+' mm'+(isFinite(d)?', +'+nf(o.ev,1)+' EV':'')+'</small>';
+  const tg=[];
+  if(T.cal)tg.push(['Se calibrează','bad']);
+  if(T.src&&!calibrated())tg.push(['Telefon necalibrat','']);
+  if(o.vig)tg.push(['Vignetare: cadrul iese din cercul de imagine','bad']);
+  if(o.out)tg.push(['Mai larg decât vede telefonul tău'+(T.src&&T.src.kind==='live'?' ›':''),'bad out']);
+  if(o.near)tg.push(['Prea aproape pentru această focală','bad']);
+  if(o.C&&!L.free){if(o.noInf)tg.push(['Nu ajunge la infinit pe această cameră','bad']);else if(o.belOut)tg.push(['În afara burdufului camerei','bad'])}
+  if(o.movOut)tg.push(['Depășește descentrarea camerei','bad']);
+  if(S.zoom)tg.push(['Mărit','']);
+  if(T.frozen)tg.push(['Imagine înghețată','']);
+  if(T.newVer)tg.unshift(['Versiune nouă · Reîncarcă','new']);
+  $('#warn').innerHTML=tg.map(([t,c])=>c==='new'?'<button class="tag bad" data-a="reload">'+t+'</button>':c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
+  const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+  set('#fd',distTxt(d));
+  set('#fb',isFinite(d)?'Burduf de la plachetă la sticlă ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'flanșă':'≈ focală')+' '+n1(o.ffd)+' + '+nf(o.dl)+' extensie) · compensare +'+nf(o.ev,1)+' EV · mărire '+nf(o.v/o.f-1,2)+'×':'La infinit: burduf de la plachetă la sticlă ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'distanța de flanșă a obiectivului':'fără distanță de flanșă: se ia focala')+'), fără compensare.');
+  set('#fr',rangeTxt(o));
+  set('#rv',(S.rise>0?'+':'')+nf(S.rise)+' mm');set('#sv',(S.shift>0?'+':'')+nf(S.shift)+' mm');
+}
+const chip=(on,label,a,k)=>'<button class="chip'+(on?' on':'')+'" data-a="'+a+'"'+(k!=null?' data-k="'+esc(k)+'"':'')+'>'+label+'</button>';
+function lensDet(l){
+  if(l.free)return '<div class="det">Focală liberă: fără cerc de imagine și fără distanță de flanșă. Alege un obiectiv din echipamentul tău ca să ai datele lui.</div>';
+  return '<div class="det"><b>'+esc(lname(l))+' '+n1(l.f)+' mm'+(l.ap?' f/'+n1(l.ap):'')+'</b><br>'+(l.ic?'Cerc de imagine Ø '+nf(l.ic)+' mm ('+covers(l.ic)+')':'Cerc de imagine fără date')+' · '+(l.ffd?'distanță de flanșă la infinit '+n1(l.ffd)+' mm':'distanță de flanșă fără date (se ia focala)')+'</div>';
+}
+function limTxt(a,b){return (a==null&&b==null)?'':'<small>max. '+(a!=null?'+'+n1(a):'?')+' / '+(b!=null?'−'+n1(b):'?')+'</small>'}
+const PANELS={
+  obj:()=>{
+    const C=cam(),ls=sesL(),L=lens();
+    return '<div class="lbl">Cameră</div><div class="row">'+chip(!!C,C?esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>':'Alege camera…','pick','c')+'</div>'
+      +'<div class="lbl">Obiective</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propriu')+'</small></button>').join('')+chip(0,'+ Adaugă…','pick','l')+'</div>'
+      +lensDet(L)
+      +'<div class="lbl">Altă focală</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.free?' on':'')+'" data-a="free">Folosește-o</button></div>'
+      +'<div class="row" style="margin-top:12px">'+chip(0,'Echipament…','ses')+'</div>';
+  },
+  fmt:()=>{const C=cam();return '<div class="lbl">Formatul plăcii</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
+    +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
+    +'<div class="lbl">Orientarea casetei</div><div class="row">'+chip(!S.vert,'Orizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Mărește la cadru','tog','zoom')+'</div>'
+    +'<p class="info">Suprafața utilă aproximativă a casetei: '+esc(filmTxt())+(C?'. Cameră: '+esc(cname(C)):'')+'. «Mărește la cadru» umple ecranul cu încadrarea; e util cu teleobiectivele.</p>'},
+  vista:()=>'<div class="lbl">Imagine</div><div class="row">'+MODES.map(m=>chip(S.mode===m[0],m[1],'mode',m[0])).join('')+'</div>'
+    +'<div class="lbl">Grilă</div><div class="row">'+GRIDS.map(([k,n])=>chip(S.grid===k,n,'grid',k)).join('')+'</div>'
+    +(S.grid==='n'?'<div class="inl" style="margin-top:8px"><label>Diviziuni <input type="number" id="gn" min="2" max="12" value="'+(S.gn|0||4)+'"></label></div>':'')
+    +'<div class="lbl">Ajutoare</div><div class="row">'+[['level','Nivel'],['mask','Întunecă în afară'],['ic','Cerc de imagine'],['gg','Sticlă mată'],['neg','Negativ']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
+    +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">Nivelul are nevoie de senzorul de mișcare al telefonului, care aici nu ajunge. Pe site-ul publicat funcționează.</p>':'')
+    +'<p class="info">Nivel: linia arată orizontul real și devine verde când telefonul e drept; ↔ e înclinarea laterală, iar ▲▼ arată încotro e îndreptată camera.</p>'
+    +'<p class="info">Filtrele și hârtia sunt simulate amestecând canalele de culoare ale telefonului: ajută la anticiparea tonurilor, dar nu sunt exacte. «Sticlă mată» rotește imaginea cu 180°, cum se vede pe spatele camerei.</p>',
+  enf:()=>{const C=cam();return '<div class="lbl">Distanța de focalizare: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distanța de focalizare">'
+    +'<p class="info" id="fb"></p><p class="info" id="fr"></p>'
+    +'<div class="lbl">Descentrări (în planul filmului)</div>'
+    +'<div class="mv"><span>Vertical'+(C?limTxt(C.r,C.d):'')+'</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Coboară 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Ridică 5 mm">+5</button>'
+    +'<span>Lateral'+(C?limTxt(C.sr,C.sl):'')+'</span><b id="sv"></b><button class="ib" data-a="mv" data-k="shift" data-d="-5" aria-label="Stânga 5 mm">−5</button><button class="ib" data-a="mv" data-k="shift" data-d="5" aria-label="Dreapta 5 mm">+5</button></div>'
+    +'<div class="row" style="margin-top:10px"><button class="chip" data-a="mv0">Centrează</button></div>'
+    +'<div class="lbl">Paralaxă: unde e telefonul față de obiectiv</div><div class="inl"><label>Deasupra <input type="number" id="plv" step="5" value="'+(+S.plv||0)+'"> mm</label><label>La dreapta <input type="number" id="plh" step="5" value="'+(+S.plh||0)+'"> mm</label></div>'
+    +'<p class="info">Corectează cadrul pentru distanța de focalizare aleasă; la infinit nu există paralaxă. Folosește numere negative dacă telefonul e dedesubt sau în stânga.</p>'
+    +'<p class="info">Poți și să tragi cadrul cu degetul, pe orizontală sau pe verticală, după ce deschizi lacătul de lângă declanșator. '+(C?'Nu depășește ce permite '+esc(cname(C))+'. ':'')+'Cadrul devine roșu dacă iese din cercul de imagine, care crește odată cu extensia burdufului.</p>'},
+  cam:()=>{
+    const s=T.src;if(!s)return '<p>Încă nu există imagine.</p><div class="row"><button class="chip on" data-a="src">Alege sursa</button></div>';
+    const ang=nf(angL(Fpx()),1);
+    if(s.kind==='photo')return '<div class="lbl">Foto'+(s.model?' · '+esc(s.model):'')+' · '+s.w+'×'+s.h+' px</div>'
+      +'<div class="inl"><label>Focală echivalentă <input type="number" id="pf" inputmode="decimal" value="'+(T.pf35||s.f35||store.get('pf35',26))+'"> mm</label></div>'
+      +'<p class="info">'+(s.f35&&!T.pf35?'Citită din datele fotografiei.':'Fotografia nu are această informație: introdu focala echivalentă a camerei telefonului cu care ai făcut-o.')+' Unghiul laturii lungi: '+ang+'°.</p>'
+      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Altă fotografie sau cameră</button></div>';
+    const backs=T.devs.filter(isBack),list=backs.length?backs:T.devs,cur=T.devs.find(d=>d.deviceId===T.dev);
+    const zv=[];if(T.zcap){if(T.zcap.min<.95)zv.push(Math.round(T.zcap.min*10)/10);if(T.zcap.min<=1&&T.zcap.max>=1)zv.push(1);for(const v of[2,3,5])if(v<=T.zcap.max)zv.push(v)}
+    const wideOk=list.length>1||(T.zcap&&T.zcap.min<.95);
+    const feq=Math.round(Fpx()*43.267/Math.hypot(s.w,s.h));
+    return '<div class="lbl">Focala echivalentă a acestei camere'+(T.zoom&&Math.abs(T.zoom-1)>.01?' a '+nf(T.zoom,1)+'×':'')+'</div>'
+      +'<div class="inl"><label><input type="number" id="qf" inputmode="decimal" value="'+feq+'"> mm</label><button class="chip on" data-a="qfs">Salvează</button></div>'
+      +'<p class="info">'+(calibrated()?'Calibrată':'Necalibrată: vizorul presupune '+feq+' mm')+' · unghiul laturii lungi '+ang+'°. Caută focala în fișa telefonului tău: camera principală are de obicei între 23 și 26 mm.</p>'
+      +'<div class="lbl">'+(backs.length?'Camerele din spate':'Camerele telefonului')+' pe care le permite Chrome</div><div class="row">'+list.map((d,i)=>chip(d.deviceId===T.dev,(backs.length?'Spate ':'Camera ')+(i+1),'dev',d.deviceId)).join('')+'</div>'
+      +'<p class="info">'+(cur&&cur.label?esc(cur.label)+' · ':'')+s.w+'×'+s.h+' px</p>'
+      +(zv.length>1?'<div class="lbl">Zoomul telefonului</div><div class="row">'+zv.map(v=>chip(Math.abs(v-T.zoom)<.05,nf(v,v%1?1:0)+'×'+(v<1?'<small>unghi larg</small>':''),'zoom',v)).join('')+'</div>':'')
+      +(wideOk?'<p class="info">Pentru obiective foarte largi încearcă fiecare cameră'+(T.zcap&&T.zcap.min<.95?' sau zoomul sub 1×':'')+' până vezi imaginea cea mai largă și calibreaz-o: fiecare cameră și fiecare zoom își păstrează propria calibrare.</p>'
+        :'<p class="info">Acest telefon permite din browser doar o cameră din spate (producătorul nu dă acces la celelalte). Pentru obiective foarte largi, fă fotografia cu aplicația de cameră la 0,6× și deschide-o cu «Alege o fotografie din galerie»: vizorul îi citește focala și desenează cadrul.</p>')
+      +'<div class="row" style="margin-top:8px">'+chip(0,'Verifică camerele','diag')+'</div>'+diagHTML()
+      +'<div class="lbl">Alte moduri de calibrare (mai exacte)</div><div class="row">'+chip(0,'Rotind telefonul','cal','gyro')+chip(0,'Măsurând un obiect','cal','measure')+'</div>'
+      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Schimbă sursa</button></div>'
+      +'<p class="info">Versiune '+VER+'</p>';
+  }
+};
+function calHTML(){
+  const c=T.cal,name={f35:'după focala echivalentă',gyro:'rotind telefonul',measure:'măsurând un obiect'}[c];let h='';
+  if(c==='f35')h='<p>Caută în fișa tehnică a telefonului focala echivalentă a acestei camere: de obicei 23–26 mm la cea principală și 13–16 mm la unghiul larg.</p><div class="inl"><label><input type="number" id="cf" inputmode="decimal" value="26"> mm</label></div>';
+  if(c==='gyro')h='<ol><li>Pune ceva îndepărtat (la peste 20 m) pe linia A și apasă «Marchează A».</li><li>Rotește-te pe loc, fără să înclini telefonul, până când același lucru ajunge pe linia B, și apasă «Marchează B».</li></ol><div class="row">'+chip(!!T.A,'Marchează A','mark','A')+chip(!!T.B,'Marchează B','mark','B')+'</div><p class="info">'+esc(T.gmsg)+'</p>';
+  if(c==='measure')h='<p>Pune în față ceva cu lățime cunoscută (o ușă, o masă), din față și în centru. Trage liniile A și B până la marginile lui.</p><div class="inl"><label>Lățime <input type="number" id="mw" inputmode="decimal" value="80"> cm</label><label>Distanță <input type="number" id="md" inputmode="decimal" value="3"> m</label></div>';
+  return '<div class="lbl">Calibrare '+name+'</div>'+h+'<p class="info" id="cr">—</p><div class="row" style="margin-top:8px"><button class="chip on" id="csave" data-a="cals" disabled>Salvează</button><button class="chip" data-a="calx">Renunță</button></div>';
+}
+function ui(){
+  const open=T.open||!!T.cal;
+  $('#bar').innerHTML=TABS.map(([k,n])=>'<button data-a="tab" data-t="'+k+'" aria-pressed="'+(open&&!T.cal&&S.tab===k)+'" aria-label="'+n+'">'+ICO[k]+'<span>'+n+'</span></button>').join('');
+  $('#panel').classList.toggle('open',open);$('#app').classList.toggle('pop',open);
+  $('#ptl').textContent=T.cal?'Calibrează telefonul':(TABS.find(t=>t[0]===S.tab)||TABS[0])[1];
+  $('#body').innerHTML=open?(T.cal?calHTML():PANELS[S.tab]()):'';
+  const ls=sesL(),L=lens();
+  $('#lchips').innerHTML=open?'':(ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'" aria-label="'+esc(n1(l.f)+' mm '+lname(l))+'">'+n1(l.f)+' mm</button>').join('')||chip(0,'+ Obiective','pick','l'));
+  $('#shot').classList.toggle('on',!!T.src&&!T.cal);$('#empty').style.display=T.src?'none':'';
+  const lk=$('#lk');lk.classList.toggle('on',!!T.src&&!T.cal);lk.setAttribute('aria-pressed',T.mov?'true':'false');lk.setAttribute('aria-label',T.mov?'Blochează mișcările cadrului':'Deblochează mișcările cadrului');
+  lk.innerHTML=T.mov?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const fz=$('#frz');fz.classList.toggle('on',!!T.src&&T.src.kind==='live'&&!T.cal);fz.setAttribute('aria-pressed',T.frozen?'true':'false');fz.setAttribute('aria-label',T.frozen?'Înapoi la imaginea live':'Îngheață imaginea');
+  $('#bfs').style.display=document.fullscreenEnabled&&document.documentElement.requestFullscreen?'':'none';
+  if(T.cal)calCalc();
+  layout();
+}
+function onTap(){
+  if(!T.src||T.cal)return;
+  if(T.open){T.open=false;ui();refresh();return}
+  const c=$('#app').classList.toggle('clean');
+  if(c&&!T.hint){T.hint=true;toast('Atinge imaginea ca să vezi din nou comenzile')}
+  layout();refresh();
+}
+function refresh(){
+  const o=optics();T.o=o;const s=T.src;
+  if(!s){live(o);return}
+  const r=frameSrc(o);o.out=r.x0<-1||r.y0<-1||r.x1>s.w+1||r.y1>s.h+1;
+  setView(r);if(s.kind==='photo'||T.frozen){draw(!T.up);T.up=true}
+  T.r=r;overlay(o,r);live(o);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.tt);T.tt=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- hojas: inicio, equipo, selector, ficha ---------- */
+function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.toggle('open',s.id===id)}
+function sesSummary(){
+  const C=cam(),ls=sesL();
+  if(!S.own.l.length&&!S.own.c.length)return '<b>Încă fără echipament</b><p class="info">Alege camera și obiectivele: așa vizorul le știe cercul de imagine, distanța de flanșă și burduful camerei.</p>';
+  return '<b>'+(C?esc(cname(C)):'Fără o cameră anume')+'</b><p class="info">'+(ls.length?ls.map(l=>n1(l.f)+' '+esc(l.s||'propriu')).join(' · '):'Niciun obiectiv în echipament')+'</p>';
+}
+function openStart(msg){
+  $('#smsg').textContent=msg||'';$('#sclose').style.display=T.src?'':'none';
+  $('#sesSum').innerHTML=sesSummary();
+  const empty=!S.own.l.length&&!S.own.c.length;
+  $('#bses').classList.toggle('pri',empty);
+  $('#blive').classList.toggle('pri',!inFrame&&!empty);$('#bcap').classList.toggle('pri',inFrame&&!empty);
+  $('#snote').textContent=inFrame?'Ești în aplicația Claude, care nu permite camera live: fă o fotografie și vizorul desenează cadrul peste ea. Publicat pe site-ul tău funcționează live.':'Prima dată browserul îți va cere permisiunea să folosească camera. Versiunea '+VER+'.';
+  openSheet('start');
+}
+function renderSes(){
+  const C=cam(),ls=sesL();
+  let h='<h2>Echipament</h2><p class="info" id="saveinfo">'+saveInfo()+'</p>';
+  h+='<div class="lbl">Cameră</div><div class="it"><div><b>'+(C?esc(cname(C)):'Fără o cameră anume')+'</b><small>'+(C?camInfo(C):'Alege-o pe a ta ca vizorul să-i cunoască burduful și descentrările')+'</small>'+(C?vb(C):'')+'</div><div class="acts">'+chip(!C,C?'Schimbă':'Alege','pick','c')+'</div></div>';
+  h+='<div class="lbl">Obiective</div>';
+  h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small>'+vb(l)+'</div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editează obiectivul">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Scoate din echipament">✕</button></div></div>').join(''):'<p class="info">Niciunul încă.</p>';
+  h+='<button class="big" data-a="pick" data-k="l">+ Adaugă obiective</button>';
+  h+='<div class="foot"><button class="big pri" data-a="sesok">Gata</button></div>';
+  $('#sesb').innerHTML=h;
+}
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const secH=t=>'<div class="sec">'+t+'</div>';
+function renderPick(){
+  const qs=norm(T.q).split(/\s+/).filter(Boolean),hay=t=>{const x=norm(t);return qs.every(w=>x.includes(w))};
+  let h='';
+  if(T.pk==='c'){
+    $('#pkh').textContent='Alege camera';$('#pkf').innerHTML='';
+    const txt=c=>[c.b,c.m,c.fmt].join(' ');
+    const row=(c,own)=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small>'+vb(c)+'</div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Aleasă':'Alege','pkc',c.id)+(own?'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editează camera">✎</button>':'')+'</div></div>';
+    if(!qs.length)h+='<div class="it"><div><b>Fără o cameră anume</b><small>Fără limite de burduf sau de descentrare</small></div><div class="acts">'+chip(!S.ses.c,!S.ses.c?'Aleasă':'Alege','pkc','')+'</div></div>';
+    const mine=S.own.c.filter(c=>hay(txt(c)));
+    if(mine.length)h+=secH('Salvate')+mine.map(c=>row(c,1)).join('');
+    const cat=CDB.filter(c=>!ownC(c.id)&&hay(txt(c)));
+    h+=secH('Catalog')+(cat.map(c=>row(c,0)).join('')||'<p class="info">Nimic nu se potrivește în catalog.</p>');
+    h+='<div class="it"><div><b>Nu-ți găsești camera?</b><small>Adaug-o cu datele ei</small></div><div class="acts">'+chip(0,'Adaugă','new','c')+'</div></div>';
+    h+='<p class="info" style="margin:12px 0">'+esc(VNOTE)+' Mișcările sunt cele ale standardului din față.</p>';
+  }else{
+    const C=cam(),fk=C&&FMT[C.fmt]&&C.fmt!=='otro'?C.fmt:(S.fmt!=='otro'?S.fmt:'4x5'),F=FMT[fk],diag=Math.hypot(F.w,F.h);
+    $('#pkh').textContent='Obiective';
+    $('#pkf').innerHTML=chip(T.cov,'Acoperă '+F.n,'pkcov','1')+chip(!T.cov,'Toate','pkcov','0');
+    const txt=l=>[l.b,l.s,l.f,l.f+'mm','f/'+l.ap].join(' ');
+    const row=(l,own)=>{const on=own&&S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small>'+vb(l)+'</div><div class="acts">'+chip(on,on?'În echipament':'Adaugă','pkl',l.id)+(own?'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editează obiectivul">✎</button>':'')+'</div></div>'};
+    const mine=S.own.l.filter(l=>hay(txt(l))).sort((a,b)=>a.f-b.f);
+    if(mine.length)h+=secH('Salvate')+mine.map(l=>row(l,1)).join('');
+    const cat=LDB.filter(l=>!ownL(l.id)&&(!T.cov||!l.ic||l.ic>=diag-5)&&hay(txt(l))).sort((a,b)=>a.f-b.f||a.b.localeCompare(b.b));
+    h+=secH('Catalog'+(T.cov?' · acoperă '+F.n:''))+(cat.map(l=>row(l,0)).join('')||'<p class="info">Nimic nu se potrivește în catalog.</p>');
+    h+='<div class="it"><div><b>Nu-ți găsești obiectivul?</b><small>Adaugă-l cu datele lui</small></div><div class="acts">'+chip(0,'Adaugă','new','l')+'</div></div>';
+    h+='<p class="info" style="margin:12px 0">'+esc(VNOTE)+'</p>';
+  }
+  $('#pkl').innerHTML=h;
+}
+function openPick(kind,from){T.pk=kind;T.q='';$('#q').value='';T.pkFrom=from||'';renderPick();openSheet('pick');$('#pkl').scrollTop=0}
+function backFromPick(){if(T.pkFrom==='sess'){renderSes();openSheet('sess')}else{openSheet('');ui();refresh();if(!T.src)openStart('')}}
+function goBack(){if(T.back==='pick'){renderPick();openSheet('pick')}else if(T.back==='sess'){renderSes();openSheet('sess')}else{openSheet('');if(!T.src)openStart('')}}
+function lensInfo(l){return [l.ap?'f/'+n1(l.ap):'',l.ic?'Ø '+nf(l.ic)+' mm · '+covers(l.ic):'cerc fără date',l.ffd?'flanșă '+n1(l.ffd)+' mm':'flanșă fără date'].filter(Boolean).join(' · ')}
+function camInfo(c){
+  const p=[yrs(c.y),FMT[c.fmt]?FMT[c.fmt].n:(c.fmt||'')];
+  p.push('burduf '+(c.mn?n1(c.mn):'?')+'–'+(c.mx?n1(c.mx):'?')+' mm');
+  if(c.r!=null||c.d!=null)p.push('ridicare '+(c.r!=null?n1(c.r):'?')+' / coborâre '+(c.d!=null?n1(c.d):'?'));
+  if(c.sl!=null||c.sr!=null)p.push('lateral '+(c.sl===c.sr?'±'+n1(c.sl):(c.sl!=null?n1(c.sl):'?')+' / '+(c.sr!=null?n1(c.sr):'?')));
+  if(c.nt)p.push(c.nt);
+  return esc(p.filter(Boolean).join(' · '));
+}
+const FL=[['b','Marcă','text'],['s','Serie sau model','text'],['f','Focală (mm)','number'],['ap','Deschidere maximă (f/)','number'],['ic','Cerc de imagine Ø la f/22 (mm)','number'],['ffd','Distanță de flanșă la infinit (mm)','number']];
+const FC=[['b','Marcă','text'],['m','Model','text'],['y','Ani de fabricație','text'],['fmt','Format','fmt'],['mn','Burduf minim (mm)','number'],['mx','Burduf maxim (mm)','number'],['r','Ridicare față (mm)','number'],['d','Coborâre față (mm)','number'],['sl','Deplasare laterală la stânga (mm)','number'],['sr','Deplasare laterală la dreapta (mm)','number']];
+function openForm(kind,id,back){
+  const it=id?(kind==='l'?ownL(id):ownC(id)):null;T.frm={kind,id:id||null};T.back=back==null?'sess':back;
+  const F=kind==='l'?FL:FC;
+  let h='<h2>'+(kind==='l'?(it?'Editează obiectivul':'Adaugă un obiectiv'):(it?'Editează camera':'Adaugă o cameră'))+'</h2>';
+  if(kind==='l')h+='<p class="info">Distanța de flanșă este distanța de la plachetă la film cu focalizarea la infinit. La obiectivele normale e apropiată de focală; la teleobiective, mult mai mică.</p>';
+  h+='<div class="fg">'+F.map(([k,lab,t])=>{const v=it&&it[k]!=null?(k==='y'?yrs(it[k]):it[k]):'';
+    if(t==='fmt')return '<label>'+lab+'<select id="fm_'+k+'">'+['4x5','5x7','8x10','9x12','13x18','18x24'].map(x=>'<option value="'+x+'"'+((v||'4x5')===x?' selected':'')+'>'+FMT[x].n+'</option>').join('')+'</select></label>';
+    return '<label>'+lab+'<input type="'+(t==='number'?'text':'text')+'"'+(t==='number'?' inputmode="decimal"':'')+' id="fm_'+k+'" value="'+esc(v)+'"></label>'}).join('')+'</div>';
+  if(it&&it.nt)h+='<p class="info">Notă: '+esc(it.nt)+'</p>';
+  if(it)h+='<p class="info">'+vb(it)+'</p>';
+  h+='<p class="msg" id="fmsg"></p><div class="foot">'+(it?'<button class="big" data-a="fdel">Scoate din echipamentul meu</button>':'')+'<button class="big" data-a="fx">Renunță</button><button class="big pri" data-a="fok">Salvează</button></div>';
+  $('#frmb').innerHTML=h;openSheet('frm');
+}
+function saveForm(){
+  const {kind,id}=T.frm,F=kind==='l'?FL:FC,o={};
+  for(const [k,,t] of F){const e=$('#fm_'+k);if(!e)continue;o[k]=t==='number'?num(e.value):e.value.trim()}
+  if(kind==='l'&&!o.f){$('#fmsg').textContent='Lipsește focala.';return false}
+  if(kind==='c'&&!o.m&&!o.b){$('#fmsg').textContent='Pune cel puțin marca sau modelul.';return false}
+  if(id){const it=kind==='l'?ownL(id):ownC(id);if(it){if((yrs(it.y)||'')===(o.y||''))delete o.y;const ch=Object.keys(o).some(k=>(it[k]??null)!==(o[k]??null));Object.assign(it,o);if(ch&&it.src&&it.src!=='u')it.mod=true}}
+  else{const it=Object.assign({id:'u'+Date.now(),src:'u'},o);addOwn(kind,it);if(kind==='c')setCam(it.id)}
+  if(kind==='c'&&S.ses.c)setCam(S.ses.c);
+  return true;
+}
+
+/* ---------- fuentes: cámara en directo y foto ---------- */
+async function setZoom(z,quietly){
+  if(!T.track||!T.zcap)return;z=Math.min(T.zcap.max,Math.max(T.zcap.min,z));
+  try{await T.track.applyConstraints({advanced:[{zoom:z}]});T.zoom=(T.track.getSettings&&T.track.getSettings().zoom)||z;store.set('zoom.'+T.dev,T.zoom)}
+  catch(e){if(!quietly)toast('Acest telefon nu permite schimbarea zoomului din browser')}
+  if(!quietly){ui();refresh()}
+}
+const isBack=d=>/back|rear|trasera|environment|posterior/i.test(d.label||'');
+// Abre una a una todas las cámaras que da Chrome y anota qué permite cada una
+async function diag(){
+  const cur=T.dev;T.diag='run';ui();stopLive();
+  const out={model:'',cams:[]};
+  try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);out.model=((h.model||'')+(h.platformVersion?' · Android '+h.platformVersion:'')).trim()}}catch(e){}
+  let devs=[];try{devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  for(let i=0;i<devs.length;i++){
+    const d=devs[i],r={n:i+1,label:d.label||'(fără nume)'};
+    try{
+      const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{deviceId:{exact:d.deviceId},zoom:true}});
+      const t=st.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{},g=t.getSettings?t.getSettings():{};
+      r.facing=(c.facingMode&&c.facingMode[0])||g.facingMode||'';
+      r.max=c.width&&c.height?c.width.max+'×'+c.height.max:'';
+      r.zoom=c.zoom?nf(c.zoom.min,1)+'–'+nf(c.zoom.max,1)+'×':'';
+      st.getTracks().forEach(x=>x.stop());
+    }catch(e){r.err=(e&&e.name)||'error'}
+    out.cams.push(r);
+  }
+  T.diag=out;await startLive(cur&&cur!=='x'?cur:undefined);S.tab='cam';T.open=true;ui();refresh();
+}
+function diagHTML(){
+  if(T.diag==='run')return '<p class="info">Se verifică camerele…</p>';
+  const d=T.diag;if(!d)return '';
+  const f={environment:'spate',user:'față'};
+  return '<div class="det"><b>Ce oferă Chrome pe acest telefon</b>'+(d.model?'<br>Model: '+esc(d.model):'')
+    +d.cams.map(c=>'<br>'+c.n+' · '+esc(c.label)+(c.err?' · nu se deschide ('+esc(c.err)+')':(c.facing?' · '+esc(f[c.facing]||c.facing):'')+(c.max?' · max. '+esc(c.max):'')+' · '+(c.zoom?'zoom '+esc(c.zoom):'fără zoom'))).join('')
+    +'</div><p class="info">Trimite-mi o captură a acestei liste și îți spun dacă se poate ajunge la unghiul larg.</p>';
+}
+function freeze(on){
+  const s=T.src;if(!s||s.kind!=='live')return;
+  if(on){if(vid.readyState<2||!vid.videoWidth)return;const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);s.el=c;s.w=c.width;s.h=c.height;T.frozen=true;T.up=false}
+  else{s.el=vid;T.frozen=false}
+  ui();refresh();
+}
+function stopLive(){T.track=null;T.frozen=false;if(T.stream){T.stream.getTracks().forEach(t=>t.stop());T.stream=null}vid.srcObject=null;if(T.raf){cancelAnimationFrame(T.raf);T.raf=0}}
+function loop(){
+  T.raf=requestAnimationFrame(loop);const s=T.src;
+  if(!s||s.kind!=='live'||T.frozen||vid.readyState<2||!vid.videoWidth)return;
+  if(vid.videoWidth!==s.w||vid.videoHeight!==s.h){s.w=vid.videoWidth;s.h=vid.videoHeight;ui();refresh()}
+  draw(true);
+}
+async function startLive(id){
+  stopLive();
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('fără cameră');
+    const base={width:{ideal:1920},height:{ideal:1440},zoom:true};
+    const want=id||store.get('dev',null);let st=null;
+    if(want){try{st=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign({deviceId:{exact:want}},base)})}catch(e){st=null}}
+    if(!st)st=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign({facingMode:{ideal:'environment'}},base)});
+    T.stream=st;vid.srcObject=st;try{await vid.play()}catch(e){}
+    const tr=st.getVideoTracks()[0];T.track=tr;T.dev=(tr&&tr.getSettings().deviceId)||want||'x';store.set('dev',T.dev);
+    T.zcap=null;T.zoom=1;
+    try{const c=tr.getCapabilities?tr.getCapabilities():{};if(c.zoom&&c.zoom.max>c.zoom.min)T.zcap={min:c.zoom.min,max:c.zoom.max};const z=tr.getSettings().zoom;if(z)T.zoom=z}catch(e){}
+    const zs=store.get('zoom.'+T.dev,null);if(T.zcap&&zs&&Math.abs(zs-T.zoom)>.01)await setZoom(zs,true);
+    try{T.devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){T.devs=[]}
+    T.src={kind:'live',el:vid,w:vid.videoWidth||4,h:vid.videoHeight||3};T.cal=null;
+    openSheet('');ui();refresh();T.raf=requestAnimationFrame(loop);
+  }catch(e){
+    if(T.src&&T.src.kind==='live')T.src=null;ui();refresh();
+    openStart('Camera live nu e disponibilă aici'+(inFrame?' (aplicația Claude o blochează)':'')+'. Folosește «Fă o fotografie» sau «Alege o fotografie din galerie».');
+  }
+}
+function exif(buf){
+  const v=new DataView(buf);if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o+10<v.byteLength){const m=v.getUint16(o);if((m&0xFF00)!==0xFF00)return null;const len=v.getUint16(o+2);
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);if(m===0xFFDA)return null;o+=2+len}
+  return null;
+}
+function tiff(v,t){
+  const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le),r={};let ex=0;
+  const ifd=(p,cb)=>{const n=u16(p);for(let i=0;i<n;i++){const e=p+2+i*12;cb(u16(e),u16(e+2),u32(e+4),e+8)}};
+  ifd(t+u32(t+4),(g,ty,n,vp)=>{if(g===0x8769)ex=t+u32(vp);if(g===0x0110&&ty===2){const off=n>4?t+u32(vp):vp;let s='';for(let i=0;i<n-1&&i<40;i++)s+=String.fromCharCode(v.getUint8(off+i));r.model=s.replace(/\0/g,'').trim()}});
+  if(ex)ifd(ex,(g,ty,n,vp)=>{if(g===0xA405)r.f35=u16(vp);if(g===0x920A){const off=t+u32(vp);r.f=u32(off)/u32(off+4)}});
+  return r;
+}
+async function loadPhoto(file){
+  if(!file)return;stopLive();let ex={};
+  try{ex=exif(await file.slice(0,262144).arrayBuffer())||{}}catch(e){ex={}}
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const M=Math.min(4096,G?G.max:4096),k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    T.frozen=false;T.src={kind:'photo',el:c,w:c.width,h:c.height,f35:ex.f35||0,model:ex.model||''};T.pf35=0;T.up=false;T.cal=null;
+    openSheet('');ui();refresh();
+    if(!ex.f35)toast('Fotografia nu are focala: verific-o în fila Telefon');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);openStart('Nu am putut deschide fotografia. Dacă e HEIC, setează camera telefonului pe JPEG.')};
+  img.src=url;
+}
+
+/* ---------- calibración del móvil ---------- */
+function onOri(e){
+  if(e.alpha==null)return;const r=Math.PI/180,a=e.alpha*r,b=e.beta*r,g=e.gamma*r;
+  const cA=Math.cos(a),sA=Math.sin(a),cB=Math.cos(b),sB=Math.sin(b),cG=Math.cos(g),sG=Math.sin(g);
+  T.ori.push([-(cG*sA*sB+cA*sG),-(sA*sG-cA*cG*sB),-(cB*cG)]);if(T.ori.length>12)T.ori.shift();
+}
+function oriAvg(){if(!T.ori.length)return null;const s=[0,0,0];for(const v of T.ori){s[0]+=v[0];s[1]+=v[1];s[2]+=v[2]}const m=Math.hypot(s[0],s[1],s[2])||1;return s.map(x=>x/m)}
+function startCal(k){
+  if(!T.src||T.src.kind!=='live')return;if(T.frozen)freeze(false);T.cal=k;T.calF=0;T.A=T.B=null;T.gmsg='';T.ori=[];
+  if(k==='gyro'){
+    const go=()=>{window.addEventListener('deviceorientation',onOri);setTimeout(()=>{if(T.cal==='gyro'&&!T.ori.length){T.gmsg='Nu sosesc date de la giroscop în acest browser. Încearcă altă metodă.';ui()}},1500)};
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(go).catch(()=>{T.gmsg='Permisiunea pentru senzor a fost refuzată.';ui()})}else go();
+  }
+  ui();refresh();
+}
+function endCal(){window.removeEventListener('deviceorientation',onOri);T.cal=null}
+function mark(k){
+  const v=oriAvg();if(!v){T.gmsg='Încă nu sosesc date de la senzor.';ui();return}
+  T[k]=v;
+  if(T.A&&T.B){const d=Math.acos(Math.min(1,Math.max(-1,T.A[0]*T.B[0]+T.A[1]*T.B[1]+T.A[2]*T.B[2])));T.calF=d>.05?.4*T.src.w/Math.tan(d/2):0;T.gmsg='Rotire măsurată: '+nf(d*180/Math.PI,1)+'°'}
+  ui();
+}
+function calCalc(){
+  const s=T.src;if(!s||!T.cal)return;const D=Math.hypot(s.w,s.h);
+  if(T.cal==='f35'){const e=$('#cf'),f=e?+e.value:0;T.calF=f>5?f*D/43.267:0}
+  else if(T.cal==='measure'){const w=$('#mw'),m=$('#md'),W=(w?+w.value:0)*10,Dm=(m?+m.value:0)*1000;T.calF=W>0&&Dm>0?Math.abs(T.mB-T.mA)*s.w*Dm/W:0}
+  const r=$('#cr');if(r)r.textContent=T.calF?'Unghiul laturii lungi: '+nf(angL(T.calF),1)+'°':'—';
+  const b=$('#csave');if(b)b.disabled=!T.calF;
+}
+function saveCal(){if(!T.calF)return;const s=T.src;store.set(calKey(),T.calF/Math.max(s.w,s.h));endCal();toast('Telefon calibrat')}
+
+/* ---------- captura ---------- */
+async function capture(){
+  const s=T.src;if(!s||(s.kind==='live'&&vid.readyState<2))return;
+  const o=optics(),r=frameSrc(o),fw=r.x1-r.x0,fh=r.y1-r.y0,k=Math.min(1,2400/Math.max(fw,fh)),cw=Math.max(1,Math.round(fw*k)),ch=Math.max(1,Math.round(fh*k)),bar=Math.max(44,Math.round(cw*.06));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch+bar;const x=c.getContext('2d');x.fillStyle='#1b1917';x.fillRect(0,0,cw,ch+bar);
+  const ix0=Math.max(0,r.x0),iy0=Math.max(0,r.y0),ix1=Math.min(s.w,r.x1),iy1=Math.min(s.h,r.y1);
+  if(ix1>ix0&&iy1>iy0)x.drawImage(s.el,ix0,iy0,ix1-ix0,iy1-iy0,(ix0-r.x0)*k,(iy0-r.y0)*k,(ix1-ix0)*k,(iy1-iy0)*k);
+  const m=MODES.find(z=>z[0]===S.mode);
+  if(m[2]||S.neg){const id=x.getImageData(0,0,cw,ch),p=id.data,w=m[2];for(let i=0;i<p.length;i+=4){let R=p[i],Gc=p[i+1],B=p[i+2];if(w){R=Gc=B=w[0]*R+w[1]*Gc+w[2]*B}if(S.neg){R=255-R;Gc=255-Gc;B=255-B}p[i]=R;p[i+1]=Gc;p[i+2]=B}x.putImageData(id,0,0)}
+  const d=FOCUS[S.fi],C=cam(),txt=[C?cname(C):'',fmtName()+(S.vert?' vertical':' orizontal'),nf(o.f)+' mm'+(o.L.s?' '+o.L.s:''),'focalizare '+distTxt(d)+' · burduf '+nf(o.draw)+' mm',(S.rise||S.shift)?'descentr. vert. '+S.rise+' / lat. '+S.shift+' mm':'',m[1]+(S.neg?' (negativ)':''),new Date().toLocaleString('ro-RO',{dateStyle:'short',timeStyle:'short'})].filter(Boolean).join('  ·  ');
+  let fs=Math.round(bar*.42);x.fillStyle='#efe9df';x.font='600 '+fs+'px "Barlow Condensed",sans-serif';
+  while(x.measureText(txt).width>cw-bar*.6&&fs>9){fs--;x.font='600 '+fs+'px "Barlow Condensed",sans-serif'}
+  x.fillText(txt,bar*.3,ch+bar*.64);
+  const fl=$('#flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
+  const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));if(!blob)return;
+  const name='incadrare-'+S.fmt+'-'+Math.round(o.f)+'mm-'+Date.now()+'.jpg';
+  if(!inFrame){
+    const file=new File([blob],name,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Încadrare'});return}catch(e){if(e&&e.name==='AbortError')return}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Încadrare salvată');return;
+  }
+  if(T.dl){try{await T.dl.save({filename:name,data:blob});toast('Încadrare salvată');return}catch(err){if(err&&err.code==='declined')return}}
+  const im=$('#shotimg');if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);openSheet('shots');
+}
+
+/* ---------- vuelta a Exposición GF ---------- */
+function mainPage(){let l='es';try{l=(JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang)||'es'}catch(e){}return {es:'index.html',ro:'ro.html',en:'en.html'}[l]||'index.html'}
+/* «Exponer esta toma»: formato, cámara, objetivo, fuelle según el enfoque y filtro de la vista en B/N */
+function expo(){
+  const o=optics(),L=o.L,d=FOCUS[S.fi];
+  const t={t:Date.now(),fmt:S.fmt,cam:S.ses.c||null,lens:L.free?null:L.id,f:o.f,inf:!isFinite(d),draw:Math.round(o.draw*10)/10,v:Math.round(o.v*10)/10,mode:S.mode};
+  try{localStorage.setItem('gf.toma',JSON.stringify(t))}catch(e){}
+  save();location.href='../'+mainPage()+'#toma';
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
+  switch(a){
+    case 'tab':{const t=b.dataset.t;if(T.cal){endCal()}if(T.open&&S.tab===t)T.open=false;else{S.tab=t;T.open=true}break}
+    case 'pclose':if(T.cal)endCal();T.open=false;break;
+    case 'home':save();location.href='../'+mainPage();return;
+    case 'expo':expo();return;
+    case 'fs':{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Aici nu se poate trece pe ecran complet'))}catch(err){}return}
+    case 'lens':S.lid=k;S.free=false;break;
+    case 'free':{const f=$('#ff');S.ff=Math.max(10,+(f&&f.value)||+S.ff||150);S.free=true;break}
+    case 'ses':renderSes();openSheet('sess');return;
+    case 'pick':{const sh=b.closest('.sheet');openPick(k,sh?sh.id:'');return}
+    case 'pkc':{if(k){const it=ownC(k)||CDB.find(x=>x.id===k);if(!it)return;if(!ownC(k))S.own.c.push(Object.assign({},it))}setCam(k||null);save();backFromPick();return}
+    case 'pkl':{const it=ownL(k)||LDB.find(x=>x.id===k);if(!it)return;if(!ownL(k))addOwn('l',it);else{const i=S.ses.l.indexOf(k);if(i>=0){S.ses.l.splice(i,1);if(S.lid===k)S.lid=null}else S.ses.l.push(k)}save();renderPick();return}
+    case 'pkcov':T.cov=k==='1';renderPick();return;
+    case 'pkok':save();backFromPick();return;
+    case 'sesx':S.ses.l=S.ses.l.filter(x=>x!==k);if(S.lid===k)S.lid=null;save();renderSes();return;
+    case 'sesok':save();ui();refresh();if(T.src)openSheet('');else openStart('');return;
+    case 'new':openForm(k,null,'pick');return;
+    case 'edit':{const [kind,id]=k.split(/:(.*)/s),sh=b.closest('.sheet');openForm(kind,id,sh?sh.id:'');return}
+    case 'fok':if(!saveForm())return;save();goBack();ui();refresh();return;
+    case 'fx':goBack();return;
+    case 'fdel':delOwn(T.frm.kind,T.frm.id);save();goBack();ui();refresh();return;
+    case 'fmt':S.fmt=k;break;
+    case 'vert':S.vert=k==='v';break;
+    case 'mode':S.mode=k;break;
+    case 'tog':S[k]=!S[k];break;
+    case 'mv':S[k]=(+S[k]||0)+(+b.dataset.d);if(clampMov())toast('E limita camerei');break;
+    case 'mv0':S.rise=0;S.shift=0;break;
+    case 'frz':freeze(!T.frozen);return;
+    case 'lk':T.mov=!T.mov;toast(T.mov?'Mișcări deblocate: trage pe orizontală sau pe verticală':'Mișcări blocate');ui();return;
+    case 'qfs':{const e=$('#qf'),f=e?parseFloat(String(e.value).replace(',','.')):0,s2=T.src;if(!(f>5)||!s2){toast('Scrie focala în mm');return}store.set(calKey(),f*Math.hypot(s2.w,s2.h)/43.267/Math.max(s2.w,s2.h));toast('Salvat: '+nf(f,f%1?1:0)+' mm');break}
+    case 'reload':location.reload();return;
+    case 'grid':S.grid=k;break;
+    case 'cal':startCal(k);return;
+    case 'dev':if(k&&k!==T.dev)startLive(k);return;
+    case 'zoom':setZoom(+k);return;
+    case 'diag':if(T.diag!=='run')diag();return;
+    case 'calx':endCal();break;
+    case 'cals':saveCal();break;
+    case 'mark':mark(k);return;
+    case 'src':openStart('');return;
+    case 'live':startLive();return;
+    case 'shot':capture();return;
+    case 'close':b.closest('.sheet').classList.remove('open');return;
+    default:return;
+  }
+  save();ui();refresh();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='cap'||t.id==='gal'){loadPhoto(t.files&&t.files[0]);t.value='';return}
+  if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.free=true}
+  else if(t.id==='gn'){S.gn=Math.min(12,Math.max(2,+t.value|0||4))}
+  else if(t.id==='plv'||t.id==='plh'){S[t.id]=+t.value||0}
+  else if(t.id==='cw'||t.id==='ch'){S[t.id]=Math.max(10,+t.value||100)}
+  else if(t.id==='pf'){T.pf35=+t.value>5?+t.value:0;if(T.pf35)store.set('pf35',T.pf35)}
+  else if(t.id==='dev'){startLive(t.value);return}
+  else if(t.id==='cf'||t.id==='mw'||t.id==='md'){calCalc();return}
+  else return;
+  save();ui();refresh();
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='fi'){S.fi=+t.value;save();refresh()}
+  else if(t.id==='q'){T.q=t.value;renderPick()}
+  else if(t.id==='cf'||t.id==='mw'||t.id==='md')calCalc();
+});
+stage.addEventListener('pointerdown',e=>{
+  if(!T.src||e.target.closest('button'))return;
+  T.tap={x:e.clientX,y:e.clientY,t:Date.now()};
+  if(T.cal==='measure'){const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB',on:true};T.tap=null}
+  else if(T.cal)return;
+  else if(!S.zoom)T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise,on:false,ax:null,blocked:false};
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+});
+stage.addEventListener('pointermove',e=>{
+  const d=T.drag;if(!d||!T.src)return;
+  if(d.k==='frame'){
+    if(!d.on){const mx=e.clientX-d.x,my=e.clientY-d.y;if(Math.hypot(mx,my)<9)return;d.on=true;T.tap=null;d.ax=Math.abs(mx)>Math.abs(my)?'h':'v';if(!T.mov){d.blocked=true;toast('Mișcări blocate: atinge lacătul ca să muți cadrul')}}
+    if(d.blocked)return;
+    const o=optics(),F=Fpx();let dx=(e.clientX-d.x)/V.sc,dy=(e.clientY-d.y)/V.sc;if(V.rot){dx=-dx;dy=-dy}
+    if(d.ax==='h')S.shift=Math.round(d.s+dx*o.v/F);else S.rise=Math.round(d.r-dy*o.v/F);
+    clampMov(true);
+  }
+  else{const sx=(e.clientX-stage.getBoundingClientRect().left-V.ox)/V.sc+V.cx;T[d.k]=Math.min(1,Math.max(0,sx/T.src.w));calCalc()}
+  refresh();
+});
+stage.addEventListener('pointerup',e=>{
+  const tp=T.tap,d=T.drag;T.tap=null;T.drag=null;
+  if(d&&d.on){if(!d.blocked)save();return}
+  if(tp&&Date.now()-tp.t<450&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<9)onTap();
+});
+stage.addEventListener('pointercancel',()=>{if(T.drag&&T.drag.on)save();T.tap=null;T.drag=null});
+document.addEventListener('visibilitychange',()=>{
+  if(!T.src||T.src.kind!=='live')return;
+  if(document.hidden){stopLive();T.paused=true}else if(T.paused){T.paused=false;startLive(T.dev!=='x'?T.dev:undefined)}
+});
+const ro=new ResizeObserver(()=>{
+  const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  V.W=Math.max(1,r.width);V.H=Math.max(1,r.height);
+  for(const c of[glc,ov]){c.width=Math.round(V.W*d);c.height=Math.round(V.H*d)}
+  T.up=false;refresh();
+});
+ro.observe(stage);
+const ro2=new ResizeObserver(()=>{layout();refresh()});ro2.observe($('#top'));ro2.observe($('#dock'));
+
+if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){T.newVer=true;refresh();toast('Există o versiune nouă: atinge «Reîncarcă» sus')}});
+  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(/\/visor\/$/.test(r.scope))r.unregister()})).catch(()=>{});
+  navigator.serviceWorker.register('../sw.js',{scope:'../'}).then(r=>r.update&&r.update()).catch(()=>{});
+});
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(d=>{T.dl=d}).catch(()=>{})}catch(e){}
+dbInit();
+if(!inFrame&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ui();refresh();openStart('');
+}
+</script>
+</body>
+</html>
