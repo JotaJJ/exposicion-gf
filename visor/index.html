@@ -148,6 +148,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .it b{font-weight:600}
 .it small{display:block;color:var(--mute);font-size:13px}
+.vb{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;font-weight:600;font-size:12.5px;line-height:1.5}.vb.ok{color:#a9dca6;background:rgba(150,210,140,.13)}.vb.rev{color:#ffc874;background:rgba(255,190,90,.13)}.vb.u{color:var(--ink);background:rgba(239,233,223,.1)}
 .it .acts{display:flex;gap:6px}
 .sec{font-size:13px;font-weight:600;color:var(--mute);margin:16px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
@@ -324,7 +325,10 @@ const RAW_C=[
 {b:'Wista',m:'45VX',fmt:'4x5',mn:51,mx:300,r:40,d:null,sl:null,sr:null,src:'cw',nt:'fuelle como la 45SP'},
 {b:'Zone VI',m:'Classic 4x5',fmt:'4x5',mn:null,mx:457,r:null,d:null,sl:null,sr:null,src:'tn',nt:'objetivos de hasta 360 mm'}
 ];
+const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1};
 const LDB=RAW_L.map(([b,s,f,ap,ic,ffd,src])=>({id:slug(b+' '+s+' '+f+' '+ap),b,s,f,ap,ic,ffd,src}));
+const VNOTE='✓ Verificado: datos del fabricante (catálogo, manual, web o la ficha técnica que publican las tiendas de material nuevo). ⚠ Revisa los datos: medidas de usuarios, foros, revistas o tiendas de segunda mano; compruébalos con tu equipo. Lo que corrijas tú queda como «Datos tuyos».';
+function vb(x){const v=x.src==='u'||x.mod?['u','Datos tuyos']:CAT_OK[x.src]?['ok','✓ Verificado']:['rev','⚠ Revisa los datos'];return '<span class="vb '+v[0]+'">'+v[1]+'</span>'}
 const CDB=RAW_C.map(c=>Object.assign({id:slug(c.b+' '+c.m)},c));
 
 // Área útil aproximada de cada chasis, en mm
@@ -763,9 +767,9 @@ function openStart(msg){
 function renderSes(){
   const C=cam(),ls=sesL();
   let h='<h2>Equipo</h2><p class="info" id="saveinfo">'+saveInfo()+'</p>';
-  h+='<div class="lbl">Cámara</div><div class="it"><div><b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><small>'+(C?camInfo(C):'Elige la tuya para que el visor conozca su fuelle y sus descentramientos')+'</small></div><div class="acts">'+chip(!C,C?'Cambiar':'Elegir','pick','c')+'</div></div>';
+  h+='<div class="lbl">Cámara</div><div class="it"><div><b>'+(C?esc(cname(C)):'Sin cámara concreta')+'</b><small>'+(C?camInfo(C):'Elige la tuya para que el visor conozca su fuelle y sus descentramientos')+'</small>'+(C?vb(C):'')+'</div><div class="acts">'+chip(!C,C?'Cambiar':'Elegir','pick','c')+'</div></div>';
   h+='<div class="lbl">Objetivos</div>';
-  h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small></div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Quitar del equipo">✕</button></div></div>').join(''):'<p class="info">Ninguno todavía.</p>';
+  h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small>'+vb(l)+'</div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Quitar del equipo">✕</button></div></div>').join(''):'<p class="info">Ninguno todavía.</p>';
   h+='<button class="big" data-a="pick" data-k="l">+ Añadir objetivos</button>';
   h+='<div class="foot"><button class="big pri" data-a="sesok">Hecho</button></div>';
   $('#sesb').innerHTML=h;
@@ -778,26 +782,26 @@ function renderPick(){
   if(T.pk==='c'){
     $('#pkh').textContent='Elegir cámara';$('#pkf').innerHTML='';
     const txt=c=>[c.b,c.m,c.fmt].join(' ');
-    const row=(c,own)=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small></div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Elegida':'Elegir','pkc',c.id)+(own?'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editar cámara">✎</button>':'')+'</div></div>';
+    const row=(c,own)=>'<div class="it"><div><b>'+esc(cname(c))+'</b><small>'+camInfo(c)+'</small>'+vb(c)+'</div><div class="acts">'+chip(S.ses.c===c.id,S.ses.c===c.id?'Elegida':'Elegir','pkc',c.id)+(own?'<button class="ib" data-a="edit" data-k="c:'+esc(c.id)+'" aria-label="Editar cámara">✎</button>':'')+'</div></div>';
     if(!qs.length)h+='<div class="it"><div><b>Sin cámara concreta</b><small>Sin límites de fuelle ni de descentramiento</small></div><div class="acts">'+chip(!S.ses.c,!S.ses.c?'Elegida':'Elegir','pkc','')+'</div></div>';
     const mine=S.own.c.filter(c=>hay(txt(c)));
     if(mine.length)h+=secH('Guardadas')+mine.map(c=>row(c,1)).join('');
     const cat=CDB.filter(c=>!ownC(c.id)&&hay(txt(c)));
     h+=secH('Catálogo')+(cat.map(c=>row(c,0)).join('')||'<p class="info">Nada coincide en el catálogo.</p>');
     h+='<div class="it"><div><b>¿No está tu cámara?</b><small>Añádela con sus datos</small></div><div class="acts">'+chip(0,'Añadir','new','c')+'</div></div>';
-    h+='<p class="info" style="margin:12px 0">Datos de: '+esc(['bh','kd','lx','ad','dl','sn','pp','ks','vc'].map(x=>SRC[x]).join('; '))+'. Los movimientos son los del cuerpo delantero.</p>';
+    h+='<p class="info" style="margin:12px 0">'+esc(VNOTE)+' Los movimientos son los del cuerpo delantero.</p>';
   }else{
     const C=cam(),fk=C&&FMT[C.fmt]&&C.fmt!=='otro'?C.fmt:(S.fmt!=='otro'?S.fmt:'4x5'),F=FMT[fk],diag=Math.hypot(F.w,F.h);
     $('#pkh').textContent='Objetivos';
     $('#pkf').innerHTML=chip(T.cov,'Cubren '+F.n,'pkcov','1')+chip(!T.cov,'Todos','pkcov','0');
     const txt=l=>[l.b,l.s,l.f,l.f+'mm','f/'+l.ap].join(' ');
-    const row=(l,own)=>{const on=own&&S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small></div><div class="acts">'+chip(on,on?'En el equipo':'Añadir','pkl',l.id)+(own?'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button>':'')+'</div></div>'};
+    const row=(l,own)=>{const on=own&&S.ses.l.includes(l.id);return '<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+(l.ap?' f/'+n1(l.ap):'')+'</b><small>'+lensInfo(l)+'</small>'+vb(l)+'</div><div class="acts">'+chip(on,on?'En el equipo':'Añadir','pkl',l.id)+(own?'<button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editar objetivo">✎</button>':'')+'</div></div>'};
     const mine=S.own.l.filter(l=>hay(txt(l))).sort((a,b)=>a.f-b.f);
     if(mine.length)h+=secH('Guardados')+mine.map(l=>row(l,1)).join('');
     const cat=LDB.filter(l=>!ownL(l.id)&&(!T.cov||!l.ic||l.ic>=diag-5)&&hay(txt(l))).sort((a,b)=>a.f-b.f||a.b.localeCompare(b.b));
     h+=secH('Catálogo'+(T.cov?' · cubren '+F.n:''))+(cat.map(l=>row(l,0)).join('')||'<p class="info">Nada coincide en el catálogo.</p>');
     h+='<div class="it"><div><b>¿No está tu objetivo?</b><small>Añádelo con sus datos</small></div><div class="acts">'+chip(0,'Añadir','new','l')+'</div></div>';
-    h+='<p class="info" style="margin:12px 0">Datos de: '+esc(['s','n','r','f','g'].map(x=>SRC[x]).join('; '))+'. Compruébalos con los de tu objetivo y corrígelos con el lápiz.</p>';
+    h+='<p class="info" style="margin:12px 0">'+esc(VNOTE)+'</p>';
   }
   $('#pkl').innerHTML=h;
 }
@@ -824,7 +828,7 @@ function openForm(kind,id,back){
     if(t==='fmt')return '<label>'+lab+'<select id="fm_'+k+'">'+['4x5','5x7','8x10'].map(x=>'<option value="'+x+'"'+((v||'4x5')===x?' selected':'')+'>'+FMT[x].n+'</option>').join('')+'</select></label>';
     return '<label>'+lab+'<input type="'+(t==='number'?'text':'text')+'"'+(t==='number'?' inputmode="decimal"':'')+' id="fm_'+k+'" value="'+esc(v)+'"></label>'}).join('')+'</div>';
   if(it&&it.nt)h+='<p class="info">Nota: '+esc(it.nt)+'</p>';
-  if(it&&it.src&&SRC[it.src])h+='<p class="info">Fuente: '+esc(SRC[it.src])+'.</p>';
+  if(it)h+='<p class="info">'+vb(it)+(it.src&&it.src!=='u'&&SRC[it.src]?' Fuente: '+esc(SRC[it.src])+'.':'')+'</p>';
   h+='<p class="msg" id="fmsg"></p><div class="foot">'+(it?'<button class="big" data-a="fdel">Quitar de mi equipo</button>':'')+'<button class="big" data-a="fx">Cancelar</button><button class="big pri" data-a="fok">Guardar</button></div>';
   $('#frmb').innerHTML=h;openSheet('frm');
 }
@@ -833,7 +837,7 @@ function saveForm(){
   for(const [k,,t] of F){const e=$('#fm_'+k);if(!e)continue;o[k]=t==='number'?num(e.value):e.value.trim()}
   if(kind==='l'&&!o.f){$('#fmsg').textContent='Falta la focal.';return false}
   if(kind==='c'&&!o.m&&!o.b){$('#fmsg').textContent='Pon al menos la marca o el modelo.';return false}
-  if(id){const it=kind==='l'?ownL(id):ownC(id);if(it){Object.assign(it,o);if(it.src&&it.src!=='u')it.mod=true}}
+  if(id){const it=kind==='l'?ownL(id):ownC(id);if(it){const ch=Object.keys(o).some(k=>(it[k]??null)!==(o[k]??null));Object.assign(it,o);if(ch&&it.src&&it.src!=='u')it.mod=true}}
   else{const it=Object.assign({id:'u'+Date.now(),src:'u'},o);addOwn(kind,it);if(kind==='c')setCam(it.id)}
   if(kind==='c'&&S.ses.c)setCam(S.ses.c);
   return true;

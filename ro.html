@@ -115,7 +115,7 @@ button{cursor:pointer}
 .eqfoot button{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--pan);font-weight:600}
 .eqfoot .pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .eqfb{height:auto;max-height:92%}
-.fso .fsrc{display:block;margin-top:2px;color:var(--dim);font-size:calc(12px*var(--fs))}
+.vb{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;font-weight:600;font-size:calc(12.5px*var(--fs));line-height:1.5}.vb.ok{color:#a9dca6;background:rgba(150,210,140,.13)}.vb.rev{color:#ffc874;background:rgba(255,190,90,.13)}.vb.u{color:var(--ink);background:rgba(239,235,228,.1)}:root.red .vb{color:var(--ink);background:none;border:1px solid var(--line)}.vnote{margin:2px 0 10px}
 .vso{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 calc(20px*var(--fs))/1.2 Oswald,sans-serif;text-align:left}
 .vso.th{min-height:40px;color:var(--dim);font-size:calc(16px*var(--fs));padding-left:22px}
 .vso small{font:500 calc(12px*var(--fs))/1 Jost,sans-serif;color:var(--dim);letter-spacing:.06em}
@@ -1204,6 +1204,7 @@ const RAW_C=[
 {b:'Wista',m:'45VX',fmt:'4x5',mn:51,mx:300,r:40,d:null,sl:null,sr:null,src:'cw',nt:'burduf ca la 45SP'},
 {b:'Zone VI',m:'Classic 4x5',fmt:'4x5',mn:null,mx:457,r:null,d:null,sl:null,sr:null,src:'tn',nt:'obiective de până la 360 mm'}
 ];
+const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1};
 /*<CAT*/
 
 const APPV='1.5';
@@ -1284,6 +1285,9 @@ const pasosT=x=>{const n=Math.round(Math.abs(x)*3),w=Math.floor(n/3),r=n%3,t=(w|
 const EQK='gf.eq';
 const eqSlug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const LDB=RAW_L.map(([b,s,f,ap,ic,ffd,src])=>({id:eqSlug(b+' '+s+' '+f+' '+ap),b,s,f,ap,ic,ffd,src}));
+const VNOTE='✓ Verificat: date ale producătorului (catalog, manual, site sau fișa tehnică publicată de magazinele de echipament nou). ⚠ Revizuiește datele: măsurători ale utilizatorilor, forumuri, reviste sau magazine second-hand; verifică-le cu echipamentul tău. Ce corectezi tu rămâne ca «Datele tale».';
+function eqVer(x){return x.src==='u'||x.mod?['u','Datele tale']:CAT_OK[x.src]?['ok','✓ Verificat']:['rev','⚠ Revizuiește datele']}
+function eqVb(x){const v=eqVer(x);return `<span class="vb ${v[0]}">${esc(v[1])}</span>`}
 const CDB=RAW_C.map(c=>Object.assign({id:eqSlug(c.b+' '+c.m)},c));
 const FMTN={'4x5':'4×5','5x7':'5×7','8x10':'8×10',otro:'Altul'};
 function eqNorm(v){v=v||{};const ses=Object.assign({c:null,l:[],lid:null},v.ses||{});if(!Array.isArray(ses.l))ses.l=[];
@@ -2658,12 +2662,12 @@ function eqClose(){$('eqS').hidden=true;homeRender();render()}
 function eqRender(){
   const sc=EQ.ses.c;let h=`<p class="eqnote">Se salvează pe acest telefon. Vizorul și expunerea folosesc același echipament; marchează cu «Azi» ce iei în sesiune.</p>`;
   h+=`<div class="eqh">Camere</div>`;
-  h+=EQ.c.length?EQ.c.map(c=>`<div class="eqi"><div class="nm"><b>${esc(eqCn(c))}</b><small>${esc(eqCSub(c))}</small></div><button type="button" class="tg" data-eq="cses" data-id="${esc(c.id)}" aria-pressed="${sc===c.id}">Azi</button><button type="button" class="ib2" data-eq="cedit" data-id="${esc(c.id)}" aria-label="${'Editează'} ${esc(eqCn(c))}">${EQI.edit}</button><button type="button" class="ib2" data-eq="cdel" data-id="${esc(c.id)}" aria-label="${'Elimină'} ${esc(eqCn(c))}">${EQI.del}</button></div>`).join('')
+  h+=EQ.c.length?EQ.c.map(c=>`<div class="eqi"><div class="nm"><b>${esc(eqCn(c))}</b><small>${esc(eqCSub(c))}</small>${eqVb(c)}</div><button type="button" class="tg" data-eq="cses" data-id="${esc(c.id)}" aria-pressed="${sc===c.id}">Azi</button><button type="button" class="ib2" data-eq="cedit" data-id="${esc(c.id)}" aria-label="${'Editează'} ${esc(eqCn(c))}">${EQI.edit}</button><button type="button" class="ib2" data-eq="cdel" data-id="${esc(c.id)}" aria-label="${'Elimină'} ${esc(eqCn(c))}">${EQI.del}</button></div>`).join('')
     :`<p class="eqnote">Încă nicio cameră.</p>`;
   h+=`<button type="button" class="eqadd" data-eq="cadd">+ Adaugă o cameră</button>`;
   h+=`<div class="eqh">Obiective</div>`;
   const ls=EQ.l.slice().sort((a,b)=>a.f-b.f);
-  h+=ls.length?ls.map(l=>`<div class="eqi"><div class="nm"><b>${esc(eqN(l.f)+' mm · '+eqLn(l))}</b><small>${esc(eqLSub(l,1))}</small></div><button type="button" class="tg" data-eq="lses" data-id="${esc(l.id)}" aria-pressed="${EQ.ses.l.includes(l.id)}">Azi</button><button type="button" class="ib2" data-eq="ledit" data-id="${esc(l.id)}" aria-label="${'Editează'} ${esc(eqLn(l))}">${EQI.edit}</button><button type="button" class="ib2" data-eq="ldel" data-id="${esc(l.id)}" aria-label="${'Elimină'} ${esc(eqLn(l))}">${EQI.del}</button></div>`).join('')
+  h+=ls.length?ls.map(l=>`<div class="eqi"><div class="nm"><b>${esc(eqN(l.f)+' mm · '+eqLn(l))}</b><small>${esc(eqLSub(l,1))}</small>${eqVb(l)}</div><button type="button" class="tg" data-eq="lses" data-id="${esc(l.id)}" aria-pressed="${EQ.ses.l.includes(l.id)}">Azi</button><button type="button" class="ib2" data-eq="ledit" data-id="${esc(l.id)}" aria-label="${'Editează'} ${esc(eqLn(l))}">${EQI.edit}</button><button type="button" class="ib2" data-eq="ldel" data-id="${esc(l.id)}" aria-label="${'Elimină'} ${esc(eqLn(l))}">${EQI.del}</button></div>`).join('')
     :`<p class="eqnote">Încă niciun obiectiv.</p>`;
   h+=`<button type="button" class="eqadd" data-eq="ladd">+ Adaugă un obiectiv</button>`;
   h+=`<div class="eqh">Filtrele pe care le ai</div><p class="eqnote">La Corecții apar doar acestea, cu opțiunea de a le vedea pe toate.</p>`;
@@ -2701,12 +2705,12 @@ let eqPK='l';
 function eqPick(k){eqPK=k;$('eqPT').textContent=k==='c'?'Adaugă o cameră':'Adaugă un obiectiv';$('eqPQ').value='';eqPList('');$('eqP').hidden=false;$('eqPL').scrollTop=0}
 function eqPList(q){
   q=eqSlug(q).replace(/-/g,' ').trim();const has=k=>q.split(' ').every(w=>k.includes(w));
-  const db=eqPK==='c'?CDB:LDB,own=eqPK==='c'?EQ.c:EQ.l;let h='',g='';
+  const db=eqPK==='c'?CDB:LDB,own=eqPK==='c'?EQ.c:EQ.l;let h=q?'':'<p class="eqnote vnote">'+esc(VNOTE)+'</p>',g='';
   for(const x of db){
     const key=eqSlug(eqPK==='c'?x.b+' '+x.m+' '+x.fmt:x.b+' '+x.s+' '+x.f+' '+x.f+'mm').replace(/-/g,' ');if(q&&!has(key))continue;
     const grp=eqPK==='c'?x.b:x.b+' '+x.s;if(grp!==g){g=grp;h+=`<div class="fsg">${esc(grp)}</div>`}
     const on=own.some(o=>o.id===x.id),nm=eqPK==='c'?x.m:eqN(x.f)+' mm'+(x.ap?' f/'+eqN(x.ap):''),sub=eqPK==='c'?eqCSub(x)+(x.nt?' · '+x.nt:''):eqLSub(x);
-    h+=`<button type="button" class="fso${on?' on':''}" data-id="${esc(x.id)}"><span class="fn"><b>${esc(nm)}</b><small>${esc(sub)}</small><span class="fsrc">${esc(CAT_SRC[x.src]||'')}</span></span><span class="fi">${on?'✓':'+'}</span></button>`;
+    h+=`<button type="button" class="fso${on?' on':''}" data-id="${esc(x.id)}"><span class="fn"><b>${esc(nm)}</b><small>${esc(sub)}</small>${eqVb(x)}</span><span class="fi">${on?'✓':'+'}</span></button>`;
   }
   h+=`<div class="fsg">${eqPK==='c'?'Altă cameră':'Alt obiectiv'}</div><button type="button" class="fso" data-id="__nuevo"><span class="fn"><b>Adaugă manual</b><small>${eqPK==='c'?'Format și burduf minim și maxim':'Focală, cerc de imagine și distanță de flanșă'}</small></span><span class="fi">+</span></button>`;
   $('eqPL').innerHTML=h;
@@ -2730,6 +2734,7 @@ function eqForm(k,id){
   const it=id?(k==='c'?eqC(id):eqL(id)):null;eqFK={k,id};const F=k==='c'?EQFC:EQFL;
   $('eqFT').textContent=k==='c'?(it?'Editează camera':'Adaugă o cameră'):(it?'Editează obiectivul':'Adaugă un obiectiv');
   let h=k==='l'?`<p class="eqnote">Distanța de flanșă este distanța de la placheta obiectivului la film, cu focalizarea la infinit. La obiectivele normale coincide cu focala; la teleobiective este mai mică.</p>`:`<p class="eqnote">Burduful se măsoară de la placheta obiectivului la film.</p>`;
+  if(it){const fu=it.src&&it.src!=='u'&&CAT_SRC[it.src]?'Sursă: '+CAT_SRC[it.src]:'';h+=`<p class="eqnote">${eqVb(it)}${fu?' '+esc(fu):''}</p>`}
   h+=`<div class="eqfg">`+F.map(([f,n,t])=>{const v=it&&it[f]!=null?it[f]:'';
     if(t==='fmt')return `<label class="fld"><span>${esc(n)}</span><span class="sel"><select id="eqf_${f}">${Object.keys(FMTN).map(x=>`<option value="${x}"${(v||'4x5')===x?' selected':''}>${FMTN[x]}</option>`).join('')}</select></span></label>`;
     return `<label class="fld"><span>${esc(n)}</span><input class="in${t==='n'?' num':''}" id="eqf_${f}" ${t==='n'?'inputmode="decimal"':''} value="${esc(t==='n'&&v!==''?fmtN(+v,2):String(v))}"></label>`}).join('')+`</div>`;
@@ -2745,7 +2750,7 @@ function eqFormSave(){
   if(k==='l'&&!(o.f>0)){$('eqFM').textContent='Lipsește focala.';return}
   if(k==='c'&&o.mn&&o.mx&&o.mx<=o.mn){$('eqFM').textContent='Burduful maxim trebuie să fie mai mare decât cel minim.';return}
   const list=k==='c'?EQ.c:EQ.l,old=id?list.find(x=>x.id===id):null;
-  if(old)Object.assign(old,o,{src:old.src==='u'?'u':old.src});
+  if(old){const ch=F.some(([f])=>(old[f]??null)!==(o[f]??null));Object.assign(old,o);if(ch&&old.src!=='u')old.mod=true}
   else{const nid='u'+Date.now().toString(36);list.push(Object.assign({id:nid,src:'u'},o));if(k==='c'){if(!EQ.ses.c)eqSetCam(nid)}else EQ.ses.l.push(nid)}
   eqSave();$('eqF').hidden=true;eqRender();
 }
