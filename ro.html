@@ -1093,7 +1093,7 @@ const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/3
 /*CAT>*/
 /* Catálogo de objetivos y cámaras de gran formato (compartido con el visor).
    Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø (mm), registro a infinito (mm), fuente] */
-const CAT_SRC={s:'Catalogul de obiective de format mare Schneider-Kreuznach',n:'Broșura de obiective Nikkor de format mare (Nikon)',r:'Catalogul Rodenstock (prin ALPA); cerc la deschiderea de lucru recomandată',f:'Tabelul de obiective Fujinon de la Sub Club',g:'Tabelul de pe graflex.net (cataloage din 1976–1991)',bh:'Fișa B&H',kd:'Fișa Kudos Cameras',lx:'Site-ul Linhof',ad:'Fișa Adorama',dl:'Fișele distribuitorilor (Ffordes, Badger Graphic)',sn:'Catalogul sistemului Sinar',pp:'Anunțul Intrepid (dec. 2026)',vc:'Anunțul modelelor Intrepid din 2019 (View Camera Australia)',ks:'Specificațiile campaniei Kickstarter Intrepid (The Phoblographer, 2017)',man:'Manualul sau broșura originală a producătorului',tn:'Fișe de magazine (Blue Moon Camera, Kamerastore, KEH, Surplus Camera Gear, Amazon)',gs:'Tabel comparativ colaborativ al camerelor 4x5 (Google Sheets)',cw:'Camera-wiki.org',kr:'Măsurători de Ken Rockwell',us:'Recenzii și măsurători ale utilizatorilor (largeformatphotography.info, Photrio, photo.net); orientativ',rv:'Recenzii în reviste (ePHOTOzine, Shutterbug)',eb:'Catalogul Ebony',ty:'Site-ul Toyo-View',u:'Datele tale'};
+const CAT_SRC={s:'Catalogul de obiective de format mare Schneider-Kreuznach',n:'Broșura de obiective Nikkor de format mare (Nikon)',r:'Catalogul Rodenstock (prin ALPA); cerc la deschiderea de lucru recomandată',f:'Tabelul de obiective Fujinon de la Sub Club',g:'Tabelul de pe graflex.net (cataloage din 1976–1991)',bh:'Fișa B&H',kd:'Fișa Kudos Cameras',lx:'Site-ul Linhof',ad:'Fișa Adorama',dl:'Fișele distribuitorilor (Ffordes, Badger Graphic)',sn:'Catalogul sistemului Sinar',pp:'Anunțul Intrepid (dec. 2026)',vc:'Anunțul modelelor Intrepid din 2019 (View Camera Australia)',ks:'Specificațiile campaniei Kickstarter Intrepid (The Phoblographer, 2017)',man:'Manualul sau broșura originală a producătorului',tn:'Fișe de magazine (Blue Moon Camera, Kamerastore, KEH, Surplus Camera Gear, Amazon)',gs:'Tabel comparativ colaborativ al camerelor 4x5 (Google Sheets)',cw:'Camera-wiki.org',kr:'Măsurători de Ken Rockwell',us:'Recenzii și măsurători ale utilizatorilor (largeformatphotography.info, Photrio, photo.net); orientativ',rv:'Recenzii în reviste (ePHOTOzine, Shutterbug)',eb:'Catalogul Ebony',ty:'Site-ul Toyo-View',sd:'Încă fără date tehnice fiabile',wf:'Site-ul producătorului',tc:'Catalogul Toyo-View (Pacific Rim Camera)',dv:'Fișe ale distribuitorilor de echipament nou (Freestyle, NT Photoworks)',u:'Datele tale'};
 const RAW_L=[
 ['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
 ['Schneider','Super-Symmar XL',80,4.5,211,84.7,'s'],['Schneider','Super-Symmar XL',110,5.6,288,117.2,'s'],['Schneider','Super-Symmar XL',150,5.6,386,157.9,'s'],['Schneider','Super-Symmar XL',210,5.6,500,216.3,'s'],
@@ -1123,88 +1123,188 @@ const RAW_L=[
 ];
 /* Cámaras: fuelle mín./máx. (mm) y descentramientos del cuerpo delantero (mm) */
 const RAW_C=[
+{b:'Arca-Swiss',m:'A / B / C (Oschwald)',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'primele modele ale lui Alfred Oschwald; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Arca-Swiss',m:'Discovery 4x5',fmt:'4x5',mn:75,mx:300,r:null,d:null,sl:null,sr:null,src:'bh',nt:'minim cu plachetă adâncită; ridicare și coborâre: 100 mm în total'},
 {b:'Arca-Swiss',m:'F-Classic 4x5',fmt:'4x5',mn:65,mx:380,r:100,d:0,sl:50,sr:50,src:'bh',nt:'minim cu plachetă adâncită de 13 mm; maxim cu șină de 40 cm'},
 {b:'Arca-Swiss',m:'F-Classic 8x10',fmt:'8x10',mn:null,mx:500,r:40,d:60,sl:50,sr:50,src:'bh'},
 {b:'Arca-Swiss',m:'F-Field 4x5',fmt:'4x5',mn:43,mx:240,r:25,d:35,sl:40,sr:40,src:'bh'},
 {b:'Arca-Swiss',m:'F-Metric 4x5',fmt:'4x5',mn:80,mx:380,r:100,d:null,sl:80,sr:80,src:'bh',nt:'deplasare laterală: 30 mm cu angrenaj + 50 mm fără angrenaj; 65 mm cu plachetă adâncită de 13 mm'},
+{b:'Arca-Swiss',m:'F-Metric 8x10',fmt:'8x10',mn:null,mx:500,r:40,d:60,sl:50,sr:50,src:'bh',nt:'deplasare laterală: 31 mm cu angrenaj + 19 mm fără angrenaj'},
+{b:'Arca-Swiss',m:'F-Universalis',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'gândită mai ales pentru spate digitale; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Arca-Swiss',m:'M-Monolith 4x5',fmt:'4x5',mn:80,mx:380,r:70,d:null,sl:50,sr:50,src:'bh',nt:'+50 mm deplasare laterală fără angrenaj; 65 mm cu plachetă adâncită de 13 mm'},
-{b:'Busch',m:'Pressman D',fmt:'4x5',mn:null,mx:null,r:51,d:null,sl:null,sr:null,src:'us',nt:'cameră de presă din anii 50; ridicare aproximativă; fără mișcări pe spate'},
+{b:'Arca-Swiss',m:'M-Monolith 8x10',fmt:'8x10',mn:null,mx:500,r:9,d:61,sl:50,sr:50,src:'bh',nt:'+50 mm deplasare laterală fără angrenaj; spate: ridicare 70 mm'},
+{b:'Arca-Swiss',m:'Misura',fmt:'4x5',mn:null,mx:null,r:78,d:null,sl:70,sr:70,src:'bh',nt:'șină pliabilă de 32 cm; spate: ridicare 85 mm'},
+{b:'Argentum',m:'Excursor 4x5',fmt:'4x5',mn:null,mx:400,r:null,d:null,sl:null,sr:null,src:'us',nt:'model de bază: doar ridicare, coborâre și basculare'},
+{b:'Argentum',m:'Excursor 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Argentum',m:'Explorator 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Argentum',m:'Explorator 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Busch',m:'Pressman D',fmt:'4x5',mn:null,mx:null,r:51,d:null,sl:null,sr:null,src:'us',y:[1952],nt:'cameră de presă; ridicare aproximativă; fără mișcări pe spate'},
 {b:'Calumet',m:'CC-400',fmt:'4x5',mn:null,mx:406,r:76,d:25,sl:22,sr:22,src:'tn',nt:'copie a Kodak Master View 4x5; șină de 50 cm'},
 {b:'Calumet',m:'CC-401',fmt:'4x5',mn:null,mx:559,r:76,d:25,sl:22,sr:22,src:'cw',nt:'versiune cu burduf lung; mișcări ca la CC-400'},
 {b:'Calumet',m:'CC-402',fmt:'4x5',mn:null,mx:183,r:76,d:25,sl:22,sr:22,src:'cw',nt:'versiune pentru unghi larg; mișcări ca la CC-400'},
+{b:'Cambo',m:'45SF',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Legend 4x5',fmt:'4x5',mn:null,mx:533,r:70,d:null,sl:null,sr:null,src:'tn',y:[1987],nt:'deplasare laterală cu angrenaj de 70 mm; șină de 42 cm'},
+{b:'Cambo',m:'Legend 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1987],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Master',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1988],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Cambo',m:'SC-2 4x5',fmt:'4x5',mn:46,mx:480,r:null,d:null,sl:50,sr:50,src:'bh',nt:'ridicare și coborâre: 120 mm în total'},
+{b:'Cambo',m:'SC-4 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'versiunea 8x10 a seriei SC; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'SCX',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[1982],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Ultima 45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'toate mișcările cu angrenaj; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Cambo',m:'Wide 470 / 650',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră pentru unghiuri largi cu focalizare elicoidală, fără burduf'},
 {b:'Canham',m:'8x10 Wood Field',fmt:'8x10',mn:83,mx:914,r:60,d:95,sl:null,sr:null,src:'us'},
 {b:'Canham',m:'DLC45 / DLC2',fmt:'4x5',mn:53,mx:520,r:63,d:25,sl:9.5,sr:9.5,src:'gs'},
 {b:'Canham',m:'KBC 4x5/5x7',fmt:'4x5',mn:76,mx:711,r:28.6,d:50.8,sl:22,sr:22,src:'gs',nt:'și cu spate 5x7; deplasarea laterală e pe spate'},
-{b:'Chamonix',m:'45F-2',fmt:'4x5',mn:null,mx:380,r:45,d:25,sl:32,sr:32,src:'kd'},
+{b:'Chamonix',m:'45F-1',fmt:'4x5',mn:null,mx:null,r:70,d:41,sl:40,sr:40,src:'tn',y:[2013,2017],nt:'înlocuită de 45F-2'},
+{b:'Chamonix',m:'45F-2',fmt:'4x5',mn:null,mx:380,r:45,d:25,sl:32,sr:32,src:'kd',y:[2017]},
 {b:'Chamonix',m:'45H-1',fmt:'4x5',mn:60,mx:350,r:70,d:41,sl:40,sr:40,src:'gs',nt:'spate: ridicare 40 mm și deplasare laterală 50 mm'},
 {b:'Chamonix',m:'45Hs-1',fmt:'4x5',mn:50,mx:250,r:70,d:41,sl:40,sr:40,src:'gs'},
+{b:'Chamonix',m:'45N-1',fmt:'4x5',mn:null,mx:null,r:70,d:41,sl:40,sr:40,src:'tn'},
 {b:'Chamonix',m:'45N-2',fmt:'4x5',mn:52,mx:395,r:45,d:30,sl:20,sr:20,src:'gs',nt:'520 mm cu extensie'},
 {b:'Chamonix',m:'810 Alpinist',fmt:'8x10',mn:60,mx:570,r:72,d:53,sl:50,sr:50,src:'kd',nt:'680 mm cu extensie'},
 {b:'Chamonix',m:'810AX Alpinist X',fmt:'8x10',mn:65,mx:680,r:87,d:75,sl:50,sr:50,src:'kd'},
-{b:'Deardorff',m:'V8 8x10',fmt:'8x10',mn:null,mx:762,r:null,d:null,sl:0,sr:0,src:'tn',nt:'ridicare și coborâre: 165 mm în total; fără deplasare laterală; burduful minim nu e clar (între 102 și 160 mm după sursă)'},
+{b:'Chamonix',m:'810V',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chamonix',m:'Saber 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chroma Camera',m:'Advanced45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chroma Camera',m:'Carbon Adventurer 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Chroma Camera',m:'Chroma 4x5',fmt:'4x5',mn:85,mx:300,r:25,d:25,sl:30,sr:30,src:'rv',y:[2018]},
+{b:'Deardorff',m:'V8 8x10',fmt:'8x10',mn:null,mx:762,r:null,d:null,sl:0,sr:0,src:'tn',y:[1923],nt:'ridicare și coborâre: 165 mm în total; fără deplasare laterală; burduful minim nu e clar (între 102 și 160 mm după sursă)'},
 {b:'Ebony',m:'45S',fmt:'4x5',mn:null,mx:270,r:50,d:25,sl:38,sr:38,src:'eb',nt:'360 mm cu spatele de extensie 452; spate: ridicare 50 mm și deplasare laterală ±60 mm'},
+{b:'Ebony',m:'45SU',fmt:'4x5',mn:null,mx:365,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Ebony',m:'810S',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Ebony',m:'RSW45',fmt:'4x5',mn:null,mx:190,r:null,d:null,sl:null,sr:null,src:'us',nt:'făcută la comandă pentru Robert White; fără mișcări pe spate'},
+{b:'Ebony',m:'RW45 / RW45E',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'peste 300 mm de burduf după utilizatori; burduful e rigid cu unghiuri largi sub 90 mm'},
+{b:'Ebony',m:'SLW810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Ebony',m:'SV45TE / SV45Ti',fmt:'4x5',mn:85,mx:445,r:45,d:null,sl:50,sr:50,src:'eb',nt:'cu basculări și ridicare: de la 55 la 530 mm'},
+{b:'Ebony',m:'SV45U',fmt:'4x5',mn:85,mx:445,r:45,d:null,sl:50,sr:50,src:'us',nt:'ca SV45TE: cu basculări și ridicare, de la 55 la 530 mm'},
+{b:'Ebony',m:'SV45U2',fmt:'4x5',mn:85,mx:510,r:45,d:null,sl:50,sr:50,src:'eb',nt:'cu basculări și ridicare: de la 55 la 590 mm'},
+{b:'Ebony',m:'SV810',fmt:'8x10',mn:null,mx:null,r:80,d:null,sl:50,sr:50,src:'eb'},
+{b:'Ebony',m:'SV810U',fmt:'8x10',mn:null,mx:500,r:80,d:40,sl:50,sr:50,src:'us',nt:'spate: ridicare 80 mm'},
+{b:'Ebony',m:'SW45',fmt:'4x5',mn:46,mx:190,r:60,d:25,sl:38,sr:38,src:'us',nt:'pentru unghiuri largi; spate: ridicare 50 mm; obiective de la 35 la 180 mm'},
+{b:'Ebony',m:'SW810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Gandolfi',m:'Variant 4x5 (I)',fmt:'4x5',mn:null,mx:313,r:null,d:null,sl:null,sr:null,src:'rv'},
 {b:'Gandolfi',m:'Variant 4x5 (II/III)',fmt:'4x5',mn:null,mx:485,r:null,d:null,sl:null,sr:null,src:'rv'},
 {b:'Gandolfi',m:'Variant 8x10',fmt:'8x10',mn:117,mx:565,r:null,d:null,sl:null,sr:null,src:'dl',nt:'cu basculări: de la 58 la 620 mm'},
+{b:'Gibellini',m:'ACN45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'AG810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'Bellatrix 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'Bellatrix 8x10',fmt:'8x10',mn:30,mx:580,r:65,d:55,sl:45,sr:45,src:'dv',nt:'cu burduf sac: de la 0 la 400 mm'},
+{b:'Gibellini',m:'GP45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'GP810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Gibellini',m:'Proxima 45',fmt:'4x5',mn:50,mx:340,r:55,d:35,sl:null,sr:null,src:'dv',nt:'cu burduf sac: de la 0 la 400 mm'},
 {b:'Gowland',m:'Pocket View 4x5',fmt:'4x5',mn:null,mx:318,r:null,d:null,sl:null,sr:null,src:'us'},
-{b:'Graflex',m:'Crown Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',nt:'cameră de presă; ridicare: ceva peste 30 mm; coborârea se obține înclinând baza'},
-{b:'Graflex',m:'Speed Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',nt:'ca la Crown Graphic, cu obturator în plan focal'},
-{b:'Graflex',m:'Super Graphic / Super Speed Graphic',fmt:'4x5',mn:70,mx:308,r:29,d:null,sl:13,sr:13,src:'rv',nt:'1958–1973; baza coboară 15°'},
+{b:'Graflex',m:'Crown Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',y:[1947,1973],nt:'cameră de presă; ridicare: ceva peste 30 mm; coborârea se obține înclinând baza'},
+{b:'Graflex',m:'Speed Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',y:[1947,1973],nt:'ca la Crown Graphic, cu obturator în plan focal'},
+{b:'Graflex',m:'Super Graphic / Super Speed Graphic',fmt:'4x5',mn:70,mx:308,r:29,d:null,sl:13,sr:13,src:'rv',y:[1958,1973],nt:'baza coboară 15°'},
+{b:'Horseman',m:'450',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'serie pe șină dinaintea seriei L (450 EX, EMB, EMII); încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Horseman',m:'45FA',fmt:'4x5',mn:null,mx:272,r:28,d:null,sl:30,sr:30,src:'man',nt:'maxim retrăgând spatele cu 27 mm'},
 {b:'Horseman',m:'45HD',fmt:'4x5',mn:null,mx:249,r:null,d:null,sl:null,sr:null,src:'rv'},
+{b:'Horseman',m:'45HF',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'810L',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'L45',fmt:'4x5',mn:60,mx:null,r:null,d:null,sl:null,sr:null,src:'tn',nt:'minim cu burduf pentru unghi larg'},
+{b:'Horseman',m:'LE',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'LS',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'aproape la fel ca LX; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Horseman',m:'LX',fmt:'4x5',mn:null,mx:null,r:30,d:30,sl:null,sr:null,src:'ad',nt:'spatele se ridică 40 mm paralel cu filmul'},
+{b:'Horseman',m:'LX-C',fmt:'4x5',mn:null,mx:null,r:30,d:30,sl:null,sr:null,src:'us',nt:'LX cu calculator de focalizare; mișcări ca la LX'},
 {b:'Horseman',m:'Woodman 45',fmt:'4x5',mn:null,mx:315,r:35,d:25,sl:10,sr:10,src:'tn'},
 {b:'Intrepid',m:'4x5 (Mk5)',fmt:'4x5',mn:75,mx:300,r:42,d:30,sl:30,sr:30,src:'bh'},
+{b:'Intrepid',m:'4x5 Black Edition',fmt:'4x5',mn:null,mx:300,r:42,d:30,sl:30,sr:30,src:'bh'},
+{b:'Intrepid',m:'4x5 Mk1',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',y:[2015],nt:'prima versiune (Kickstarter); încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Intrepid',m:'4x5 Mk2 / Mk3',fmt:'4x5',mn:65,mx:320,r:42,d:30,sl:30,sr:30,src:'gs'},
+{b:'Intrepid',m:'4x5 Mk4',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Intrepid',m:'4x5 Pro',fmt:'4x5',mn:null,mx:null,r:55,d:33,sl:40,sr:40,src:'pp'},
 {b:'Intrepid',m:'8x10',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh',nt:'model actual; obiective de 180–480 mm după B&H'},
+{b:'Intrepid',m:'8x10 Black Edition',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh'},
 {b:'Intrepid',m:'8x10 Mk1 (2017)',fmt:'8x10',mn:40,mx:600,r:70,d:65,sl:55,sr:55,src:'ks',nt:'prima versiune (Kickstarter)'},
 {b:'Intrepid',m:'8x10 Mk2 (2019)',fmt:'8x10',mn:60,mx:560,r:70,d:60,sl:60,sr:60,src:'vc',nt:'plachetă de 140 mm compatibilă Sinar'},
-{b:'Kodak',m:'Commercial View 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',nt:'corp din magneziu, 1937–1945'},
+{b:'Kodak',m:'Commercial View 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',y:[1937,1945],nt:'corp din magneziu'},
 {b:'Kodak',m:'Eastman 2D 8x10',fmt:'8x10',mn:null,mx:750,r:102,d:13,sl:null,sr:null,src:'us',nt:'maxim cu șina de extensie'},
 {b:'Kodak',m:'Master View 4x5',fmt:'4x5',mn:null,mx:381,r:76,d:25,sl:null,sr:null,src:'man',nt:'șină de 48 cm'},
 {b:'Kodak',m:'Master View 8x10',fmt:'8x10',mn:51,mx:711,r:102,d:57,sl:57,sr:57,src:'tn',nt:'până la 914 mm cu burduf de schimb; reglaj fin de ±13 mm la ridicare'},
+{b:'Linhof',m:'Kardan Bi 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Bi 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Color 45S',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'rv',nt:'model economic de la începutul anilor 60; cu unghiuri largi sub 135 mm e nevoie de burduf sac'},
+{b:'Linhof',m:'Kardan GT / GTL 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan GTL 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Master L 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Kardan Super Color 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Linhof',m:'Master Technika 2000',fmt:'4x5',mn:null,mx:430,r:null,d:null,sl:40,sr:40,src:'man',nt:'bază triplă; coboară 15°, 30° sau 55°'},
 {b:'Linhof',m:'Master Technika 3000 / classic',fmt:'4x5',mn:null,mx:430,r:55,d:null,sl:40,sr:40,src:'lx',nt:'coborârea se obține înclinând baza'},
+{b:'Linhof',m:'Super Technika IV',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',y:[1956,1964],nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Linhof',m:'Super Technika V',fmt:'4x5',mn:null,mx:400,r:56,d:null,sl:25,sr:25,src:'man',nt:'spatele adaugă 35 mm; baza coboară 15° sau 30°'},
-{b:'Linhof',m:'Technika III (v5)',fmt:'4x5',mn:null,mx:null,r:70,d:null,sl:20,sr:20,src:'tn',nt:'versiunea 5 a Technika III; fără ridicare sau deplasare laterală pe spate'},
-{b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:null,sr:null,src:'ad',nt:'minim cu burduf pentru unghi larg'},
+{b:'Linhof',m:'Technika III (v5)',fmt:'4x5',mn:null,mx:null,r:70,d:null,sl:20,sr:20,src:'tn',y:[1946,1956],nt:'versiunea 5 a Technika III; fără ridicare sau deplasare laterală pe spate'},
+{b:'Linhof',m:'Technikardan 45',fmt:'4x5',mn:60,mx:480,r:null,d:null,sl:null,sr:null,src:'tn',nt:'versiunea dinaintea 45S'},
+{b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:55,sr:20,src:'ad',nt:'minim cu burduf pentru unghi larg'},
 {b:'Lotus',m:'View Rapid Field 4x5',fmt:'4x5',mn:null,mx:610,r:null,d:null,sl:null,sr:null,src:'us'},
 {b:'Osaka',m:'4x5',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'este o Tachihara 4x5 sub altă marcă'},
 {b:'Phillips',m:'4x5',fmt:'4x5',mn:null,mx:457,r:null,d:null,sl:null,sr:null,src:'us'},
+{b:'Shen Hao',m:'FCL810-A',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Shen Hao',m:'HZX45-IIA',fmt:'4x5',mn:50,mx:360,r:37,d:32,sl:null,sr:null,src:'dl',nt:'deplasare laterală doar pe spate (±40 mm)'},
 {b:'Shen Hao',m:'HZX810-IIAT',fmt:'8x10',mn:90,mx:800,r:60,d:30,sl:50,sr:50,src:'us',nt:'spate: ridicare 80 mm'},
 {b:'Shen Hao',m:'PTB45',fmt:'4x5',mn:45,mx:390,r:45,d:32,sl:38,sr:38,src:'gs'},
+{b:'Shen Hao',m:'PTB810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'TFC45-IIB',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'TFC810-A',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Shen Hao',m:'TZ45-IIB',fmt:'4x5',mn:80,mx:340,r:23,d:43,sl:12,sr:12,src:'tn',nt:'spate: ridicare 55 mm'},
 {b:'Shen Hao',m:'TZ45-IIC',fmt:'4x5',mn:75,mx:340,r:23,d:43,sl:36,sr:36,src:'gs',nt:'spate: ridicare 55 mm'},
+{b:'Shen Hao',m:'XPO 4x5',fmt:'4x5',mn:null,mx:350,r:null,d:null,sl:null,sr:null,src:'us',nt:'nepliabilă; succesoarea HCZ II'},
+{b:'Silvestri',m:'Biccam',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Silvestri',m:'SLV',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră pentru unghiuri largi cu focalizare elicoidală, fără burduf; descentrare de 25 mm'},
+{b:'Silvestri',m:'T30',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',y:[1997],nt:'cameră pentru unghiuri largi cu focalizare elicoidală, fără burduf; descentrare de 30 mm'},
+{b:'Sinar',m:'Alpina / A1',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'gama economică Sinar, cu șină proprie; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'C / C2 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'C 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Sinar',m:'F / F1 4x5',fmt:'4x5',mn:60,mx:450,r:110,d:110,sl:50,sr:30,src:'tn',nt:'maxim cu burduf universal și șină lungă'},
 {b:'Sinar',m:'F2 4x5',fmt:'4x5',mn:60,mx:450,r:110,d:110,sl:50,sr:30,src:'tn',nt:'maxim cu burduf universal și șină lungă'},
-{b:'Sinar',m:'Norma 4x5',fmt:'4x5',mn:60,mx:265,r:null,d:null,sl:null,sr:null,src:'tn',nt:'1963; maxim cu șina standard, extensibil cu șine și burdufuri'},
+{b:'Sinar',m:'F2 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'Handy',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'cameră de mână pentru unghiuri largi cu obiective în montură elicoidală, fără burduf de focalizare'},
+{b:'Sinar',m:'Norma 4x5',fmt:'4x5',mn:60,mx:265,r:null,d:null,sl:null,sr:null,src:'tn',y:[1963],nt:'maxim cu șina standard, extensibil cu șine și burdufuri'},
+{b:'Sinar',m:'Norma 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Sinar',m:'P 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'tn',y:[1970],nt:'mișcări asemănătoare cu P2'},
+{b:'Sinar',m:'P 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Sinar',m:'P2 4x5',fmt:'4x5',mn:40,mx:450,r:40,d:40,sl:30,sr:50,src:'sn',nt:'cu burduf universal'},
 {b:'Sinar',m:'P2 8x10',fmt:'8x10',mn:50,mx:710,r:null,d:null,sl:null,sr:null,src:'sn'},
 {b:'Sinar',m:'X 4x5',fmt:'4x5',mn:63,mx:null,r:40,d:40,sl:30,sr:50,src:'bh',nt:'minim cu burduf pentru unghi larg (32 mm cu plachetă adâncită)'},
+{b:'Svedovsky',m:'4x5 Field',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Svedovsky',m:'8x10 Field',fmt:'8x10',mn:120,mx:800,r:87,d:47,sl:60,sr:60,src:'wf'},
+{b:'Svedovsky',m:'8x10W',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Tachihara',m:'8x10 Triple',fmt:'8x10',mn:135,mx:840,r:null,d:null,sl:null,sr:null,src:'us'},
 {b:'Tachihara',m:'Fiel Stand 4x5',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'ridicare și coborâre măsurate (broșura dă 70 mm în total); fără deplasare laterală în față'},
 {b:'Toyo',m:'45A',fmt:'4x5',mn:null,mx:330,r:null,d:null,sl:null,sr:null,src:'us',nt:'432 mm cu spatele de extensie'},
+{b:'Toyo',m:'45AII / 45AII L',fmt:'4x5',mn:null,mx:324,r:20,d:23,sl:7,sr:7,src:'tc',nt:'43 mm cu plachetă pentru unghi larg; 424 mm cu tub de extensie; 45AII L coboară 25 mm'},
 {b:'Toyo',m:'45AX',fmt:'4x5',mn:70,mx:321,r:20.5,d:23.5,sl:7,sr:7,src:'bh',nt:'45 mm cu plachetă adâncită; baza se deplasează ±40 mm; 421 mm cu spate de extensie'},
-{b:'Toyo',m:'45C',fmt:'4x5',mn:null,mx:449,r:120,d:null,sl:null,sr:null,src:'ty',nt:'deplasare laterală: 90 mm în total; obiective de până la 360 mm cu burduful standard'},
+{b:'Toyo',m:'45C',fmt:'4x5',mn:null,mx:449,r:120,d:null,sl:45,sr:45,src:'tc',nt:'42 mm cu plachetă pentru unghi larg; obiective de până la 360 mm cu burduful standard'},
 {b:'Toyo',m:'45CF',fmt:'4x5',mn:80.3,mx:356.7,r:28.5,d:20.5,sl:28.5,sr:28.5,src:'bh'},
 {b:'Toyo',m:'45CX',fmt:'4x5',mn:80,mx:435,r:80,d:null,sl:30,sr:30,src:'bh',nt:'67,5 mm cu plachetă adâncită; spate: deplasare laterală ±45 mm'},
+{b:'Toyo',m:'45D',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45E',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45F',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'45G',fmt:'4x5',mn:null,mx:485,r:145,d:null,sl:35,sr:35,src:'us',y:[1978],nt:'la fel ca 45GII, în afară de butoane'},
 {b:'Toyo',m:'45GII',fmt:'4x5',mn:110,mx:500,r:145,d:null,sl:35,sr:35,src:'bh',nt:'85 mm cu burduf pentru unghi larg; 50 mm dacă adaugi plachetă adâncită'},
 {b:'Toyo',m:'45GX',fmt:'4x5',mn:95,mx:485,r:145,d:null,sl:35,sr:35,src:'bh',nt:'minim cu burduf pentru unghi larg; 55 mm cu plachetă adâncită'},
+{b:'Toyo',m:'810G',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Toyo',m:'810GII',fmt:'8x10',mn:85,mx:500,r:85,d:60,sl:35,sr:35,src:'bh',nt:'45 mm cu plachetă adâncită; spate: ridicare 170 mm și deplasare laterală ±60 mm'},
 {b:'Toyo',m:'810M',fmt:'8x10',mn:null,mx:660,r:null,d:null,sl:null,sr:null,src:'us',nt:'circa 800 mm întorcând standardul din față'},
-{b:'Toyo',m:'810MII',fmt:'8x10',mn:null,mx:700,r:90,d:null,sl:null,sr:null,src:'tn',nt:'820 mm întorcând standardul din față; deplasare laterală: 80 mm (nu se precizează dacă e în total)'},
-{b:'Toyo',m:'VX125',fmt:'4x5',mn:58,mx:300,r:null,d:null,sl:null,sr:null,src:'us',nt:'cu burduful universal'},
+{b:'Toyo',m:'810MII',fmt:'8x10',mn:null,mx:822,r:44,d:46,sl:40,sr:40,src:'tc',nt:'48 mm cu plachetă pentru unghi larg; maximul cu standardul din față întors'},
+{b:'Toyo',m:'Robos 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'toate mișcările cu angrenaj; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Toyo',m:'VX125',fmt:'4x5',mn:null,mx:327,r:70,d:null,sl:30,sr:40,src:'tc',nt:'maxim cu tub de extensie; 27 mm cu burduf pentru unghi larg'},
+{b:'Toyo',m:'VX125B',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'variantă a VX125; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Wisner',m:'Pocket Expedition 4x5',fmt:'4x5',mn:null,mx:480,r:null,d:null,sl:null,sr:null,src:'us',nt:'maxim cu basculări și ridicare'},
 {b:'Wisner',m:'Technical Field 4x5',fmt:'4x5',mn:null,mx:584,r:null,d:null,sl:null,sr:null,src:'bh',nt:'pentru unghiuri largi scurte e nevoie de burduf sac'},
 {b:'Wisner',m:'Technical Field 8x10',fmt:'8x10',mn:null,mx:800,r:null,d:null,sl:null,sr:null,src:'cw',nt:'peste 800 mm cu cele patru baze'},
-{b:'Wista',m:'45RF',fmt:'4x5',mn:51,mx:300,r:56,d:null,sl:40,sr:40,src:'bh',nt:'coborâre: circa 50 mm înclinând baza; mai mult burduf cu șine și burduf lung opționale'},
+{b:'Wista',m:'45D',fmt:'4x5',mn:null,mx:null,r:36,d:29,sl:null,sr:null,src:'tn'},
+{b:'Wista',m:'45DX',fmt:'4x5',mn:51,mx:305,r:36,d:29,sl:16,sr:16,src:'bh',nt:'deplasarea laterală e pe spate; obiective de la 90 la 360 mm'},
+{b:'Wista',m:'45DXII',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45DXIII',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45N',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
+{b:'Wista',m:'45RF',fmt:'4x5',mn:66,mx:300,r:56,d:null,sl:40,sr:40,src:'man',nt:'cu telemetru; 600 mm cu șine și burduf de extensie'},
 {b:'Wista',m:'45SP',fmt:'4x5',mn:51,mx:300,r:56,d:null,sl:40,sr:40,src:'bh',nt:'coborâre: circa 50 mm înclinând baza; mai mult burduf cu șine și burduf lung opționale'},
+{b:'Wista',m:'45SW',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'burduf interschimbabil și deplasare laterală pe spate; încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Wista',m:'45VX',fmt:'4x5',mn:51,mx:300,r:40,d:null,sl:null,sr:null,src:'cw',nt:'burduf ca la 45SP'},
+{b:'Wista',m:'Field 810 / 810DX',fmt:'8x10',mn:null,mx:null,r:88,d:null,sl:0,sr:0,src:'bh',nt:'fără deplasare laterală'},
+{b:'Wista',m:'M450',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'încă fără date tehnice fiabile: măsoară-ți camera și corectează-le'},
 {b:'Zone VI',m:'Classic 4x5',fmt:'4x5',mn:null,mx:457,r:null,d:null,sl:null,sr:null,src:'tn',nt:'obiective de până la 360 mm'}
 ];
-const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1};
+const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
 const APPV='1.5';
@@ -1289,7 +1389,8 @@ const VNOTE='✓ Verificat: date ale producătorului (catalog, manual, site sau 
 function eqVer(x){return x.src==='u'||x.mod?['u','Datele tale']:CAT_OK[x.src]?['ok','✓ Verificat']:['rev','⚠ Revizuiește datele']}
 function eqVb(x){const v=eqVer(x);return `<span class="vb ${v[0]}">${esc(v[1])}</span>`}
 const CDB=RAW_C.map(c=>Object.assign({id:eqSlug(c.b+' '+c.m)},c));
-const FMTN={'4x5':'4×5','5x7':'5×7','8x10':'8×10',otro:'Altul'};
+const FMTN={'4x5':'4×5','5x7':'5×7','8x10':'8×10','9x12':'9×12 cm','13x18':'13×18 cm','18x24':'18×24 cm',otro:'Altul'};
+function eqY(y){if(y==null||y==='')return '';if(typeof y==='string')return y;const a=(y[2]?'≈':'')+y[0];return y.length<2?a:y[1]===0?'din '+a:y[1]==null?a+'–?':y[1]===y[0]?a:a+'–'+y[1]}
 function eqNorm(v){v=v||{};const ses=Object.assign({c:null,l:[],lid:null},v.ses||{});if(!Array.isArray(ses.l))ses.l=[];
   return {v:1,c:Array.isArray(v.c)?v.c.filter(x=>x&&x.id):[],l:Array.isArray(v.l)?v.l.filter(x=>x&&x.id):[],fx:Array.isArray(v.fx)?v.fx:[],mt:v.mt&&typeof v.mt==='object'?v.mt:{},ses}}
 function eqLoad(){
@@ -1306,7 +1407,7 @@ const eqLn=l=>((l.b?l.b+' ':'')+(l.s||'')).trim()||'Obiectiv propriu';
 const eqCn=c=>((c.b?c.b+' ':'')+(c.m||'')).trim()||'Cameră proprie';
 const eqN=v=>fmtN(+v,1);
 function eqLSub(l,nof){return [l.f&&!nof?eqN(l.f)+' mm':'',l.ap?'f/'+eqN(l.ap):'',l.ic?'Ø '+eqN(l.ic)+' mm':'',l.ffd&&Math.abs(l.ffd-l.f)>0.5?'flanșă '+eqN(l.ffd)+' mm':''].filter(Boolean).join(' · ')}
-function eqCSub(c){return [FMTN[c.fmt]||c.fmt||'',(c.mn||c.mx)?'burduf '+(c.mn?eqN(c.mn):'?')+'–'+(c.mx?eqN(c.mx):'?')+' mm':''].filter(Boolean).join(' · ')}
+function eqCSub(c){return [eqY(c.y),FMTN[c.fmt]||c.fmt||'',(c.mn||c.mx)?'burduf '+(c.mn?eqN(c.mn):'?')+'–'+(c.mx?eqN(c.mx):'?')+' mm':''].filter(Boolean).join(' · ')}
 const eqHas=k=>EQ.fx.includes(k);
 /* cámara de hoy: el formato de Placa pasa a ser el suyo */
 function eqSetCam(id){EQ.ses.c=id;const c=eqCam();if(c&&FMTN[c.fmt]&&c.fmt!=='otro'){S.fmt=c.fmt;save()}}
@@ -2728,14 +2829,14 @@ $('eqPX').onclick=()=>{$('eqP').hidden=true};
 
 /* ---------- ficha a mano ---------- */
 const EQFL=[['b','Marcă','text'],['s','Serie sau model','text'],['f','Focală (mm)','n'],['ap','Deschidere maximă (f/)','n'],['ic','Cerc de imagine Ø la f/22 (mm)','n'],['ffd','Distanță de flanșă la infinit (mm)','n']];
-const EQFC=[['b','Marcă','text'],['m','Model','text'],['fmt','Format','fmt'],['mn','Burduf minim (mm)','n'],['mx','Burduf maxim (mm)','n'],['r','Ridicare față (mm)','n'],['d','Coborâre față (mm)','n'],['sl','Deplasare laterală la stânga (mm)','n'],['sr','Deplasare laterală la dreapta (mm)','n']];
+const EQFC=[['b','Marcă','text'],['m','Model','text'],['y','Ani de fabricație','text'],['fmt','Format','fmt'],['mn','Burduf minim (mm)','n'],['mx','Burduf maxim (mm)','n'],['r','Ridicare față (mm)','n'],['d','Coborâre față (mm)','n'],['sl','Deplasare laterală la stânga (mm)','n'],['sr','Deplasare laterală la dreapta (mm)','n']];
 let eqFK=null;
 function eqForm(k,id){
   const it=id?(k==='c'?eqC(id):eqL(id)):null;eqFK={k,id};const F=k==='c'?EQFC:EQFL;
   $('eqFT').textContent=k==='c'?(it?'Editează camera':'Adaugă o cameră'):(it?'Editează obiectivul':'Adaugă un obiectiv');
   let h=k==='l'?`<p class="eqnote">Distanța de flanșă este distanța de la placheta obiectivului la film, cu focalizarea la infinit. La obiectivele normale coincide cu focala; la teleobiective este mai mică.</p>`:`<p class="eqnote">Burduful se măsoară de la placheta obiectivului la film.</p>`;
   if(it){const fu=it.src&&it.src!=='u'&&CAT_SRC[it.src]?'Sursă: '+CAT_SRC[it.src]:'';h+=`<p class="eqnote">${eqVb(it)}${fu?' '+esc(fu):''}</p>`}
-  h+=`<div class="eqfg">`+F.map(([f,n,t])=>{const v=it&&it[f]!=null?it[f]:'';
+  h+=`<div class="eqfg">`+F.map(([f,n,t])=>{const v=it&&it[f]!=null?(f==='y'?eqY(it[f]):it[f]):'';
     if(t==='fmt')return `<label class="fld"><span>${esc(n)}</span><span class="sel"><select id="eqf_${f}">${Object.keys(FMTN).map(x=>`<option value="${x}"${(v||'4x5')===x?' selected':''}>${FMTN[x]}</option>`).join('')}</select></span></label>`;
     return `<label class="fld"><span>${esc(n)}</span><input class="in${t==='n'?' num':''}" id="eqf_${f}" ${t==='n'?'inputmode="decimal"':''} value="${esc(t==='n'&&v!==''?fmtN(+v,2):String(v))}"></label>`}).join('')+`</div>`;
   h+=`<p class="eqnote" id="eqFM" role="alert"></p><div class="eqfoot"><button type="button" id="eqFC">Renunță</button><button type="button" class="pri" id="eqFS">Salvează</button></div>`;
@@ -2750,7 +2851,7 @@ function eqFormSave(){
   if(k==='l'&&!(o.f>0)){$('eqFM').textContent='Lipsește focala.';return}
   if(k==='c'&&o.mn&&o.mx&&o.mx<=o.mn){$('eqFM').textContent='Burduful maxim trebuie să fie mai mare decât cel minim.';return}
   const list=k==='c'?EQ.c:EQ.l,old=id?list.find(x=>x.id===id):null;
-  if(old){const ch=F.some(([f])=>(old[f]??null)!==(o[f]??null));Object.assign(old,o);if(ch&&old.src!=='u')old.mod=true}
+  if(old){if((eqY(old.y)||'')===(o.y||''))delete o.y;const ch=F.some(([f])=>f in o&&(old[f]??null)!==(o[f]??null));Object.assign(old,o);if(ch&&old.src!=='u')old.mod=true}
   else{const nid='u'+Date.now().toString(36);list.push(Object.assign({id:nid,src:'u'},o));if(k==='c'){if(!EQ.ses.c)eqSetCam(nid)}else EQ.ses.l.push(nid)}
   eqSave();$('eqF').hidden=true;eqRender();
 }
