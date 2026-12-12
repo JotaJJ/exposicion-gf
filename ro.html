@@ -2938,7 +2938,7 @@ function eqForm(k,id){
   const it=id?(k==='c'?eqC(id):eqL(id)):null;eqFK={k,id};const F=k==='c'?EQFC:EQFL;
   $('eqFT').textContent=k==='c'?(it?'Editează camera':'Adaugă o cameră'):(it?'Editează obiectivul':'Adaugă un obiectiv');
   let h=k==='l'?`<p class="eqnote">Distanța de flanșă este distanța de la placheta obiectivului la film, cu focalizarea la infinit. La obiectivele normale coincide cu focala; la teleobiective este mai mică.</p>`:`<p class="eqnote">Burduful se măsoară de la placheta obiectivului la film.</p>`;
-  if(it){const fu=it.src&&it.src!=='u'&&CAT_SRC[it.src]?'Sursă: '+CAT_SRC[it.src]:'';h+=`<p class="eqnote">${eqVb(it)}${fu?' '+esc(fu):''}</p>`}
+  if(it){const fu=eqVer(it)[0]==='ok'&&CAT_SRC[it.src]?'Sursă: '+CAT_SRC[it.src]:'';h+=`<p class="eqnote">${eqVb(it)}${fu?' '+esc(fu):''}</p>`}
   h+=`<div class="eqfg">`+F.map(([f,n,t])=>{const v=it&&it[f]!=null?(f==='y'?eqY(it[f]):it[f]):'';
     if(t==='fmt')return `<label class="fld"><span>${esc(n)}</span><span class="sel"><select id="eqf_${f}">${Object.keys(FMTN).map(x=>`<option value="${x}"${(v||'4x5')===x?' selected':''}>${FMTN[x]}</option>`).join('')}</select></span></label>`;
     return `<label class="fld"><span>${esc(n)}</span><input class="in${t==='n'?' num':''}" id="eqf_${f}" ${t==='n'?'inputmode="decimal"':''} value="${esc(t==='n'&&v!==''?fmtN(+v,2):String(v))}"></label>`}).join('')+`</div>`;
