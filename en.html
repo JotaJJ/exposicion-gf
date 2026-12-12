@@ -3,10 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e0d0c">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Large format exposure</title>
 <meta name="claude:search" content="Exposure calculator for large format sheet film cameras: choose the film, meter by zones and add bellows, filters and reciprocity, with a timer, development and a holder notebook. Dark screens with analogue dials, in five steps. Similar to a light meter app or a development times chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1093,7 +1089,7 @@ const SH=[[1,'1 s'],[1/2,'1/2'],[1/4,'1/4'],[1/8,'1/8'],[1/15,'1/15'],[1/30,'1/3
 /*CAT>*/
 /* Catálogo de objetivos y cámaras de gran formato (compartido con el visor).
    Objetivos: [marca, serie, focal, abertura, círculo de imagen Ø (mm), registro a infinito (mm), fuente] */
-const CAT_SRC={s:'Schneider-Kreuznach large-format lens catalogue',n:'Nikkor large-format lens brochure (Nikon)',r:'Rodenstock catalogue (via ALPA); circle at the recommended working aperture',f:'Fujinon lens table from Sub Club',g:'graflex.net table (1976–1991 catalogues)',bh:'B&H listing',kd:'Kudos Cameras listing',lx:'Linhof website',ad:'Adorama listing',dl:'Dealer listings (Ffordes, Badger Graphic)',sn:'Sinar system catalogue',pp:'Intrepid announcement (Dec 2026)',vc:'Announcement of the 2019 Intrepid models (View Camera Australia)',ks:'Specs from the Intrepid Kickstarter campaign (The Phoblographer, 2017)',man:'Original manufacturer manual or brochure',tn:'Shop listings (Blue Moon Camera, Kamerastore, KEH, Surplus Camera Gear, Amazon)',gs:'Crowd-sourced 4x5 camera comparison table (Google Sheets)',cw:'Camera-wiki.org',kr:'Measurements by Ken Rockwell',us:'User reviews and measurements (largeformatphotography.info, Photrio, photo.net); approximate',rv:'Magazine reviews (ePHOTOzine, Shutterbug)',eb:'Ebony catalogue',ty:'Toyo-View website',sd:'No reliable technical data yet',wf:'Manufacturer website',tc:'Toyo-View catalogue (Pacific Rim Camera)',dv:'New-equipment dealer listings (Freestyle, NT Photoworks)',u:'Your data'};
+const CAT_SRC={s:'Schneider-Kreuznach large-format lens catalogue',n:'Nikkor large-format lens brochure (Nikon)',r:'Rodenstock catalogue (via ALPA); circle at the recommended working aperture',f:'Fujinon lens table from Sub Club',g:'graflex.net table (1976–1991 catalogues)',bh:'B&H listing',kd:'Kudos Cameras listing',lx:'Linhof website',ad:'Adorama listing',dl:'Dealer listings (Ffordes, Badger Graphic)',sn:'Sinar system catalogue',pp:'Intrepid announcement (Dec 2026)',vc:'Announcement of the 2019 Intrepid models (View Camera Australia)',ks:'Specs from the Intrepid Kickstarter campaign (The Phoblographer, 2017)',man:'Original manufacturer manual or brochure',tn:'Shop listings (Blue Moon Camera, Kamerastore, KEH, Surplus Camera Gear, Amazon)',gs:'Crowd-sourced 4x5 camera comparison table (Google Sheets)',cw:'Camera-wiki.org',kr:'Measurements by Ken Rockwell',us:'User reviews and measurements (largeformatphotography.info, Photrio, photo.net); approximate',rv:'Magazine reviews (ePHOTOzine, Shutterbug)',eb:'Ebony catalogue',ty:'Toyo-View website',sd:'No reliable technical data yet',wf:'Manufacturer website',tc:'Toyo-View catalogue (Pacific Rim Camera)',dv:'New-equipment dealer listings (Freestyle, NT Photoworks)',ph:'Collector history references (graflex.org, piercevaubel.com, Wikipedia)',u:'Your data'};
 const RAW_L=[
 ['Schneider','Super-Angulon XL',38,5.6,139,52.1,'s'],['Schneider','Super-Angulon XL',47,5.6,166,59.1,'s'],['Schneider','Super-Angulon XL',58,5.6,166,70,'s'],['Schneider','Super-Angulon XL',72,5.6,229,82.2,'s'],['Schneider','Super-Angulon XL',90,5.6,259,103.5,'s'],
 ['Schneider','Super-Symmar XL',80,4.5,211,84.7,'s'],['Schneider','Super-Symmar XL',110,5.6,288,117.2,'s'],['Schneider','Super-Symmar XL',150,5.6,386,157.9,'s'],['Schneider','Super-Symmar XL',210,5.6,500,216.3,'s'],
@@ -1123,6 +1119,8 @@ const RAW_L=[
 ];
 /* Cámaras: fuelle mín./máx. (mm) y descentramientos del cuerpo delantero (mm) */
 const RAW_C=[
+{b:'Agfa Ansco',m:'Commercial View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Agfa Ansco',m:'Universal View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Arca-Swiss',m:'A / B / C (Oschwald)',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'early Alfred Oschwald models; no reliable technical data yet: measure your camera and correct them'},
 {b:'Arca-Swiss',m:'Discovery 4x5',fmt:'4x5',mn:75,mx:300,r:null,d:null,sl:null,sr:null,src:'bh',nt:'minimum with a recessed board; rise and fall: 100 mm in total'},
 {b:'Arca-Swiss',m:'F-Classic 4x5',fmt:'4x5',mn:65,mx:380,r:100,d:0,sl:50,sr:50,src:'bh',nt:'minimum with a 13 mm recessed board; maximum with a 40 cm rail'},
@@ -1140,6 +1138,12 @@ const RAW_C=[
 {b:'Argentum',m:'Explorator 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Bender',m:'4x5',fmt:'4x5',mn:null,mx:559,r:null,d:null,sl:null,sr:null,src:'us',nt:'wooden monorail camera kit to assemble; 28 cm rail'},
 {b:'Bender',m:'8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'wooden kit to assemble; no reliable technical data yet: measure your camera and correct them'},
+{b:'Burke & James',m:'Commercial View 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Burke & James',m:'Commercial View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Burke & James',m:'Grover 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Burke & James',m:'Grover 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Burke & James',m:'Orbit 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'1960s monorail camera; no reliable technical data yet: measure your camera and correct them'},
+{b:'Burke & James',m:'Watson Press 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'press camera; no reliable technical data yet: measure your camera and correct them'},
 {b:'Busch',m:'Pressman D',fmt:'4x5',mn:null,mx:null,r:51,d:null,sl:null,sr:null,src:'us',y:[1952],nt:'press camera; approximate rise; no rear movements'},
 {b:'Calumet',m:'45N',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Calumet',m:'45NX / Cambo SC',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'same camera as the Cambo SC under another name; no reliable technical data yet: measure your camera and correct them'},
@@ -1163,6 +1167,7 @@ const RAW_C=[
 {b:'Canham',m:'DLC45 / DLC2',fmt:'4x5',mn:53,mx:520,r:63,d:25,sl:9.5,sr:9.5,src:'gs'},
 {b:'Canham',m:'JMC810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'metal 8x10; rise and fall: 135 mm in total'},
 {b:'Canham',m:'KBC 4x5/5x7',fmt:'4x5',mn:76,mx:711,r:28.6,d:50.8,sl:22,sr:22,src:'gs',nt:'also with a 5x7 back; the shift is on the rear standard'},
+{b:'Century (Folmer & Schwing)',m:'Century View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Chamonix',m:'45F-1',fmt:'4x5',mn:null,mx:null,r:70,d:41,sl:40,sr:40,src:'tn',y:[2013,2017],nt:'replaced by the 45F-2'},
 {b:'Chamonix',m:'45F-2',fmt:'4x5',mn:null,mx:380,r:45,d:25,sl:32,sr:32,src:'kd',y:[2017]},
 {b:'Chamonix',m:'45H-1',fmt:'4x5',mn:60,mx:350,r:70,d:41,sl:40,sr:40,src:'gs',nt:'rear: 40 mm rise and 50 mm shift'},
@@ -1214,14 +1219,21 @@ const RAW_C=[
 {b:'Gibellini',m:'GP45',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Gibellini',m:'GP810',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Gibellini',m:'Proxima 45',fmt:'4x5',mn:50,mx:340,r:55,d:35,sl:null,sr:null,src:'dv',nt:'with bag bellows: 0 to 400 mm'},
+{b:'Gilles-Faller',m:'Chambre de voyage',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'old wooden field camera; each one is different: measure yours'},
 {b:'Gowland',m:'Aerial 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Gowland',m:'Gowlandflex 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Gowland',m:'Gowlandflex 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Gowland',m:'Pocket View 4x5',fmt:'4x5',mn:null,mx:318,r:null,d:null,sl:null,sr:null,src:'us'},
 {b:'Gowland',m:'Pocket View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Graflex',m:'Anniversary Speed Graphic',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1940,1947],nt:'the bed drops below horizontal; no reliable technical data yet: measure your camera and correct them'},
 {b:'Graflex',m:'Crown Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',y:[1947,1973],nt:'press camera; rise: a little over 30 mm; fall is achieved by dropping the bed'},
+{b:'Graflex',m:'Graphic View I',fmt:'4x5',mn:null,mx:305,r:null,d:null,sl:null,sr:null,src:'ph',y:[1941,1949],nt:'monorail camera'},
+{b:'Graflex',m:'Graphic View II',fmt:'4x5',mn:null,mx:381,r:null,d:null,sl:null,sr:null,src:'ph',y:[1949],nt:'monorail camera'},
+{b:'Graflex',m:'Pre-Anniversary Speed Graphic',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'before 1940; no reliable technical data yet: measure your camera and correct them'},
+{b:'Graflex',m:'RB Super D / Series D',fmt:'4x5',mn:null,mx:305,r:null,d:null,sl:null,sr:null,src:'us',nt:'single-lens reflex; the Super D was made from 1948 to 1958'},
 {b:'Graflex',m:'Speed Graphic 4x5 (Pacemaker)',fmt:'4x5',mn:null,mx:317,r:null,d:null,sl:8,sr:8,src:'us',y:[1947,1973],nt:'like the Crown Graphic, with a focal-plane shutter'},
 {b:'Graflex',m:'Super Graphic / Super Speed Graphic',fmt:'4x5',mn:70,mx:308,r:29,d:null,sl:13,sr:13,src:'rv',y:[1958,1973],nt:'the bed drops 15°'},
+{b:'Hermagis',m:'Chambre de voyage',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'old wooden field camera; each one is different: measure yours'},
 {b:'Horseman',m:'450',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'monorail series before the L (450 EX, EMB, EMII); no reliable technical data yet: measure your camera and correct them'},
 {b:'Horseman',m:'45FA',fmt:'4x5',mn:null,mx:272,r:28,d:null,sl:30,sr:30,src:'man',nt:'maximum with the back pulled out 27 mm'},
 {b:'Horseman',m:'45HD',fmt:'4x5',mn:null,mx:249,r:null,d:null,sl:null,sr:null,src:'rv'},
@@ -1245,10 +1257,17 @@ const RAW_C=[
 {b:'Intrepid',m:'8x10 Black Edition',fmt:'8x10',mn:100,mx:510,r:70,d:60,sl:30,sr:30,src:'bh'},
 {b:'Intrepid',m:'8x10 Mk1 (2017)',fmt:'8x10',mn:40,mx:600,r:70,d:65,sl:55,sr:55,src:'ks',nt:'first version (Kickstarter)'},
 {b:'Intrepid',m:'8x10 Mk2 (2019)',fmt:'8x10',mn:60,mx:560,r:70,d:60,sl:60,sr:60,src:'vc',nt:'140 mm Sinar-compatible lens board'},
-{b:'Kodak',m:'Commercial View 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',y:[1937,1945],nt:'magnesium body'},
+{b:'J. Lancaster',m:'Instantograph / Field',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'old wooden field camera; each one is different: measure yours'},
+{b:'Kodak',m:'Century Universal 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Kodak',m:'Commercial View 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',y:[1937,1945],nt:'magnesium body; also called the Eastman All-Metal Commercial'},
 {b:'Kodak',m:'Eastman 2D 8x10',fmt:'8x10',mn:null,mx:750,r:102,d:13,sl:null,sr:null,src:'us',nt:'maximum with the extension rail'},
+{b:'Kodak',m:'Eastman All-Metal Commercial 8x10',fmt:'8x10',mn:76,mx:584,r:null,d:null,sl:null,sr:null,src:'tn',y:[1937,1945],nt:'same camera as the Kodak Commercial View 8x10'},
+{b:'Kodak',m:'Eastman View No. 2',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Kodak',m:'Master View 4x5',fmt:'4x5',mn:null,mx:381,r:76,d:25,sl:null,sr:null,src:'man',nt:'48 cm rail'},
 {b:'Kodak',m:'Master View 8x10',fmt:'8x10',mn:51,mx:711,r:102,d:57,sl:57,sr:57,src:'tn',nt:'up to 914 mm with a replacement bellows; ±13 mm fine adjustment on the rise'},
+{b:'Korona (Gundlach)',m:'Commercial 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Korona (Gundlach)',m:'View 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1909,null,1],nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Korona (Gundlach)',m:'View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1909,null,1],nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Linhof',m:'Kardan Bi 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Linhof',m:'Kardan Bi 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Linhof',m:'Kardan Color 45S',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'rv',nt:'budget model from the early 1960s; lenses shorter than 135 mm need a bag bellows'},
@@ -1265,6 +1284,14 @@ const RAW_C=[
 {b:'Linhof',m:'Technikardan 45S',fmt:'4x5',mn:70,mx:485,r:50,d:20,sl:55,sr:20,src:'ad',nt:'minimum with wide-angle bellows'},
 {b:'Lotus',m:'View Rapid Field 4x5',fmt:'4x5',mn:null,mx:610,r:null,d:null,sl:null,sr:null,src:'us'},
 {b:'Lotus',m:'View Rapid Field 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'rise and fall: 126 mm in total'},
+{b:'Mackenstein',m:'Chambre de voyage',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'old wooden field camera; each one is different: measure yours'},
+{b:'Mentor',m:'Panorama / Studio',fmt:'13x18',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Mentor',m:'Studio',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Meridian',m:'45A',fmt:'4x5',mn:null,mx:350,r:null,d:null,sl:null,sr:null,src:'us',nt:'press camera with triple extension and rear movements'},
+{b:'Meridian',m:'45B',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'late 1940s; about 2,000 made; takes lenses up to 16"'},
+{b:'MPP',m:'Micro Technical Mk VI',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1952],nt:'triple extension; no reliable technical data yet: measure your camera and correct them'},
+{b:'MPP',m:'Micro Technical Mk VII',fmt:'4x5',mn:null,mx:381,r:null,d:null,sl:null,sr:null,src:'us',y:[1956],nt:'380 to 430 mm of bellows depending on the back setting'},
+{b:'MPP',m:'Micro Technical Mk VIII',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1963],nt:'last of the series; no reliable technical data yet: measure your camera and correct them'},
 {b:'Nagaoka',m:'4x5 Field',fmt:'4x5',mn:null,mx:330,r:null,d:null,sl:0,sr:0,src:'rv',nt:'designed in the 1970s; lenses from 65 to 300 mm; no shift'},
 {b:'Nagaoka',m:'8x10 Field',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Osaka',m:'4x5',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'a rebadged Tachihara 4x5'},
@@ -1273,9 +1300,21 @@ const RAW_C=[
 {b:'Phillips',m:'Compact 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'predecessor of the Compact II, no rear extension; no reliable technical data yet: measure your camera and correct them'},
 {b:'Phillips',m:'Compact II 8x10',fmt:'8x10',mn:null,mx:667,r:null,d:null,sl:null,sr:null,src:'us',nt:'rise and fall: 100 mm in total'},
 {b:'Phillips',m:'Explorer 8x10',fmt:'8x10',mn:null,mx:533,r:null,d:null,sl:null,sr:null,src:'us',nt:'horizontal only'},
+{b:'Plaubel',m:'Peco Junior',fmt:'9x12',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Plaubel',m:'Peco Profia 4x5',fmt:'4x5',mn:95,mx:390,r:null,d:null,sl:null,sr:null,src:'tn',nt:'made until 2017'},
+{b:'Plaubel',m:'Peco Profia 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Plaubel',m:'Peco Universal II / III 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1960],nt:'550 mm rail; no reliable technical data yet: measure your camera and correct them'},
+{b:'Plaubel',m:'Peco Universal II / III 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Polaroid',m:'Alpenhause 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'Polaroid 110A/110B converted to 4x5: fixed lens with rangefinder, no viewing bellows or movements'},
+{b:'Polaroid',m:'Byron 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'Polaroid 110A/110B converted to 4x5: fixed lens with rangefinder, no viewing bellows or movements'},
+{b:'Polaroid',m:'Littman 45 Single',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'Polaroid 110A/110B converted to 4x5: fixed lens with rangefinder, no viewing bellows or movements'},
+{b:'Polaroid',m:'Razzle 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'Polaroid 110A/110B converted to 4x5: fixed lens with rangefinder, no viewing bellows or movements'},
 {b:'Rajah',m:'4x5 Field',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Richard Ritter',m:'4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Richard Ritter',m:'8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'carbon-fibre rails; no reliable technical data yet: measure your camera and correct them'},
+{b:'Rittreck',m:'Rittreck View',fmt:'5x7',mn:null,mx:396,r:50,d:35,sl:null,sr:null,src:'us',nt:'usually has a 4x5 back; made by Musashino, which later became Wista'},
+{b:'Rochester Optical',m:'Empire State 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'ph',y:[1893,1913],nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'Seneca',m:'Improved View 8x10',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',y:[1904,1930],nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Shen Hao',m:'FCL810-A',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Shen Hao',m:'HZX45-IIA',fmt:'4x5',mn:50,mx:360,r:37,d:32,sl:null,sr:null,src:'dl',nt:'shift on the rear standard only (±40 mm)'},
 {b:'Shen Hao',m:'HZX810-IIAT',fmt:'8x10',mn:90,mx:800,r:60,d:30,sl:50,sr:50,src:'us',nt:'rear: 80 mm rise'},
@@ -1303,12 +1342,19 @@ const RAW_C=[
 {b:'Sinar',m:'P2 4x5',fmt:'4x5',mn:40,mx:450,r:40,d:40,sl:30,sr:50,src:'sn',nt:'with universal bellows'},
 {b:'Sinar',m:'P2 8x10',fmt:'8x10',mn:50,mx:710,r:null,d:null,sl:null,sr:null,src:'sn'},
 {b:'Sinar',m:'X 4x5',fmt:'4x5',mn:63,mx:null,r:40,d:40,sl:30,sr:50,src:'bh',nt:'minimum with wide-angle bellows (32 mm with a recessed board)'},
+{b:'Smartflex',m:'4x5 SLR',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'modern 4x5 SLR (Kickstarter); no bellows'},
+{b:'Standard Cameras',m:'Standard 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
+{b:'StenopeiKa',m:'264SE',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'pinhole camera: no lens or bellows'},
+{b:'StenopeiKa',m:'Air 4x5',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'pinhole camera: no lens or bellows'},
+{b:'StenopeiKa',m:'Leonardo 8x10 Mk2 / Mk3',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'pinhole camera: no lens or bellows'},
+{b:'StenopeiKa',m:'Michelangelo 4x5 Mk1 / Mk2',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'us',nt:'pinhole camera: no lens or bellows'},
 {b:'Svedovsky',m:'4x5 Field',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Svedovsky',m:'8x10 Field',fmt:'8x10',mn:120,mx:800,r:87,d:47,sl:60,sr:60,src:'wf'},
 {b:'Svedovsky',m:'8x10W',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Tachihara',m:'8x10 Double Extension',fmt:'8x10',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'no reliable technical data yet: measure your camera and correct them'},
 {b:'Tachihara',m:'8x10 Triple',fmt:'8x10',mn:135,mx:840,r:null,d:null,sl:null,sr:null,src:'us'},
 {b:'Tachihara',m:'Fiel Stand 4x5',fmt:'4x5',mn:65,mx:330,r:30,d:30,sl:0,sr:0,src:'kr',nt:'measured rise and fall (the brochure gives 70 mm in total); no front shift'},
+{b:'Thornton-Pickard',m:'Imperial / Royal Ruby',fmt:'18x24',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'old wooden field camera; each one is different: measure yours'},
 {b:'Toho',m:'Shimo FC-45A',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'fixed 300 mm rail (400 mm optional); no reliable technical data yet: measure your camera and correct them'},
 {b:'Toho',m:'Shimo FC-45X',fmt:'4x5',mn:null,mx:null,r:null,d:null,sl:null,sr:null,src:'sd',nt:'split telescopic rail; no reliable technical data yet: measure your camera and correct them'},
 {b:'Toyo',m:'45A',fmt:'4x5',mn:null,mx:330,r:null,d:null,sl:null,sr:null,src:'us',nt:'432 mm with the extension back'},
@@ -2970,7 +3016,5 @@ render();
 
 }
 </script>
-<script>/* App instalable: guarda todo en el móvil para usarla sin conexión */
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 </body>
 </html>
