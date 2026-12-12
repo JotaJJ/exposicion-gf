@@ -2938,7 +2938,7 @@ function eqForm(k,id){
   const it=id?(k==='c'?eqC(id):eqL(id)):null;eqFK={k,id};const F=k==='c'?EQFC:EQFL;
   $('eqFT').textContent=k==='c'?(it?'Edit camera':'Add camera'):(it?'Edit lens':'Add lens');
   let h=k==='l'?`<p class="eqnote">The flange distance runs from the lens board to the film when focused at infinity. On normal lenses it equals the focal length; on telephotos it is shorter.</p>`:`<p class="eqnote">Bellows are measured from the lens board to the film.</p>`;
-  if(it){const fu=eqVer(it)[0]==='ok'&&CAT_SRC[it.src]?'Source: '+CAT_SRC[it.src]:'';h+=`<p class="eqnote">${eqVb(it)}${fu?' '+esc(fu):''}</p>`}
+  if(it)h+=`<p class="eqnote">${eqVb(it)}</p>`
   h+=`<div class="eqfg">`+F.map(([f,n,t])=>{const v=it&&it[f]!=null?(f==='y'?eqY(it[f]):it[f]):'';
     if(t==='fmt')return `<label class="fld"><span>${esc(n)}</span><span class="sel"><select id="eqf_${f}">${Object.keys(FMTN).map(x=>`<option value="${x}"${(v||'4x5')===x?' selected':''}>${FMTN[x]}</option>`).join('')}</select></span></label>`;
     return `<label class="fld"><span>${esc(n)}</span><input class="in${t==='n'?' num':''}" id="eqf_${f}" ${t==='n'?'inputmode="decimal"':''} value="${esc(t==='n'&&v!==''?fmtN(+v,2):String(v))}"></label>`}).join('')+`</div>`;

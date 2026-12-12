@@ -1036,7 +1036,7 @@ function openForm(kind,id,back){
     if(t==='fmt')return '<label>'+lab+'<select id="fm_'+k+'">'+['4x5','5x7','8x10','9x12','13x18','18x24'].map(x=>'<option value="'+x+'"'+((v||'4x5')===x?' selected':'')+'>'+FMT[x].n+'</option>').join('')+'</select></label>';
     return '<label>'+lab+'<input type="'+(t==='number'?'text':'text')+'"'+(t==='number'?' inputmode="decimal"':'')+' id="fm_'+k+'" value="'+esc(v)+'"></label>'}).join('')+'</div>';
   if(it&&it.nt)h+='<p class="info">Nota: '+esc(it.nt)+'</p>';
-  if(it)h+='<p class="info">'+vb(it)+(it.src&&it.src!=='u'&&!it.mod&&CAT_OK[it.src]&&SRC[it.src]?' Fuente: '+esc(SRC[it.src])+'.':'')+'</p>';
+  if(it)h+='<p class="info">'+vb(it)+'</p>';
   h+='<p class="msg" id="fmsg"></p><div class="foot">'+(it?'<button class="big" data-a="fdel">Quitar de mi equipo</button>':'')+'<button class="big" data-a="fx">Cancelar</button><button class="big pri" data-a="fok">Guardar</button></div>';
   $('#frmb').innerHTML=h;openSheet('frm');
 }
