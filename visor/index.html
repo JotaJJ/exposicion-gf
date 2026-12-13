@@ -108,6 +108,9 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .mv{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .mv b{font-family:'Barlow Condensed',sans-serif;font-size:18px;min-width:4.2em;text-align:right;white-space:nowrap}
 .mv small{display:block;color:var(--mute);font-size:12px}
+.calst{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--pan2);border:1px solid var(--line)}.calst b{font-size:16px}.calst.ok b{color:#a9dca6}.calst.no b{color:#ffc874}.calst span{font-size:14px;color:var(--mute)}.calst .row{margin-top:4px}
+.mcard{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--pan2);color:inherit;font:inherit;cursor:pointer}.mcard svg{flex:none;width:30px;height:30px;margin-top:2px;color:var(--acc)}.mcard div{display:grid;gap:2px}.mcard b{font-size:16px}.mcard em{font-style:normal;font-size:12.5px;color:var(--acc)}.mcard span{font-size:13.5px;color:var(--mute)}
+.steps{margin:4px 0 10px 1.3em;padding:0;font-size:14.5px}.steps li{margin:5px 0}.calres{font-size:14.5px;margin:10px 0 0;color:#a9dca6;min-height:1em}
 .det{background:rgba(37,34,31,.9);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
 .det b{font-family:'Barlow Condensed',sans-serif;font-size:17px}
 #body p{margin:6px 0}
@@ -676,7 +679,8 @@ function optics(){
 }
 // Focal de la fuente en píxeles
 const calKey=()=>'cal.'+T.dev+(T.zoom&&Math.abs(T.zoom-1)>.01?'@'+(+T.zoom).toFixed(2):'');
-function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get(calKey(),0)||(store.get('cal.'+T.dev,0)*(T.zoom||1));return k?k*L:26*(T.zoom||1)*D/43.267}
+const L35=43.267*.8; // lado largo de un 4:3 con la diagonal del 35 mm: así dan la focal equivalente los móviles
+function Fpx(){const s=T.src;if(!s)return 1;const L=Math.max(s.w,s.h),D=Math.hypot(s.w,s.h);if(s.kind==='photo')return (T.pf35||s.f35||store.get('pf35',26))*D/43.267;const k=store.get(calKey(),0)||(store.get('cal.'+T.dev,0)*(T.zoom||1));return k?k*L:26*(T.zoom||1)*L/L35}
 function calibrated(){const s=T.src;if(!s)return true;return s.kind==='photo'?!!(T.pf35||s.f35||store.get('pf35',0)):!!(store.get(calKey(),0)||store.get('cal.'+T.dev,0))}
 const angL=F=>{const s=T.src;return 2*Math.atan(Math.max(s.w,s.h)/2/F)*180/Math.PI};
 // Eje del objetivo en la imagen del móvil: el centro, desplazado por el paralaje a la distancia de enfoque
@@ -825,8 +829,10 @@ window.addEventListener('devicemotion',e=>{
 function calOverlay(x){
   const s=T.src,ls=T.cal==='gyro'?[[.1,'A'],[.9,'B']]:T.cal==='measure'?[[T.mA,'A'],[T.mB,'B']]:[];
   x.font='600 16px "Barlow Condensed",sans-serif';
-  for(const [f,l] of ls){const a=P(s.w*f,0),b=P(s.w*f,s.h);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;x.stroke();x.strokeStyle='#ff5b3a';x.lineWidth=2;x.stroke();x.fillStyle='#ff5b3a';x.fillText(l,a[0]+6,Math.max(a[1],0)+22)}
-  if(T.cal==='measure'){const a=P(s.w*T.mA,s.h/2),b=P(s.w*T.mB,s.h/2);x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}
+  for(const [f,l] of ls){const a=P(s.w*f,0),b=P(s.w*f,s.h);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=5;x.stroke();x.strokeStyle='#ff5b3a';x.lineWidth=2.5;x.stroke();
+    if(T.cal==='measure'){const m=P(s.w*f,s.h/2),yy=Math.min(Math.max(m[1],40),V.H-40);x.beginPath();x.arc(m[0],yy,17,0,7);x.fillStyle='#ff5b3a';x.fill();x.lineWidth=2;x.strokeStyle='rgba(0,0,0,.55)';x.stroke();x.fillStyle='#1d0a05';x.beginPath();x.moveTo(m[0]-11,yy);x.lineTo(m[0]-4,yy-6);x.lineTo(m[0]-4,yy+6);x.closePath();x.moveTo(m[0]+11,yy);x.lineTo(m[0]+4,yy-6);x.lineTo(m[0]+4,yy+6);x.closePath();x.fill()}
+    else{x.fillStyle='#ff5b3a';x.fillText(l,a[0]+6,Math.max(a[1],0)+22)}}
+  if(T.cal==='measure'){const a=P(s.w*T.mA,s.h/2),b=P(s.w*T.mB,s.h/2);a[1]=b[1]=Math.min(Math.max(a[1],40),V.H-40);x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}
 }
 
 /* ---------- textos del visor ---------- */
@@ -842,7 +848,7 @@ function live(o){
   $('#s1').innerHTML='<span class="l1">'+nf(o.f)+' mm'+(L.s?' '+esc(L.s):'')+' · '+esc(fmtName())+(S.vert?' vertical':' horizontal')+'</span><small>≈ '+nf(o.eq)+' mm en 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'° · fuelle '+nf(o.draw)+' mm'+(isFinite(d)?', +'+nf(o.ev,1)+' EV':'')+'</small>';
   const tg=[];
   if(T.cal)tg.push(['Calibrando','bad']);
-  if(T.src&&!calibrated())tg.push(['Móvil sin calibrar','']);
+  if(T.src&&!calibrated()&&!T.cal)tg.push(['Móvil sin calibrar ›','cal']);
   if(o.vig)tg.push(['Viñeteo: el marco sale del círculo de imagen','bad']);
   if(o.out)tg.push(['Más angular de lo que ve tu móvil'+(T.src&&T.src.kind==='live'?' ›':''),'bad out']);
   if(o.near)tg.push(['Demasiado cerca para esta focal','bad']);
@@ -851,7 +857,7 @@ function live(o){
   if(S.zoom)tg.push(['Ampliado','']);
   if(T.frozen)tg.push(['Imagen congelada','']);
   if(T.newVer)tg.unshift(['Versión nueva · Recargar','new']);
-  $('#warn').innerHTML=tg.map(([t,c])=>c==='new'?'<button class="tag bad" data-a="reload">'+t+'</button>':c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
+  $('#warn').innerHTML=tg.map(([t,c])=>c==='new'?'<button class="tag bad" data-a="reload">'+t+'</button>':c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':c==='cal'&&T.src&&T.src.kind==='live'?'<button class="tag" data-a="cal" data-k="menu">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
   const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('#fd',distTxt(d));
   set('#fb',isFinite(d)?'Fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro':'≈ focal')+' '+n1(o.ffd)+' + '+nf(o.dl)+' de extensión) · compensación +'+nf(o.ev,1)+' EV · ampliación '+nf(o.v/o.f-1,2)+'×':'A infinito: fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro del objetivo':'sin dato de registro: se toma la focal')+'), sin compensación.');
@@ -903,27 +909,37 @@ const PANELS={
     const backs=T.devs.filter(isBack),list=backs.length?backs:T.devs,cur=T.devs.find(d=>d.deviceId===T.dev);
     const zv=[];if(T.zcap){if(T.zcap.min<.95)zv.push(Math.round(T.zcap.min*10)/10);if(T.zcap.min<=1&&T.zcap.max>=1)zv.push(1);for(const v of[2,3,5])if(v<=T.zcap.max)zv.push(v)}
     const wideOk=list.length>1||(T.zcap&&T.zcap.min<.95);
-    const feq=Math.round(Fpx()*43.267/Math.hypot(s.w,s.h));
-    return '<div class="lbl">Focal equivalente de esta cámara'+(T.zoom&&Math.abs(T.zoom-1)>.01?' a '+nf(T.zoom,1)+'×':'')+'</div>'
-      +'<div class="inl"><label><input type="number" id="qf" inputmode="decimal" value="'+feq+'"> mm</label><button class="chip on" data-a="qfs">Guardar</button></div>'
-      +'<p class="info">'+(calibrated()?'Calibrada':'Sin calibrar: el visor supone '+feq+' mm')+' · ángulo del lado largo '+ang+'°. Mira la focal en la ficha de tu móvil: la cámara principal suele tener entre 23 y 26 mm.</p>'
-      +'<div class="lbl">Cámaras '+(backs.length?'traseras':'del móvil')+' que deja usar Chrome</div><div class="row">'+list.map((d,i)=>chip(d.deviceId===T.dev,(backs.length?'Trasera ':'Cámara ')+(i+1),'dev',d.deviceId)).join('')+'</div>'
-      +'<p class="info">'+(cur&&cur.label?esc(cur.label)+' · ':'')+s.w+'×'+s.h+' px</p>'
-      +(zv.length>1?'<div class="lbl">Zoom del móvil</div><div class="row">'+zv.map(v=>chip(Math.abs(v-T.zoom)<.05,nf(v,v%1?1:0)+'×'+(v<1?'<small>gran angular</small>':''),'zoom',v)).join('')+'</div>':'')
-      +(wideOk?'<p class="info">Para objetivos muy angulares prueba cada cámara'+(T.zcap&&T.zcap.min<.95?' o el zoom por debajo de 1×':'')+' hasta ver la imagen más abierta, y calíbrala: cada cámara y cada zoom guardan su propia calibración.</p>'
-        :'<p class="info">Este móvil solo deja usar una cámara trasera desde el navegador (el fabricante no da acceso a las demás). Para objetivos muy angulares, haz la foto con la app de cámara a 0,6× y ábrela con «Elegir foto de la galería»: el visor lee su focal y dibuja el marco.</p>')
-      +'<div class="row" style="margin-top:8px">'+chip(0,'Comprobar cámaras','diag')+'</div>'+diagHTML()
-      +'<div class="lbl">Otras formas de calibrar (más exactas)</div><div class="row">'+chip(0,'Girando el móvil','cal','gyro')+chip(0,'Midiendo un objeto','cal','measure')+'</div>'
-      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button></div>'
-      +'<p class="info">Versión '+VER+'</p>';
+    const feq=Math.round(Fpx()*L35/Math.max(s.w,s.h)),ok=calibrated(),zt=T.zoom&&Math.abs(T.zoom-1)>.01?' · zoom '+nf(T.zoom,1)+'×':'';
+    return '<div class="calst '+(ok?'ok':'no')+'"><b>'+(ok?'✓ Móvil calibrado':'⚠ Móvil sin calibrar')+'</b>'
+      +'<span>'+(ok?'Esta cámara'+zt+' equivale a un objetivo de '+feq+' mm en 35 mm.':'El visor supone un '+feq+' mm, así que el marco puede salir más grande o más pequeño de lo real. Calíbralo una vez y queda guardado.')+'</span>'
+      +'<div class="row">'+chip(!ok,ok?'Volver a calibrar':'Calibrar el móvil','cal','menu')+'</div></div>'
+      +'<div class="lbl">Cámara del móvil</div><div class="row">'+list.map((d,i)=>chip(d.deviceId===T.dev,'Cámara '+(i+1),'dev',d.deviceId)).join('')+'</div>'
+      +(zv.length>1?'<div class="lbl">Zoom</div><div class="row">'+zv.map(v=>chip(Math.abs(v-T.zoom)<.05,nf(v,v%1?1:0)+'×'+(v<1?'<small>gran angular</small>':''),'zoom',v)).join('')+'</div>':'')
+      +(wideOk?'<p class="info">Para objetivos muy angulares elige la cámara o el zoom que vea más amplio. Cada cámara y cada zoom se calibran por separado.</p>'
+        :'<p class="info">Desde el navegador este móvil solo deja usar una cámara. Para objetivos muy angulares, haz la foto con la app de cámara en gran angular y ábrela con «Elegir foto de la galería».</p>')
+      +'<div class="row" style="margin-top:10px"><button class="chip" data-a="src">Cambiar fuente</button>'+chip(T.tech,'Detalles técnicos','tech')+'</div>'
+      +(T.tech?'<p class="info">'+(cur&&cur.label?esc(cur.label)+' · ':'')+s.w+'×'+s.h+' px · ángulo del lado largo '+ang+'° · versión '+VER+'</p><div class="row" style="margin-top:8px">'+chip(0,'Comprobar cámaras','diag')+'</div>'+diagHTML():'');
   }
 };
+const CALM=[
+  ['photo','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13.5" r="3.5"/>','Con una foto','Recomendado · 1 minuto','Haz una foto con la app de cámara del móvil y elígela: el visor lee la focal que guarda la foto.'],
+  ['measure','<rect x="4" y="5" width="16" height="12" rx="1"/><path d="M4 20h16M4 18.5v3M20 18.5v3"/>','Con una hoja A4','El más exacto · 2 minutos','Pegas una hoja en la pared, te pones a 1 metro y ajustas dos líneas a sus bordes.'],
+  ['f35','<path d="M5 8h14M5 16h14M10 4 8 20M16 4l-2 16"/>','Escribiendo la focal','Si ya la sabes','La focal equivalente de la cámara del móvil, tal como sale en su ficha técnica.']];
 function calHTML(){
-  const c=T.cal,name={f35:'por focal equivalente',gyro:'girando el móvil',measure:'midiendo un objeto'}[c];let h='';
-  if(c==='f35')h='<p>Busca en la ficha técnica de tu móvil la focal equivalente de esta cámara: suele ser 23–26 mm en la principal y 13–16 mm en el gran angular.</p><div class="inl"><label><input type="number" id="cf" inputmode="decimal" value="26"> mm</label></div>';
-  if(c==='gyro')h='<ol><li>Pon algo lejano (a más de 20 m) sobre la línea A y pulsa «Marcar A».</li><li>Gira sobre ti mismo, sin inclinar el móvil, hasta que eso mismo quede sobre la línea B, y pulsa «Marcar B».</li></ol><div class="row">'+chip(!!T.A,'Marcar A','mark','A')+chip(!!T.B,'Marcar B','mark','B')+'</div><p class="info">'+esc(T.gmsg)+'</p>';
-  if(c==='measure')h='<p>Pon delante algo de ancho conocido (una puerta, una mesa), de frente y en el centro. Arrastra las líneas A y B hasta sus bordes.</p><div class="inl"><label>Ancho <input type="number" id="mw" inputmode="decimal" value="80"> cm</label><label>Distancia <input type="number" id="md" inputmode="decimal" value="3"> m</label></div>';
-  return '<div class="lbl">Calibrar '+name+'</div>'+h+'<p class="info" id="cr">—</p><div class="row" style="margin-top:8px"><button class="chip on" id="csave" data-a="cals" disabled>Guardar</button><button class="chip" data-a="calx">Cancelar</button></div>';
+  const c=T.cal,zz=T.zoom||1,z=nf(zz,zz%1?1:0)+'×';
+  if(c==='menu')return '<p>Para dibujar el marco a su tamaño real, el visor necesita saber cuánto abarca la cámara de tu móvil. Se hace una sola vez por cámara y por zoom.</p>'
+    +CALM.map(([k,ic,t,tag,d])=>'<button class="mcard" data-a="cal" data-k="'+k+'">'+SV(ic)+'<div><b>'+t+'</b><em>'+tag+'</em><span>'+d+'</span></div></button>').join('')
+    +'<div class="row" style="margin-top:12px"><button class="chip" data-a="calx">Cancelar</button></div>';
+  let h='';
+  if(c==='photo')h='<div class="lbl">Con una foto</div><ol class="steps"><li>Abre la app de cámara del móvil, ponla a <b>'+z+'</b> y haz una foto de cualquier cosa.</li><li>Vuelve aquí y elige esa foto.</li></ol>'
+    +'<div class="row"><label class="chip on" for="calph">Elegir la foto</label><input type="file" accept="image/*" id="calph" hidden></div>'
+    +(T.cmsg?'<p class="info">'+esc(T.cmsg)+'</p>':'');
+  if(c==='measure')h='<div class="lbl">Con una hoja A4</div><ol class="steps"><li>Pega una hoja A4 en horizontal en una pared.</li><li>Ponte de frente, con el móvil a 1 metro de la pared.</li><li>Arrastra las líneas rojas hasta los bordes de la hoja. Al tocar, la imagen se congela.</li></ol>'
+    +'<div class="inl"><label>Ancho <input type="number" id="mw" inputmode="decimal" value="'+(T.mw||29.7)+'"> cm</label><label>Distancia <input type="number" id="md" inputmode="decimal" value="'+(T.md||100)+'"> cm</label></div>'
+    +'<p class="info">Con otro objeto u otra distancia, cambia estos números.</p>'
+    +(T.frozen?'<div class="row" style="margin-top:8px">'+chip(0,'Volver al directo','frz')+'</div>':'');
+  if(c==='f35')h='<div class="lbl">Escribiendo la focal</div><p>Busca en la ficha técnica de tu móvil la focal equivalente de la cámara que estás usando'+(T.zoom&&Math.abs(T.zoom-1)>.01?' (a '+z+')':'')+'. La cámara principal suele tener entre 23 y 26 mm; el gran angular, entre 13 y 16 mm.</p><div class="inl"><label>Focal equivalente <input type="number" id="cf" inputmode="decimal" value="26"> mm</label></div>';
+  return h+(c==='photo'?'':'<p class="calres" id="cr"></p>')+'<div class="row" style="margin-top:8px">'+(c==='photo'?'':'<button class="chip on" id="csave" data-a="cals" disabled>Guardar</button>')+'<button class="chip" data-a="cal" data-k="menu">Otro método</button><button class="chip" data-a="calx">Cancelar</button></div>';
 }
 function ui(){
   const open=T.open||!!T.cal;
@@ -1158,14 +1174,14 @@ function onOri(e){
 }
 function oriAvg(){if(!T.ori.length)return null;const s=[0,0,0];for(const v of T.ori){s[0]+=v[0];s[1]+=v[1];s[2]+=v[2]}const m=Math.hypot(s[0],s[1],s[2])||1;return s.map(x=>x/m)}
 function startCal(k){
-  if(!T.src||T.src.kind!=='live')return;if(T.frozen)freeze(false);T.cal=k;T.calF=0;T.A=T.B=null;T.gmsg='';T.ori=[];
+  if(!T.src||T.src.kind!=='live')return;if(T.frozen&&k!=='measure')freeze(false);T.cal=k;T.calF=0;T.cmsg='';T.A=T.B=null;T.gmsg='';T.ori=[];T.open=true;
   if(k==='gyro'){
     const go=()=>{window.addEventListener('deviceorientation',onOri);setTimeout(()=>{if(T.cal==='gyro'&&!T.ori.length){T.gmsg='No llegan datos del giroscopio en este navegador. Prueba otro método.';ui()}},1500)};
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(go).catch(()=>{T.gmsg='Permiso del sensor denegado.';ui()})}else go();
   }
   ui();refresh();
 }
-function endCal(){window.removeEventListener('deviceorientation',onOri);T.cal=null}
+function endCal(){window.removeEventListener('deviceorientation',onOri);T.cal=null;T.cmsg='';if(T.frozen)freeze(false)}
 function mark(k){
   const v=oriAvg();if(!v){T.gmsg='Todavía no llegan datos del sensor.';ui();return}
   T[k]=v;
@@ -1174,12 +1190,19 @@ function mark(k){
 }
 function calCalc(){
   const s=T.src;if(!s||!T.cal)return;const D=Math.hypot(s.w,s.h);
-  if(T.cal==='f35'){const e=$('#cf'),f=e?+e.value:0;T.calF=f>5?f*D/43.267:0}
-  else if(T.cal==='measure'){const w=$('#mw'),m=$('#md'),W=(w?+w.value:0)*10,Dm=(m?+m.value:0)*1000;T.calF=W>0&&Dm>0?Math.abs(T.mB-T.mA)*s.w*Dm/W:0}
-  const r=$('#cr');if(r)r.textContent=T.calF?'Ángulo del lado largo: '+nf(angL(T.calF),1)+'°':'—';
+  if(T.cal==='f35'){const e=$('#cf'),f=e?+e.value:0;T.calF=f>5?f*Math.max(s.w,s.h)/L35:0}
+  else if(T.cal==='measure'){const w=$('#mw'),m=$('#md'),W=(w?+w.value:0)*10,Dm=(m?+m.value:0)*10;if(w)T.mw=+w.value;if(m)T.md=+m.value;T.calF=W>0&&Dm>0?Math.abs(T.mB-T.mA)*s.w*Dm/W:0}
+  const r=$('#cr');if(r)r.textContent=T.calF?'Resultado: equivale a '+Math.round(T.calF*L35/Math.max(s.w,s.h))+' mm en 35 mm (ángulo del lado largo '+nf(angL(T.calF),1)+'°).':'';
   const b=$('#csave');if(b)b.disabled=!T.calF;
 }
-function saveCal(){if(!T.calF)return;const s=T.src;store.set(calKey(),T.calF/Math.max(s.w,s.h));endCal();toast('Móvil calibrado')}
+function saveCal(){if(!T.calF)return;const s=T.src,f=Math.round(T.calF*L35/Math.max(s.w,s.h));store.set(calKey(),T.calF/Math.max(s.w,s.h));endCal();S.tab='cam';T.open=true;save();ui();refresh();toast('Móvil calibrado: '+f+' mm')}
+// Calibración con una foto: la focal equivalente que guarda la foto vale para esta cámara y este zoom
+async function calPhoto(file){
+  if(!file||!T.src||T.src.kind!=='live')return;let ex=null;
+  try{ex=exif(await file.slice(0,262144).arrayBuffer())}catch(e){ex=null}
+  if(!ex||!ex.f35){T.calF=0;T.cmsg=/heic|heif/i.test(file.type||file.name||'')?'Esta foto está en HEIC y no se puede leer: pon la cámara del móvil en JPEG o usa otro método.':'Esta foto no guarda la focal equivalente. Prueba con la hoja A4 o escribiendo la focal.';ui();return}
+  T.calF=ex.f35*Math.max(T.src.w,T.src.h)/L35;saveCal();
+}
 
 /* ---------- captura ---------- */
 async function capture(){
@@ -1252,6 +1275,7 @@ document.addEventListener('click',e=>{
     case 'reload':location.reload();return;
     case 'grid':S.grid=k;break;
     case 'cal':startCal(k);return;
+    case 'tech':T.tech=!T.tech;break;
     case 'dev':if(k&&k!==T.dev)startLive(k);return;
     case 'zoom':setZoom(+k);return;
     case 'diag':if(T.diag!=='run')diag();return;
@@ -1269,6 +1293,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='cap'||t.id==='gal'){loadPhoto(t.files&&t.files[0]);t.value='';return}
+  if(t.id==='calph'){calPhoto(t.files&&t.files[0]);t.value='';return}
   if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.free=true}
   else if(t.id==='gn'){S.gn=Math.min(12,Math.max(2,+t.value|0||4))}
   else if(t.id==='plv'||t.id==='plh'){S[t.id]=+t.value||0}
@@ -1288,7 +1313,7 @@ document.addEventListener('input',e=>{
 stage.addEventListener('pointerdown',e=>{
   if(!T.src||e.target.closest('button'))return;
   T.tap={x:e.clientX,y:e.clientY,t:Date.now()};
-  if(T.cal==='measure'){const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB',on:true};T.tap=null}
+  if(T.cal==='measure'){if(!T.frozen)freeze(true);const xa=P(T.src.w*T.mA,0)[0],xb=P(T.src.w*T.mB,0)[0],px=e.clientX-stage.getBoundingClientRect().left;T.drag={k:Math.abs(px-xa)<Math.abs(px-xb)?'mA':'mB',on:true};T.tap=null}
   else if(T.cal)return;
   else if(!S.zoom)T.drag={k:'frame',x:e.clientX,y:e.clientY,s:S.shift,r:S.rise,on:false,ax:null,blocked:false};
   try{stage.setPointerCapture(e.pointerId)}catch(err){}
