@@ -2972,6 +2972,7 @@ function tomaApply(){
   if(t.f>0){S.fl=+t.f;S.lens=t.lens&&eqL(t.lens)?t.lens:null;parts.push(eqN(t.f)+' mm')}
   if(t.inf){S.bm='inf'}else if(t.draw>0){S.bm='ext';S.bv.ext=Math.round(t.draw);parts.push('fuelle '+eqN(Math.round(t.draw))+' mm')}
   S.skip.bel=false;
+  if(t.N>0){const k=Math.round(6*Math.log2(t.N));if(AP.some(a=>a.k===k)){S.nt=k;parts.push('f/'+apL(k))}}
   if(t.mode&&VMODE[t.mode]!=null){S.cf=VMODE[t.mode];S.skip.fil=false;if(S.cf!=='0')parts.push('filtro '+S.cf)}
   save();build();
   undoX=null;undo={s:snap,zi:ZI,pt:zPt,hi:zHi};toast('Del visor: '+parts.join(' · ')+'.');

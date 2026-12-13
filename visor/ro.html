@@ -45,14 +45,14 @@ h1,h2{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;line-heig
 <main id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas><video id="vid" playsinline muted autoplay></video><div id="empty">Încă fără imagine</div><div id="flash"></div><div id="toast"></div></main>
 
 <style>
-#top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;gap:8px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(rgba(10,9,8,.9),rgba(10,9,8,.62))}
+#top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(rgba(10,9,8,.9),rgba(10,9,8,.62))}
 #sum{flex:1;min-width:0}
 #s1{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:600;font-size:17px;line-height:1.15}
-#s1 .l1,#s1 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#s1 small{font-weight:500;font-size:13.5px;color:var(--mute)}
-#warn{display:flex;gap:6px;margin-top:4px;overflow-x:auto;scrollbar-width:none}
+#s1 .l1,#s1 small{display:block;overflow-wrap:anywhere}
+#s2{flex-basis:100%;font-family:'Barlow Condensed','Roboto Condensed',sans-serif-condensed,Barlow,sans-serif;font-weight:500;font-size:14px;line-height:1.2;color:var(--mute);margin-top:-2px}
+#warn{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 #warn:empty{display:none}
-.tag{flex:none;white-space:nowrap;font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:rgba(37,34,31,.9);color:var(--mute)}
+.tag{flex:none;max-width:100%;font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:rgba(37,34,31,.9);color:var(--mute)}
 .tag.bad{background:#4b1a10;color:#ffb8a6}
 button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
@@ -60,7 +60,7 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 .icb svg{width:22px;height:22px}
 .ib.expo{min-height:44px;border-color:var(--acc);color:var(--acc);font-weight:600;font-size:15px;background:rgba(24,22,20,.72)}
 </style>
-<header id="top"><button class="icb" data-a="home" aria-label="Acasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button><div id="sum"><div id="s1"><span class="l1">Vizor format mare</span><small>Alege o sursă ca să începi</small></div><div id="warn"></div></div><button class="ib expo" data-a="expo" aria-label="Expune acest cadru">Expune</button><button class="icb" id="bfs" data-a="fs" aria-label="Ecran complet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="icb" data-a="src" aria-label="Sursa: cameră sau fotografie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button></header>
+<header id="top"><button class="icb" data-a="home" aria-label="Acasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button><div id="sum"><div id="s1"><span class="l1">Vizor format mare</span></div></div><button class="ib expo" data-a="expo" aria-label="Expune acest cadru">Expune</button><div id="s2">Alege o sursă ca să începi</div><div id="warn"></div></header>
 
 <style>
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);pointer-events:none}
@@ -85,14 +85,15 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 #frz.on{display:grid}
 #frz[aria-pressed=true]{background:var(--acc);color:#1d0a05;border-color:var(--acc)}
 #bar{display:flex;justify-content:space-around;padding:2px 4px 4px;background:linear-gradient(rgba(10,9,8,.55),rgba(10,9,8,.92))}
-#bar button{flex:1 1 0;min-width:0;min-height:54px;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 2px}
-#bar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar button{flex:1 1 0;min-width:0;min-height:54px;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:'Barlow Condensed','Roboto Condensed',sans-serif-condensed,'Arial Narrow',Barlow,sans-serif;font-size:13px;font-weight:600;letter-spacing:-.01em;cursor:pointer;padding:4px 2px}
+#bar button span{max-width:100%;overflow:hidden;white-space:normal;-webkit-hyphens:manual;hyphens:manual;line-height:1.05;text-align:center}
 #bar button svg{width:24px;height:24px;flex:none}
 #bar button[aria-pressed=true]{color:var(--acc)}
 #app.clean #top,#app.clean #bar,#app.clean #panel,#app.clean #lchips{display:none}
 .lbl{font-size:13px;color:var(--mute);margin:10px 0 6px}
 .lbl b{color:var(--ink);font-size:15px}
 .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#body .row,.card .row{flex-wrap:wrap;overflow-x:visible}
 .chip{flex:none;min-height:44px;padding:4px 14px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;line-height:1.1;text-align:center}
 .chip small{display:block;font-size:12px;color:var(--mute)}
 .chip.on{background:var(--ink);color:#151311;border-color:var(--ink)}
@@ -547,13 +548,13 @@ const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10'
 function yrs(y){if(y==null||y==='')return '';if(typeof y==='string')return y;const a=(y[2]?'≈':'')+y[0];return y.length<2?a:y[1]===0?'din '+a:y[1]==null?a+'–?':y[1]===y[0]?a:a+'–'+y[1]}
 const MODES=[['color','Color',null],['pan','A/N',[.30,.59,.11]],['y8','Galben 8',[.334,.623,.043]],['o21','Portocaliu 21',[.476,.515,.009]],['r25','Roșu 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Albastru 47',[.034,.337,.629]],['pg','Hârtie cu gradație fixă',[.02,.08,.90]],['pmg','Hârtie multigrad',[.02,.40,.58]]];
 const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
-const TABS=[['obj','Echipament'],['fmt','Format'],['vista','Vedere'],['enf','Focalizare'],['cam','Telefon']];
+const TABS=[['obj','Echipa­ment'],['fmt','Format'],['vista','Vedere'],['enf','Focali­zare'],['cam','Telefon']];
 const SV=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const ICO={obj:SV('<path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5" r="3.5"/>'),fmt:SV('<rect x="5" y="4" width="14" height="16" rx="1"/><path d="M8 4v3M16 4v3M5 9h14"/>'),vista:SV('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),enf:SV('<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="2.5"/>'),cam:SV('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>')};
 const covers=ic=>!ic?'':ic>=312?'acoperă 8×10':ic>=205?'acoperă 5×7':ic>=148?'acoperă 4×5':'nu acoperă 4×5';
 
 /* ---------- estado ---------- */
-const S=Object.assign({grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+const S=Object.assign({N:22,grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
 // Versión anterior: objetivos simples {f,ic}. Si no eran los de ejemplo, pasan a «Mi equipo»
 if(Array.isArray(S.lenses)){
   const def='90/216,150/210,210/295,300/420',was=S.lenses.map(l=>l.f+'/'+l.ic).join(',');
@@ -660,8 +661,17 @@ function delOwn(kind,id){
 function film(){let w,h;if(S.fmt==='otro'){w=Math.max(10,+S.cw||100);h=Math.max(10,+S.ch||80)}else{w=FMT[S.fmt].w;h=FMT[S.fmt].h}const a=Math.max(w,h),b=Math.min(w,h);return S.vert?{w:b,h:a}:{w:a,h:b}}
 function filmTxt(){const f=film();return nf(Math.max(f.w,f.h))+'×'+nf(Math.min(f.w,f.h))+' mm'}
 function fmtName(){return S.fmt==='otro'?filmTxt():FMT[S.fmt].n}
+const NS=[5.6,8,11,16,22,32,45,64,90];
+const fN=n=>nf(n,n%1?1:0);
+// Profundidad de campo: círculo de confusión = diagonal del formato / 1500
+function dof(o){
+  const N=+S.N||22,f=o.f,c=Math.hypot(o.fm.w,o.fm.h)/1500,H=f*f/(N*c)+f,s=FOCUS[S.fi]*1000;
+  let near,far;if(!isFinite(s)){near=H;far=Infinity}else{near=s*(H-f)/(H+s-2*f);far=s<H?s*(H-f)/(H-s):Infinity}
+  return {N,c,H,near,far,Ne:N*o.v/f};
+}
+const dofR=z=>mTxt(z.near)+'–'+(isFinite(z.far)?mTxt(z.far):'∞');
 function distTxt(d){return isFinite(d)?nf(d,d<10&&d%1?1:0)+' m':'∞'}
-const mTxt=mm=>{const d=mm/1000;return nf(d,d<1?2:1)+' m'};
+const mTxt=mm=>{const d=mm/1000;return nf(d,d<1?2:d<10?1:0)+' m'};
 function optics(){
   const L=lens(),f=+L.f,ffd=L.ffd>0?+L.ffd:f,d=FOCUS[S.fi]*1000;let dl=0,near=false;
   if(isFinite(d)){if(d>f*1.2)dl=f*f/(d-f);else{near=true;dl=5*f}}
@@ -845,7 +855,9 @@ function rangeTxt(o){
 }
 function live(o){
   if(!o)return;const d=FOCUS[S.fi],L=o.L;
-  $('#s1').innerHTML='<span class="l1">'+nf(o.f)+' mm'+(L.s?' '+esc(L.s):'')+' · '+esc(fmtName())+(S.vert?' vertical':' orizontal')+'</span><small>≈ '+nf(o.eq)+' mm în 35 mm · '+nf(o.ah)+'° × '+nf(o.av)+'° · burduf '+nf(o.draw)+' mm'+(isFinite(d)?', +'+nf(o.ev,1)+' EV':'')+'</small>';
+  const z=dof(o);
+  $('#s1').innerHTML='<span class="l1">'+nf(o.f)+' mm · f/'+fN(z.N)+'</span>';
+  $('#s2').textContent=fmtName()+(S.vert?' vertical':'')+' · ≈ '+nf(o.eq)+' mm · burduf '+nf(o.draw)+' mm · clar '+dofR(z);
   const tg=[];
   if(T.cal)tg.push(['Se calibrează','bad']);
   if(T.src&&!calibrated()&&!T.cal)tg.push(['Telefon necalibrat ›','cal']);
@@ -860,6 +872,7 @@ function live(o){
   $('#warn').innerHTML=tg.map(([t,c])=>c==='new'?'<button class="tag bad" data-a="reload">'+t+'</button>':c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':c==='cal'&&T.src&&T.src.kind==='live'?'<button class="tag" data-a="cal" data-k="menu">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
   const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('#fd',distTxt(d));
+  {const e=$('#dof');if(e){const z=dof(o);e.innerHTML='<b>Clar de la '+esc(mTxt(z.near))+' până la '+(isFinite(z.far)?esc(mTxt(z.far)):'∞')+'</b><br>Distanța hiperfocală: '+esc(mTxt(z.H))+'. Focalizând acolo, e clar de la '+esc(mTxt(z.H/2))+' până la infinit.<br>Diafragma efectivă din cauza burdufului: f/'+fN(Math.round(z.Ne*10)/10)+'. Cerc de confuzie: '+nf(z.c,2)+' mm.'}}
   set('#fb',isFinite(d)?'Burduf de la plachetă la sticlă ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'flanșă':'≈ focală')+' '+n1(o.ffd)+' + '+nf(o.dl)+' extensie) · compensare +'+nf(o.ev,1)+' EV · mărire '+nf(o.v/o.f-1,2)+'×':'La infinit: burduf de la plachetă la sticlă ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'distanța de flanșă a obiectivului':'fără distanță de flanșă: se ia focala')+'), fără compensare.');
   set('#fr',rangeTxt(o));
   set('#rv',(S.rise>0?'+':'')+nf(S.rise)+' mm');set('#sv',(S.shift>0?'+':'')+nf(S.shift)+' mm');
@@ -882,15 +895,18 @@ const PANELS={
   fmt:()=>{const C=cam();return '<div class="lbl">Formatul plăcii</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
     +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
     +'<div class="lbl">Orientarea casetei</div><div class="row">'+chip(!S.vert,'Orizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Mărește la cadru','tog','zoom')+'</div>'
-    +'<p class="info">Suprafața utilă aproximativă a casetei: '+esc(filmTxt())+(C?'. Cameră: '+esc(cname(C)):'')+'. «Mărește la cadru» umple ecranul cu încadrarea; e util cu teleobiectivele.</p>'},
+    +'<p class="info">Suprafața utilă aproximativă a casetei: '+esc(filmTxt())+(C?'. Cameră: '+esc(cname(C)):'')+'. «Mărește la cadru» umple ecranul cu încadrarea; e util cu teleobiectivele.</p>'
+    +(T.o?'<p class="info">Cu '+nf(T.o.f)+' mm cuprinde '+nf(T.o.ah)+'° × '+nf(T.o.av)+'° (≈ '+nf(T.o.eq)+' mm în 35 mm).</p>':'')},
   vista:()=>'<div class="lbl">Imagine</div><div class="row">'+MODES.map(m=>chip(S.mode===m[0],m[1],'mode',m[0])).join('')+'</div>'
     +'<div class="lbl">Grilă</div><div class="row">'+GRIDS.map(([k,n])=>chip(S.grid===k,n,'grid',k)).join('')+'</div>'
     +(S.grid==='n'?'<div class="inl" style="margin-top:8px"><label>Diviziuni <input type="number" id="gn" min="2" max="12" value="'+(S.gn|0||4)+'"></label></div>':'')
-    +'<div class="lbl">Ajutoare</div><div class="row">'+[['level','Nivel'],['mask','Întunecă în afară'],['ic','Cerc de imagine'],['gg','Sticlă mată'],['neg','Negativ']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+'</div>'
+    +'<div class="lbl">Ajutoare</div><div class="row">'+[['level','Nivel'],['mask','Întunecă în afară'],['ic','Cerc de imagine'],['gg','Sticlă mată'],['neg','Negativ']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+(document.fullscreenEnabled&&document.documentElement.requestFullscreen?chip(!!document.fullscreenElement,'Ecran complet','fs'):'')+'</div>'
     +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">Nivelul are nevoie de senzorul de mișcare al telefonului, care aici nu ajunge.</p>':'')
     +'<p class="info">Nivel: linia arată orizontul real și devine verde când telefonul e drept; ↔ e înclinarea laterală, iar ▲▼ arată încotro e îndreptată camera.</p>'
     +'<p class="info">Filtrele și hârtia sunt simulate amestecând canalele de culoare ale telefonului: ajută la anticiparea tonurilor, dar nu sunt exacte. «Sticlă mată» rotește imaginea cu 180°, cum se vede pe spatele camerei.</p>',
-  enf:()=>{const C=cam();return '<div class="lbl">Distanța de focalizare: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distanța de focalizare">'
+  enf:()=>{const C=cam(),L=lens(),ns=NS.filter(n=>!(L.ap>0)||n>=L.ap-.05);return '<div class="lbl">Distanța de focalizare: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distanța de focalizare">'
+    +'<div class="lbl">Diafragmă</div><div class="row">'+ns.map(n=>chip(Math.abs(n-S.N)<.01,'f/'+fN(n),'ap',n)).join('')+'</div>'
+    +'<div class="det" id="dof"></div>'
     +'<p class="info" id="fb"></p><p class="info" id="fr"></p>'
     +'<div class="lbl">Descentrări (în planul filmului)</div>'
     +'<div class="mv"><span>Vertical'+(C?limTxt(C.r,C.d):'')+'</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Coboară 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Ridică 5 mm">+5</button>'
@@ -953,7 +969,6 @@ function ui(){
   const lk=$('#lk');lk.classList.toggle('on',!!T.src&&!T.cal);lk.setAttribute('aria-pressed',T.mov?'true':'false');lk.setAttribute('aria-label',T.mov?'Blochează mișcările cadrului':'Deblochează mișcările cadrului');
   lk.innerHTML=T.mov?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   const fz=$('#frz');fz.classList.toggle('on',!!T.src&&T.src.kind==='live'&&!T.cal);fz.setAttribute('aria-pressed',T.frozen?'true':'false');fz.setAttribute('aria-label',T.frozen?'Înapoi la imaginea live':'Îngheață imaginea');
-  $('#bfs').style.display=document.fullscreenEnabled&&document.documentElement.requestFullscreen?'':'none';
   if(T.cal)calCalc();
   layout();
 }
@@ -991,7 +1006,7 @@ function openStart(msg){
 }
 function renderSes(){
   const C=cam(),ls=sesL();
-  let h='<h2>Echipament</h2><p class="info" id="saveinfo">'+saveInfo()+'</p>';
+  let h='<h2>Echipa­ment</h2><p class="info" id="saveinfo">'+saveInfo()+'</p>';
   h+='<div class="lbl">Cameră</div><div class="it"><div><b>'+(C?esc(cname(C)):'Fără o cameră anume')+'</b><small>'+(C?camInfo(C):'Alege-o pe a ta ca vizorul să-i cunoască burduful și descentrările')+'</small>'+(C?vb(C):'')+'</div><div class="acts">'+chip(!C,C?'Schimbă':'Alege','pick','c')+'</div></div>';
   h+='<div class="lbl">Obiective</div>';
   h+=ls.length?ls.map(l=>'<div class="it"><div><b>'+n1(l.f)+' mm '+esc(lname(l))+'</b><small>'+lensInfo(l)+'</small>'+vb(l)+'</div><div class="acts"><button class="ib" data-a="edit" data-k="l:'+esc(l.id)+'" aria-label="Editează obiectivul">✎</button><button class="ib" data-a="sesx" data-k="'+esc(l.id)+'" aria-label="Scoate din echipament">✕</button></div></div>').join(''):'<p class="info">Niciunul încă.</p>';
@@ -1234,7 +1249,7 @@ function mainPage(){let l='es';try{l=(JSON.parse(localStorage.getItem('lfexpo.v2
 /* «Exponer esta toma»: formato, cámara, objetivo, fuelle según el enfoque y filtro de la vista en B/N */
 function expo(){
   const o=optics(),L=o.L,d=FOCUS[S.fi];
-  const t={t:Date.now(),fmt:S.fmt,cam:S.ses.c||null,lens:L.free?null:L.id,f:o.f,inf:!isFinite(d),draw:Math.round(o.draw*10)/10,v:Math.round(o.v*10)/10,mode:S.mode};
+  const t={t:Date.now(),fmt:S.fmt,cam:S.ses.c||null,lens:L.free?null:L.id,f:o.f,inf:!isFinite(d),draw:Math.round(o.draw*10)/10,v:Math.round(o.v*10)/10,mode:S.mode,N:+S.N||0};
   try{localStorage.setItem('gf.toma',JSON.stringify(t))}catch(e){}
   save();location.href='../'+mainPage()+'#toma';
 }
@@ -1274,6 +1289,7 @@ document.addEventListener('click',e=>{
     case 'qfs':{const e=$('#qf'),f=e?parseFloat(String(e.value).replace(',','.')):0,s2=T.src;if(!(f>5)||!s2){toast('Scrie focala în mm');return}store.set(calKey(),f*Math.hypot(s2.w,s2.h)/43.267/Math.max(s2.w,s2.h));toast('Salvat: '+nf(f,f%1?1:0)+' mm');break}
     case 'reload':location.reload();return;
     case 'grid':S.grid=k;break;
+    case 'ap':S.N=+k||22;break;
     case 'cal':startCal(k);return;
     case 'tech':T.tech=!T.tech;break;
     case 'dev':if(k&&k!==T.dev)startLive(k);return;
@@ -1290,6 +1306,7 @@ document.addEventListener('click',e=>{
   }
   save();ui();refresh();
 });
+document.addEventListener('fullscreenchange',()=>{if(T.open&&S.tab==='vista')ui()});
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='cap'||t.id==='gal'){loadPhoto(t.files&&t.files[0]);t.value='';return}
