@@ -668,6 +668,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
   </div>
   <label class="fld"><span>Note (subiect)</span><textarea id="note" placeholder="—"></textarea></label>
   <span class="lab">Fișa fotografiei</span>
+  <figure class="vimg" id="fFig" hidden><img id="fImg" alt=""><figcaption>Încadrarea din vizor: se va salva cu această casetă.</figcaption></figure>
   <div class="ftxt" id="fTxt"></div>
   <div class="acts">
     <a class="wa" id="waL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Trimite pe WhatsApp</a>
@@ -708,7 +709,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
       <li id="dxMdL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="9"/><path d="M7 12h10M12 3v18"/></svg><label class="dxag"><small>Proces</small><span class="sel"><select id="dxMd"><option value="tank">Tanc prin inversiune</option><option value="rot">Rotativ (Jobo)</option><option value="tray">Tavă</option></select></span></label></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg><label class="dxag"><small>Agitare</small><span class="sel"><select id="dxAg"></select></span></label></li>
     </ul>
-    <details class="dx" id="dxFi"><summary id="dxFiS">Fișa casetei</summary><div class="ftxt" id="dxFt"></div><div class="acts"><a class="wa" id="dxWa" target="_blank" rel="noopener">Trimite această fișă pe WhatsApp</a></div></details>
+    <details class="dx" id="dxFi"><summary id="dxFiS">Fișa casetei</summary><img class="dximg" id="dxImg" alt="" hidden><div class="ftxt" id="dxFt"></div><div class="acts"><a class="wa" id="dxWa" target="_blank" rel="noopener">Trimite această fișă pe WhatsApp</a></div></details>
   </div>
   <div id="rvRes" hidden>
     <button class="vidb vid" data-vid="resultado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Vezi cum funcționează</button>
@@ -814,6 +815,10 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .dxpill b{font-variant-numeric:tabular-nums;color:var(--acc)}
 .lr .lri{width:20px;height:20px;flex:none;color:var(--acc)}
 .lr .lrb{display:flex;align-items:center;gap:8px}
+.lthumb{flex:none;width:48px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.vimg{margin:12px 0 0;display:flex;gap:12px;align-items:center}.vimg img{width:120px;max-height:100px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}.vimg figcaption{font-size:calc(14px*var(--fs));color:var(--mute)}
+.dximg{display:block;max-width:100%;max-height:200px;margin:10px auto 0;border-radius:8px;border:1px solid var(--line)}
+.dximg[hidden],.vimg[hidden]{display:none}
 .lr .rv{display:inline-block;color:var(--acc);font-weight:600;margin-left:4px}
 .lr .pcode{display:inline-block;margin-left:4px;padding:0 6px;border:1px solid var(--line);border-radius:6px;color:var(--dim);font-size:calc(13px*var(--fs));letter-spacing:.04em}
 .chb{margin-top:12px}
@@ -1431,6 +1436,12 @@ if(!['b','i','p'].includes(S.lvl))S.lvl=FRESH?'b':'i';
 if(!['avg','pt','sh'].includes(S.mm)){const r=S.z.rm==='f'?S.z.fs:S.z.es;S.mm=S.skip.zon?'avg':(r!==''&&r!=null&&S.z.use?'sh':'pt')}
 if(!Array.isArray(S.fav))S.fav=[];if(!Array.isArray(S.log))S.log=[];S.dv=S.dv||{};S.own=S.own||{};S.hcOwn=S.hcOwn||{};if(!Array.isArray(S.nd))S.nd=[];if(!Array.isArray(S.seen))S.seen=[0];
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+/* Miniatura del encuadre que llega del visor: se guarda aparte (gf.im.<código>), así nunca bloquea el cuaderno */
+const IMK='gf.im.';
+const imGet=k=>{try{const o=JSON.parse(localStorage.getItem(IMK+k)||'null');return o&&o.d?o:null}catch(e){return null}};
+const imSet=(k,o)=>{try{localStorage.setItem(IMK+k,JSON.stringify(o));return true}catch(e){return false}};
+const imDel=k=>{try{localStorage.removeItem(IMK+k)}catch(e){}};
+const imPend=()=>{const o=imGet('pend');if(o&&!(Date.now()-(o.t||0)<6*3600e3)){imDel('pend');return null}return o};
 const film=()=>FILMS.find(f=>f.id===S.film)||FILMS[0];
 
 function fmtT(t){
@@ -2047,12 +2058,13 @@ function fichaRender(c,di){
     $('dvN').textContent=di.why;
     $('dvS').innerHTML=(sel==='own'&&!isFinite(di.base)?'Scrie timpul tău N în minute. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Valorile N± sunt un punct de plecare (×1,4 pe treaptă este obișnuit); ajustează-le cu testele tale.</span>';
   }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
+  {const pi=imPend();$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d}
   if(document.activeElement!==$('note'))$('note').value=S.note;
   const txt=fichaTxt(c,di);$('fTxt').textContent=txt.replace(/\*/g,'');$('waL').href=wa(txt);fichaRender.txt=txt;fichaRender.di=di;
   const g=groups();
   $('logH').innerHTML=S.log.length?`${S.log.length===1?'1 casetă salvată':S.log.length+' casete salvate'}.<span class="ex"> Developează împreună cele din același grup. Atinge o casetă pentru a deschide temporizatorul de developare al lotului ei și a-i vedea fișa.</span>`:'Încă nu ai salvat nicio casetă.';
   const sw='<svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
-  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(e=>`<div class="lr${e.h===logOpen?' open':''}" id="lr-${e.h}"><button class="lrb" data-open="${e.h}" aria-label="Caseta ${e.h}: deschide temporizatorul de developare"><span>Casetă <b>${e.h}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ developat</small>':''}${e.res?'<small class="rv">· evaluată</small>':''}</span>${sw}</button><button data-del="${e.h}" aria-label="Șterge caseta ${e.h}">✕</button></div>`).join('')}</div>`).join('');
+  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(e=>`<div class="lr${e.h===logOpen?' open':''}" id="lr-${e.h}"><button class="lrb" data-open="${e.h}" aria-label="Caseta ${e.h}: deschide temporizatorul de developare">${e.im&&imGet(e.code)?`<img class="lthumb" src="${imGet(e.code).d}" alt="">`:''}<span>Casetă <b>${e.h}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ developat</small>':''}${e.res?'<small class="rv">· evaluată</small>':''}</span>${sw}</button><button data-del="${e.h}" aria-label="Șterge caseta ${e.h}">✕</button></div>`).join('')}</div>`).join('');
   $('logA').hidden=!S.log.length;$('pdfB').hidden=!(DL||!window.claude);if(S.log.length)$('waAll').href=wa(logTxt());
 }
 $('dv').onchange=e=>{const f=film(),v=e.target.value;if(v.startsWith('hc:')){S.dvHC=true;S.hcD=v.slice(3)}else{S.dvHC=false;S.dv[f.id]=v==='own'?'own':+v}render()};
@@ -2070,7 +2082,8 @@ function saveEntry(){
   const code=nextCode();if(+code>(S.seq||0))S.seq=+code;
   const old=S.log.find(e=>e.h===S.hold&&!e.rv);if(!S.note.trim()&&old&&old.note)S.note=old.note;const note=S.note.trim();
   S.log=S.log.filter(e=>e.h!==S.hold);
-  S.log.push({code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} la f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),ts:Date.now()});
+  {const pi=imPend();if(pi){if(imSet(code,pi))imDel('pend');else toast('Nu mai este spațiu pentru a salva miniatura încadrării.')}}
+  S.log.push({im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} la f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),ts:Date.now()});
   S.note='';$('note').value='';
 }
 $('svB').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry();render();toast(`Casetă ${S.hold} salvată în caiet.`)};
@@ -2229,14 +2242,14 @@ function pdfWrap(s,size,bold,maxW){
 function entryN(e){if(typeof e.n==='number')return e.n;const t=e.k.split(' ')[0];if(!/^N([−+]|$)/.test(t))return null;return parseFloat(t.slice(1).replace('−','-').replace('½','.5').replace(/^([+-])\./,'$10.')||'0')}
 function pdfCuaderno(){
   PDFM=S.look==='ana';
-  const PW=595.28,PH=841.89,M=34,now=new Date(),today=now.toLocaleDateString('ro-RO'),pages=[];let ops,y;
+  const PW=595.28,PH=841.89,M=34,now=new Date(),today=now.toLocaleDateString('ro-RO'),pages=[],pim=[],IMS=[];let ops,y;
   const T=(x,yy,s,size,bold,g)=>ops.push(`BT /${bold?'F2':'F1'} ${size} Tf ${g==null?0:g} g ${x.toFixed(2)} ${yy.toFixed(2)} Td ${pdfEnc(pdfCodes(s))} Tj ET`);
   const TR=(xr,yy,s,size,bold,g)=>T(xr-pdfW(pdfCodes(s),size,bold),yy,s,size,bold,g);
   const L=(x1,y1,x2,y2,g,w,dash)=>ops.push(`${dash?'[4 3] 0 d ':''}${g} G ${w||0.5} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S${dash?' [] 0 d':''}`);
   const RF=(x,yy,w,h,g)=>ops.push(`${g} g ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
   const RS=(x,yy,w,h,g,lw)=>ops.push(`${g} G ${lw||0.6} w ${x.toFixed(2)} ${yy.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`);
   const tick=(x,yy)=>ops.push(`0 G 1.3 w ${(x+1.6).toFixed(2)} ${(yy+4.1).toFixed(2)} m ${(x+3.6).toFixed(2)} ${(yy+1.8).toFixed(2)} l ${(x+7.2).toFixed(2)} ${(yy+7.1).toFixed(2)} l S`);
-  const page=run=>{ops=[];pages.push(ops);y=PH-M;if(run){T(M,PH-22,'Caiet de casete · '+today,7.5,false,0.45);L(M,PH-27,PW-M,PH-27,0.8,0.4);y=PH-M-8}};
+  const page=run=>{ops=[];pages.push(ops);pim.push([]);y=PH-M;if(run){T(M,PH-22,'Caiet de casete · '+today,7.5,false,0.45);L(M,PH-27,PW-M,PH-27,0.8,0.4);y=PH-M-8}};
   const dts=e=>e.ts?new Date(e.ts).toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
   /* agrupar: N -> lotes (misma película, revelador y tiempo) -> chasis */
   const secs=new Map();
@@ -2280,13 +2293,18 @@ function pdfCuaderno(){
     for(const r of rows){const ws=pdfWrap(r.t,fs,r.b,iw);for(let j=0;j<ws.length;j++){if(yy<maxY){cut=true;break}T(x0+10+(j?8:0),yy,ws[j],fs,r.b,r.b?0:0.15);yy-=lh}if(cut)break}
     if(cut)T(x0+10,maxY-2,'…',fs,false,0.3);
     let ny=cut?maxY-8:yy-4;L(x0+10,ny,x0+cw-10,ny,0.45,0.6);T(x0+10,ny-11,'Note',7.5,true,0.35);
-    for(let ly=ny-27,k=0;ly>yt-chh+9&&k<6;ly-=16,k++)L(x0+10,ly,x0+cw-10,ly,0.82,0.4);
+    let ix=x0+cw-10,itop=-1e9;
+    {const im=e.im?imGet(e.code):null,jb=im?pdfJpeg(im.d):null;
+      if(jb&&im.w>0&&im.h>0){let w=96,h=w*im.h/im.w;if(h>78){h=78;w=h*im.w/im.h}ix=x0+cw-10-w;const iy=yt-chh+10;
+        if(iy+h<ny-16){const nm='Im'+(IMS.length+1);IMS.push({nm,b:jb,w:im.w,h:im.h});pim[pim.length-1].push(nm);ops.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${ix.toFixed(2)} ${iy.toFixed(2)} cm /${nm} Do Q`);RS(ix,iy,w,h,0.55,0.5);itop=iy+h+4}else ix=x0+cw-10}}
+    for(let ly=ny-27,k=0;ly>yt-chh+9&&k<6;ly-=16,k++)L(x0+10,ly,ly<itop?ix-6:x0+cw-10,ly,0.82,0.4);
   });
   /* pie con número de página */
   pages.forEach((p,i)=>{ops=p;T(M,16,'Exposición GF v'+APPV,7,false,0.5);TR(PW-M,16,`pagina ${i+1} din ${pages.length}`,7,false,0.5)});
   /* ensamblado del archivo */
-  const objs=['<< /Type /Catalog /Pages 2 0 R >>',null,`<< /Type /Font /Subtype /Type1 /BaseFont /${PDFM?'Courier':'Helvetica'} /Encoding /WinAnsiEncoding >>`,`<< /Type /Font /Subtype /Type1 /BaseFont /${PDFM?'Courier-Bold':'Helvetica-Bold'} /Encoding /WinAnsiEncoding >>`],kids=[];
-  pages.forEach(p=>{const st=p.join('\n');objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const cn=objs.length;objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cn} 0 R >>`);kids.push(objs.length+' 0 R')});
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>',null,`<< /Type /Font /Subtype /Type1 /BaseFont /${PDFM?'Courier':'Helvetica'} /Encoding /WinAnsiEncoding >>`,`<< /Type /Font /Subtype /Type1 /BaseFont /${PDFM?'Courier-Bold':'Helvetica-Bold'} /Encoding /WinAnsiEncoding >>`],kids=[],imo={};
+  IMS.forEach(m=>{objs.push(`<< /Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${m.b.length} >>\nstream\n${m.b}\nendstream`);imo[m.nm]=objs.length});
+  pages.forEach(p=>{const st=p.join('\n');objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);const cn=objs.length;const pi=pim[kids.length]||[],xo=pi.length?` /XObject << ${pi.map(n=>'/'+n+' '+imo[n]+' 0 R').join(' ')} >>`:'';objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xo} >> /Contents ${cn} 0 R >>`);kids.push(objs.length+' 0 R')});
   objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pages.length} >>`;
   const pd=n=>String(n).padStart(2,'0');
   objs.push(`<< /Title (Caiet de casete) /Creator (Exposicion GF) /CreationDate (D:${now.getFullYear()}${pd(now.getMonth()+1)}${pd(now.getDate())}${pd(now.getHours())}${pd(now.getMinutes())}${pd(now.getSeconds())}) >>`);
@@ -2307,6 +2325,8 @@ async function fileOut(bytes,name,type,title,okMsg,errMsg){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title});return true}}catch(e){if(e&&e.name==='AbortError')return false}
   const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(okMsg,false);return true;
 }
+/* JPEG de un dataURL, como texto de un byte por carácter */
+function pdfJpeg(d){try{const m=/^data:image\/jpeg;base64,(.*)$/.exec(d||'');return m?atob(m[1]):null}catch(e){return null}}
 const ymd=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
 async function pdfSave(){
   if(!S.log.length)return;
@@ -2327,7 +2347,8 @@ function bkRender(){
 }
 async function bkExport(){
   const c=JSON.parse(JSON.stringify(S));delete c.tmr;
-  const now=Date.now(),data={app:BKAPP,tipo:'copia',v:1,appv:APPV,fecha:new Date(now).toISOString(),chasis:S.log.length,S:c};
+  const now=Date.now(),im={};S.log.forEach(e=>{if(e.im){const o=imGet(e.code);if(o)im[e.code]=o}});
+  const data={app:BKAPP,tipo:'copia',v:1,appv:APPV,fecha:new Date(now).toISOString(),chasis:S.log.length,S:c,im};
   const bytes=new TextEncoder().encode(JSON.stringify(data,null,1));
   if(await fileOut(bytes,`exposicion-gf-copie-${ymd()}.json`,'application/json','Exposición GF','Copia de siguranță a fost salvată.','Copia nu a putut fi salvată.')){S.bk=now;save();bkRender()}
 }
@@ -2355,6 +2376,7 @@ $('bkAdd').onclick=()=>{
   B.log.slice().sort((x,y)=>(x.ts||0)-(y.ts||0)).forEach(e=>{
     if(have.has(bkKey(e)))return;const x=JSON.parse(JSON.stringify(e));
     if(!x.code||codes.has(x.code)){const old=x.code;x.code=p5(++S.seq);if(old)re.push(old+'→'+x.code)}
+    if(x.im&&bkIn.im&&bkIn.im[e.code])x.im=imSet(x.code,bkIn.im[e.code]);else x.im=false;
     codes.add(x.code);S.log.push(x);n++;
   });
   S.fav=[...new Set([...(S.fav||[]),...(Array.isArray(B.fav)?B.fav:[])])];
@@ -2444,7 +2466,7 @@ function dxRender(){
   }else dxBars();
   $('dxRs').disabled=DX.st==='idle'&&DX.i===dxAct()[0];
   {const ee=S.log.find(x=>x.h===DX.h);$('dxFiS').textContent=`Fișa casetei ${DX.h}${ee&&ee.code?' · placă '+ee.code:''}`}
-  const e=S.log.find(x=>x.h===DX.h);$('dxFt').textContent=e?e.txt.replace(/\*/g,''):'';$('dxWa').href=e?wa(e.txt):'#';
+  const e=S.log.find(x=>x.h===DX.h);$('dxFt').textContent=e?e.txt.replace(/\*/g,''):'';{const im=e&&e.im?imGet(e.code):null;$('dxImg').hidden=!im;if(im)$('dxImg').src=im.d}$('dxWa').href=e?wa(e.txt):'#';
   dxClock();
 }
 function dxBars(){
@@ -2840,6 +2862,7 @@ $('rcP').oninput=e=>{const v=num(e.target.value);if(v>=1&&v<=3)rcSet({p:v})};
 
 /* Arranque en la última pantalla usada */
 {S.seq=Math.max(S.seq||0,...S.log.map(e=>+e.code||0));S.log.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).forEach(e=>{if(!e.code)e.code=p5(++S.seq)})}
+try{const live=new Set(S.log.map(e=>e.code));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith(IMK)&&k!==IMK+'pend'&&!live.has(k.slice(IMK.length)))localStorage.removeItem(k)}}catch(e){}
 isoBuild();
 setRed(!!S.red);
 if(LANG!=='es')S.lang=LANG;else if(!S.lang){const nl=(navigator.language||'es').toLowerCase();S.lang=!FRESH?'es':/^ro/.test(nl)?'ro':/^(es|ca|gl|eu)\b/.test(nl)?'es':'în'}
@@ -2973,6 +2996,7 @@ function tomaApply(){
   if(t.inf){S.bm='inf'}else if(t.draw>0){S.bm='ext';S.bv.ext=Math.round(t.draw);parts.push('burduf '+eqN(Math.round(t.draw))+' mm')}
   S.skip.bel=false;
   if(t.N>0){const k=Math.round(6*Math.log2(t.N));if(AP.some(a=>a.k===k)){S.nt=k;parts.push('f/'+apL(k))}}
+  if(t.img&&imSet('pend',{d:t.img,w:t.iw,h:t.ih,t:Date.now()}))parts.push('încadrare');
   if(t.mode&&VMODE[t.mode]!=null){S.cf=VMODE[t.mode];S.skip.fil=false;if(S.cf!=='0')parts.push('filtru '+S.cf)}
   save();build();
   undoX=null;undo={s:snap,zi:ZI,pt:zPt,hi:zHi};toast('Din vizor: '+parts.join(' · ')+'.');

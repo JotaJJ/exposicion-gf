@@ -73,8 +73,8 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 #body{overflow-y:auto;padding:0 12px 12px}
 #quick{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 10px;pointer-events:none}
 #quick>*{pointer-events:auto}
-#lchips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-#lchips .chip{min-height:40px;padding:2px 12px;background:rgba(24,22,20,.78)}
+#lchips{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-end;gap:5px}
+#lchips .chip{min-height:40px;min-width:42px;padding:2px 6px;background:rgba(24,22,20,.78);font-family:'Barlow Condensed',Barlow,sans-serif;font-size:17px;font-weight:600}
 #lchips .chip.on{background:var(--ink)}
 #shot{position:relative;flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:rgba(14,13,12,.45);box-shadow:0 0 0 4px rgba(0,0,0,.35);cursor:pointer;display:none;margin-left:auto}
 #shot::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--ink)}
@@ -880,6 +880,7 @@ function live(o){
   $('#warn').innerHTML=tg.map(([t,c])=>c==='new'?'<button class="tag bad" data-a="reload">'+t+'</button>':c.includes('out')&&T.src&&T.src.kind==='live'?'<button class="tag '+c+'" data-a="tab" data-t="cam">'+t+'</button>':c==='cal'&&T.src&&T.src.kind==='live'?'<button class="tag" data-a="cal" data-k="menu">'+t+'</button>':'<span class="tag '+c+'">'+t+'</span>').join('');
   const set=(id,t)=>{const e=$(id);if(e)e.textContent=t};
   set('#fd',distTxt(d));
+  {const e=$('#tilt');if(e){const h=(+S.th||1.5)*1000,f=o.f;e.innerHTML=h<=f*1.05?'Con el objetivo tan cerca del suelo no se puede calcular.':'<b>Bascula el objetivo hacia delante '+nf(Math.asin(f/h)*180/Math.PI,1)+'°</b><br>Con la cámara nivelada, el plano de enfoque pasa entonces por el suelo. Enfoca un punto lejano del suelo y comprueba uno cercano; cierra el diafragma para lo que sobresalga del suelo.<br>De lado funciona igual: con la distancia del objetivo a una pared, gira el objetivo ese ángulo.'}}
   {const e=$('#dof');if(e){const z=dof(o);e.innerHTML='<b>Nítido de '+esc(mTxt(z.near))+' a '+(isFinite(z.far)?esc(mTxt(z.far)):'∞')+'</b><br>Hiperfocal: '+esc(mTxt(z.H))+'. Enfocando ahí, queda nítido desde '+esc(mTxt(z.H/2))+' hasta el infinito.<br>Diafragma efectivo por el fuelle: f/'+fN(Math.round(z.Ne*10)/10)+'. Círculo de confusión: '+nf(z.c,2)+' mm.'}}
   set('#fb',isFinite(d)?'Fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro':'≈ focal')+' '+n1(o.ffd)+' + '+nf(o.dl)+' de extensión) · compensación +'+nf(o.ev,1)+' EV · ampliación '+nf(o.v/o.f-1,2)+'×':'A infinito: fuelle de la tablilla al vidrio ≈ '+nf(o.draw)+' mm ('+(o.ffdKnown?'registro del objetivo':'sin dato de registro: se toma la focal')+'), sin compensación.');
   set('#fr',rangeTxt(o));
@@ -919,6 +920,7 @@ const PANELS={
     +'<div class="lbl">Diafragma</div><div class="row">'+ns.map(n=>chip(Math.abs(n-S.N)<.01,'f/'+fN(n),'ap',n)).join('')+'</div>'
     +'<div class="det" id="dof"></div>'
     +'<p class="info" id="fb"></p><p class="info" id="fr"></p>'
+    +'<div class="lbl">Basculamiento: el suelo nítido de cerca a lejos</div><div class="inl"><label>Altura del objetivo <input type="number" id="th" inputmode="decimal" step="0.1" value="'+(+S.th||1.5)+'"> m</label></div><div class="det" id="tilt"></div>'
     +'<div class="lbl">Descentramientos (en el plano de la película)</div>'
     +'<div class="mv"><span>Vertical'+(C?limTxt(C.r,C.d):'')+'</span><b id="rv"></b><button class="ib" data-a="mv" data-k="rise" data-d="-5" aria-label="Bajar 5 mm">−5</button><button class="ib" data-a="mv" data-k="rise" data-d="5" aria-label="Subir 5 mm">+5</button>'
     +'<span>Lateral'+(C?limTxt(C.sr,C.sl):'')+'</span><b id="sv"></b><button class="ib" data-a="mv" data-k="shift" data-d="-5" aria-label="Izquierda 5 mm">−5</button><button class="ib" data-a="mv" data-k="shift" data-d="5" aria-label="Derecha 5 mm">+5</button></div>'
@@ -975,7 +977,7 @@ function ui(){
   $('#ptl').textContent=T.cal?'Calibrar el móvil':(TABS.find(t=>t[0]===S.tab)||TABS[0])[1];
   $('#body').innerHTML=open?(T.cal?calHTML():PANELS[S.tab]()):'';
   const ls=sesL(),L=lens();
-  $('#lchips').innerHTML=open?'':(ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'" aria-label="'+esc(n1(l.f)+' mm '+lname(l))+'">'+n1(l.f)+' mm</button>').join('')||chip(0,'+ Objetivos','pick','l'));
+  $('#lchips').innerHTML=open?'':(ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'" aria-label="'+esc(n1(l.f)+' mm '+lname(l))+'">'+n1(l.f)+'</button>').join('')||chip(0,'+ Objetivos','pick','l'));
   $('#shot').classList.toggle('on',!!T.src&&!T.cal);$('#empty').style.display=T.src?'none':'';
   const lk=$('#lk');lk.classList.toggle('on',!!T.src&&!T.cal);lk.setAttribute('aria-pressed',T.mov?'true':'false');lk.setAttribute('aria-label',T.mov?'Bloquear los movimientos del marco':'Desbloquear los movimientos del marco');
   lk.innerHTML=T.mov?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -1267,9 +1269,21 @@ async function capture(){
 /* ---------- vuelta a Exposición GF ---------- */
 function mainPage(){let l='es';try{l=(JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang)||'es'}catch(e){}return {es:'index.html',ro:'ro.html',en:'en.html'}[l]||'index.html'}
 /* «Exponer esta toma»: formato, cámara, objetivo, fuelle según el enfoque y filtro de la vista en B/N */
+// Miniatura del encuadre (lo que cae dentro del marco), con el mismo modo de color de la vista
+function frameThumb(){
+  const s=T.src,r=T.r;if(!s||!r||!s.el)return null;
+  const x0=Math.max(0,r.x0),y0=Math.max(0,r.y0),x1=Math.min(s.w,r.x1),y1=Math.min(s.h,r.y1);if(x1-x0<8||y1-y0<8)return null;
+  try{
+    const k=Math.min(1,240/Math.max(x1-x0,y1-y0)),c=document.createElement('canvas');c.width=Math.max(8,Math.round((x1-x0)*k));c.height=Math.max(8,Math.round((y1-y0)*k));
+    const g=c.getContext('2d');g.drawImage(s.el,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);
+    const m=MODES.find(q=>q[0]===S.mode);if(m&&m[2]){const w=m[2],id=g.getImageData(0,0,c.width,c.height),a=id.data;for(let i=0;i<a.length;i+=4){const v=a[i]*w[0]+a[i+1]*w[1]+a[i+2]*w[2];a[i]=a[i+1]=a[i+2]=v}g.putImageData(id,0,0)}
+    return {d:c.toDataURL('image/jpeg',.72),w:c.width,h:c.height};
+  }catch(e){return null}
+}
 function expo(){
   const o=optics(),L=o.L,d=FOCUS[S.fi];
   const t={t:Date.now(),fmt:S.fmt,cam:S.ses.c||null,lens:L.free?null:L.id,f:o.f,inf:!isFinite(d),draw:Math.round(o.draw*10)/10,v:Math.round(o.v*10)/10,mode:S.mode,N:+S.N||0};
+  const th=frameThumb();if(th){t.img=th.d;t.iw=th.w;t.ih=th.h}
   try{localStorage.setItem('gf.toma',JSON.stringify(t))}catch(e){}
   save();location.href='../'+mainPage()+'#toma';
 }
@@ -1334,6 +1348,7 @@ document.addEventListener('change',e=>{
   if(t.id==='ff'){S.ff=Math.max(10,+t.value||150);S.free=true}
   else if(t.id==='gn'){S.gn=Math.min(12,Math.max(2,+t.value|0||4))}
   else if(t.id==='plv'||t.id==='plh'){S[t.id]=+t.value||0}
+  else if(t.id==='th'){S.th=Math.max(.1,+t.value||1.5)}
   else if(t.id==='cw'||t.id==='ch'){S[t.id]=Math.max(10,+t.value||100)}
   else if(t.id==='pf'){T.pf35=+t.value>5?+t.value:0;if(T.pf35)store.set('pf35',T.pf35)}
   else if(t.id==='dev'){startLive(t.value);return}
