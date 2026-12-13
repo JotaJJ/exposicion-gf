@@ -555,24 +555,26 @@ details.dx b{color:var(--ink)}
 details.dx[open] summary{color:var(--acc)}
 </style>
 <section class="scr" data-s="3" id="s4" hidden>
-  <div class="res" aria-live="polite">
+  <div class="tim" id="tim" aria-live="polite">
     <div class="k">Expunere finală</div>
     <div class="big num" id="rT">—</div>
     <div class="sub" id="rSub"></div>
-    <div class="bar" id="bar" aria-hidden="true"></div>
-    <div class="leg" id="leg"></div>
-    <div class="facts" id="rFacts"></div>
-    <ul class="warn" id="rWarn"></ul>
-  </div>
-  <h3 class="t">Temporizator</h3>
-  <p class="small ex" style="margin:0 0 10px">Pentru poziția T sau B. Semnal scurt în fiecare minut și triplu la închidere. Continuă să numere chiar dacă schimbi ecranul.</p>
-  <div class="tim">
     <div class="anaonly aface" id="fTD"></div>
     <div class="clock" id="tD">0:00</div>
     <div class="tst" id="tS">Gata</div>
     <div class="tprog"><i id="tP"></i></div>
     <div class="tbtn"><button class="p" id="tGo">Pornește</button><button id="tRs">Resetează</button></div>
+    <div class="tsv" id="tSv" hidden><p id="tSvT"></p><button class="p" id="tNx">Caseta următoare ›</button></div>
     <label class="chk"><input type="checkbox" id="pre" checked> Numărătoare inversă de 3 s</label>
+  </div>
+  <ul class="warn" id="rWarn"></ul>
+  <p class="small ex" id="tHelp" style="margin:12px 0 0">Când pornești expunerea (sau apeși «Expusă» dacă folosești obturatorul), caseta se salvează singură în caiet cu ora, locația și încadrarea. Cu temporizatorul: bip scurt în fiecare minut și triplu la final; continuă să numere chiar dacă schimbi ecranul.</p>
+  <details class="rvc" id="rvc">
+    <summary><span class="zrs"><b>Verifică calculul</b><small id="rvcS"></small></span></summary>
+  <div class="res">
+    <div class="bar" id="bar" aria-hidden="true"></div>
+    <div class="leg" id="leg"></div>
+    <div class="facts" id="rFacts"></div>
   </div>
   <h3 class="t">Diafragme</h3>
   <p class="small ex" style="margin:0 0 6px">Reciprocitatea nu este liniară: o treaptă de închidere poate costa mult mai mult decât dublul. Atinge un rând pentru a-l folosi.</p>
@@ -602,10 +604,29 @@ details.dx[open] summary{color:var(--acc)}
     </ul>
     <p>Niciun tabel nu înlocuiește un test cu lumina ta, revelatorul tău și exponometrul tău.</p>
   </details>
+  </details>
 </section>
 
 <style>
 .tim{border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:18px;text-align:center}
+#tim .k{color:var(--dim);font-size:calc(14px*var(--fs))}
+#tim .big{font-size:clamp(48px,15vw,calc(84px*var(--fs)));margin:2px 0 2px}
+#tim .sub{color:var(--dim);margin-bottom:12px}
+#tim.obt .aface,#tim.obt .clock,#tim.obt .tprog,#tim.obt #tRs,#tim.obt .chk{display:none!important}
+#tim.obt .tbtn{grid-template-columns:1fr;margin-top:12px}
+#tim.obt .tst{color:var(--ink)}
+#tim.obt .tst.run{color:var(--acc)}
+#s4 .aface{width:min(62vw,230px)}
+.tbtn button.q{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.tsv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-bottom:calc(var(--botH,96px) + 16px)}
+.tsv p{margin:0 0 10px;font-size:calc(16px*var(--fs))}
+.tsv p b{color:var(--acc)}
+.tsv button{width:100%;min-height:60px;border-radius:14px;font-weight:600;font-size:calc(19px*var(--fs));border:1px solid var(--acc);background:var(--acc);color:var(--on)}
+.tsv button[hidden]{display:none}
+details.rvc{margin-top:18px}
+details.rvc>summary{min-height:56px}
+details.rvc .res{margin-top:6px}
+details.rvc .bar{margin-top:4px}
 .clock{font:600 clamp(72px,24vw,calc(132px*var(--fs)))/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .tst{font-size:calc(18px*var(--fs));font-weight:600;color:var(--dim);min-height:1.5em}
 .tst.run{color:var(--acc)}
@@ -859,7 +880,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 :root.ana .fld>span,:root.ana .lab{text-transform:uppercase;letter-spacing:.07em;font-size:calc(12.5px*var(--fs))}
 #zTgtL,#s1 .fld:has(#zHt)>span{font-weight:700;color:var(--ink)}
 :root.ana:not(.red) .card,:root.ana:not(.red) .tim{background:linear-gradient(180deg,#201d1a,#151311);box-shadow:inset 0 1px 0 rgba(255,240,210,.06),inset 0 -3px 10px rgba(0,0,0,.55)}
-:root.ana:not(.red) .tbtn button.p,:root.ana:not(.red) #bNext{background:linear-gradient(180deg,#f7b75e,#d98a2b);border-color:#a8661c;color:#1a1208;box-shadow:0 3px 0 #6e430f,inset 0 1px 0 rgba(255,255,255,.35)}
+:root.ana:not(.red) .tbtn button.p,:root.ana:not(.red) #tNx,:root.ana:not(.red) #bNext{background:linear-gradient(180deg,#f7b75e,#d98a2b);border-color:#a8661c;color:#1a1208;box-shadow:0 3px 0 #6e430f,inset 0 1px 0 rgba(255,255,255,.35)}
 :root.ana:not(.red) .tbtn button.p:active,:root.ana:not(.red) #bNext:active{transform:translateY(2px);box-shadow:0 1px 0 #6e430f}
 :root.ana .clock{font-size:clamp(40px,12vw,calc(60px*var(--fs)));color:var(--dim);margin-top:2px}
 :root.ana #dxClk.blink{color:var(--acc)}
@@ -1732,8 +1753,8 @@ $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   $('bar').innerHTML=pos>0.02?segs.map(s=>`<i style="width:${Math.max(0,s[1])/pos*100}%;background:${s[2]}"></i>`).join(''):'';
   $('leg').innerHTML=segs.map(s=>`<div class="${Math.abs(s[1])<0.02?'z':''}"><i style="background:${s[2]}"></i><strong style="font-weight:500">${s[0]}</strong><span class="num">${s[3]}</span><b>${fmtEV(s[1])}</b></div>`).join('')+`<div><i></i><strong style="font-weight:600">Total</strong><span></span><b>${fmtEV(tot)} EV</b></div>`;
   const fx=[];
-  if(c.tc<1){const sh=SH.reduce((a,b)=>Math.abs(lg(b[0]/c.tc))<Math.abs(lg(a[0]/c.tc))?b:a);const d=lg(sh[0]/c.tc);fx.push(['Obturator',sh[1]+(Math.abs(d)>=0.15?` (${fmtEV(d)} EV)`:'')])}
-  else fx.push(['Obturator','T sau B cu temporizator']);
+  if(c.tc<1){const sh=SH.reduce((a,b)=>Math.abs(lg(b[0]/c.tc))<Math.abs(lg(a[0]/c.tc))?b:a);const d=lg(sh[0]/c.tc);SHT=sh[1]+(Math.abs(d)>=0.15?` (${fmtEV(d)} EV)`:'');fx.push(['Obturator',SHT])}
+  else{SHT='';fx.push(['Obturator','T sau B cu temporizator'])}
   const di=devInfo(c);fx.push(['Developare',di.proc?di.short:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'}`]);
   $('rFacts').innerHTML=fx.map(x=>`<div class="fact"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
   const w=[];
@@ -1761,7 +1782,9 @@ $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   $('rWarn').innerHTML=w.map(x=>`<li class="${x[1]||''}">${x[0]}</li>`).join('');
   const kb=S.nt-S.nt%3,kl=[];for(let k=Math.max(0,kb-12);k<=Math.min(57,kb+15);k+=3)kl.push(k);if(!kl.includes(S.nt)){kl.push(S.nt);kl.sort((a,b)=>a-b)}
   $('tb').innerHTML=kl.map(k=>{const ind=c.ind*2**((k-S.nt)/3),R=recip(c.r,ind);return `<tr class="${k===S.nt?'on':''}"><td><button data-k="${k}"><span class="fn">f/${apL(k)}</span></button></td><td><button data-k="${k}">${fmtT(ind)}</button></td><td><button data-k="${k}">${R.k==='nod'?'—':fmtEV(lg(R.tc/ind))}${R.k!=='ok'?' *':''}</button></td><td><button data-k="${k}"><b>${fmtT(R.tc)}</b></button></td></tr>`}).join('');
-  if(!T.on)showClock(c.tc);
+  timRender(c);
+  $('rvcS').textContent=(segs.filter(s=>Math.abs(s[1])>=0.02).map(s=>`${s[0]} ${fmtEV(s[1])}`).join(' · ')||'Fără corecții')+' · diafragme și surse';
+  if(S.step===LAST&&liveEnt())saveEntry({live:true});
   zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
   isoSync();isoLkRender();bkRender();
@@ -1802,7 +1825,7 @@ function zSug(c){const dir=c.zNr>2?1:-1;for(let t=S.z.t+dir;t>=0&&t<S.z.ht;t+=di
 function nLab(n){const a=Math.abs(n),fr=a%1?'½':'',w=Math.floor(a);const v=(w||!fr?w:'')+fr;return n===0?'N (normal)':n>0?'N+'+v+' (expansiune)':'N−'+v+' (contracție)'}
 function zLoad(file){
   if(!file)return;
-  try{file.arrayBuffer().then(b=>{zGps=exifGPS(b);if(zGps&&!S.loc)S.loc=Object.assign({},zGps,{src:'foto'});render()}).catch(()=>{})}catch(e){}
+  try{file.arrayBuffer().then(b=>{zGps=exifGPS(b);if(zGps&&!S.loc)S.loc=Object.assign({},zGps,{src:'foto',t:Date.now()});render()}).catch(()=>{})}catch(e){}
   const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{
     const k=Math.min(1,720/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
@@ -2015,7 +2038,7 @@ function holdRender(){
   $('holdC').innerHTML=Array.from({length:24},(_,i)=>i+1).map(n=>`<button data-h="${n}" class="${n===S.hold?'on':''} ${used.has(n)?'used':''}" aria-label="Caseta ${n}${used.has(n)?' (salvat)':''}">${n}</button>`).join('');
 }
 let logOpen=null;
-$('holdC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.h;S.hold=n;
+$('holdC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.h;if(n!==S.hold){const o=S.log.find(x=>x.h===n&&!x.rv);S.note=o&&o.note||''}S.hold=n;
   if(S.log.some(x=>x.h===n)){logOpen=n;go(LAST);render();setTimeout(()=>{const el=$('lr-'+n);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})},80)}else render()};
 
 /* Ficha, WhatsApp y cuaderno */
@@ -2071,7 +2094,9 @@ function fichaRender(c,di){
     $('dvN').textContent=di.why;
     $('dvS').innerHTML=(sel==='own'&&!isFinite(di.base)?'Scrie timpul tău N în minute. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Valorile N± sunt un punct de plecare (×1,4 pe treaptă este obișnuit); ajustează-le cu testele tale.</span>';
   }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
-  {const pi=imPend();$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d}
+  {const le=liveEnt(),pi=imPend()||(le&&le.im?imGet(le.code):null);$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d;
+   $('fFig').querySelector('figcaption').textContent=le&&!imPend()?'Încadrarea din vizor, salvată cu această casetă.':'Încadrarea din vizor: se va salva cu această casetă.';
+   $('svB').textContent=le?'În caiet ✓':'Salvează în caiet';$('nxB').textContent=le?'Treci la caseta următoare':'Salvează și treci la caseta următoare'}
   if(document.activeElement!==$('note'))$('note').value=S.note;
   const txt=fichaTxt(c,di);$('fTxt').textContent=txt.replace(/\*/g,'');$('waL').href=wa(txt);fichaRender.txt=txt;fichaRender.di=di;
   const g=groups();
@@ -2089,18 +2114,38 @@ $('note').oninput=e=>{S.note=e.target.value;render(1)};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiat',false)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiat',false)}catch(_){toast('Nu s-a putut copia: ține apăsat pe text',false)}a.remove()}}
 $('cpB').onclick=()=>copy(fichaRender.txt);
 $('cpAll').onclick=()=>copy(logTxt());
-function saveEntry(){
+function saveEntry(o={}){
   const c=calc(),di=devInfo(c),f=c.f;
   const k=di.proc?`${short(f)} · ${di.short}`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'} (${short(f)})`;
   const code=nextCode();if(+code>(S.seq||0))S.seq=+code;
-  const old=S.log.find(e=>e.h===S.hold&&!e.rv);if(!S.note.trim()&&old&&old.note)S.note=old.note;const note=S.note.trim();
+  const old=S.log.find(e=>e.h===S.hold&&!e.rv);if(!o.live&&!S.note.trim()&&old&&old.note)S.note=old.note;const note=S.note.trim();
+  const st=shotTs()||(old&&old.st)||null;
   S.log=S.log.filter(e=>e.h!==S.hold);
   {const pi=imPend();if(pi){if(imSet(code,pi))imDel('pend');else toast('Nu mai este spațiu pentru a salva miniatura încadrării.')}}
-  S.log.push({im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} la f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),ts:Date.now()});
-  S.note='';$('note').value='';
+  S.log.push({im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} la f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),st,ts:o.live&&old?old.ts:Date.now()});
+}
+/* Chasis de esta sesión ya en el cuaderno (sin revelar) y si se puede seguir actualizando desde Ficha */
+const curEnt=()=>S.log.find(e=>e.h===S.hold&&!e.rv)||null;
+const liveEnt=()=>{const e=curEnt(),ts=shotTs();return e&&e.st&&ts&&e.st===ts?e:null};
+function nextHold(){undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};const was=!!liveEnt();saveEntry();const h=S.hold;S.hold=S.hold%24+1;RESET[2]();S.note='';S.shot=null;T.st='idle';build();go(0);render();toast(was?`Acum caseta ${S.hold}.`:`Casetă ${h} salvată. Acum ${S.hold}.`)}
+/* Al exponer: el chasis se guarda solo, con la hora y, si hay permiso, la ubicación */
+function autoSave(){
+  const h=S.hold,had=!!curEnt();saveEntry();save();
+  toast(had?`Casetă ${h} actualizată în caiet.`:`Casetă ${h} salvată în caiet.`,false);
+  autoGeo(h);
+}
+function autoGeo(h){
+  if(S.loc&&S.loc.t&&Date.now()-S.loc.t<20*60e3)return;
+  if(!navigator.geolocation||!navigator.permissions||!navigator.permissions.query)return;
+  const get=()=>navigator.geolocation.getCurrentPosition(p=>{
+    const hd=S.loc&&S.loc.src==='visor'?S.loc.hd:null;
+    S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps',t:Date.now()};if(hd!=null)S.loc.hd=hd;
+    if(S.hold===h&&liveEnt())saveEntry({live:true});render();
+  },()=>{},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
+  try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')get()}).catch(()=>{})}catch(e){}
 }
 $('svB').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry();render();toast(`Casetă ${S.hold} salvată în caiet.`)};
-$('nxB').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry();const h=S.hold;S.hold=S.hold%24+1;RESET[2]();S.note='';S.shot=null;build();go(0);render();toast(`Casetă ${h} salvată. Acum ${S.hold}.`)};
+$('nxB').onclick=nextHold;$('tNx').onclick=nextHold;
 const esc=t=>t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 $('logL').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const n=+o.dataset.open;logOpen=n;dxOpen(n);return}const b=e.target.closest('[data-del]');if(!b)return;undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=S.log.filter(x=>x.h!==+b.dataset.del);render();toast(`Casetă ${b.dataset.del} șters din caiet.`)};
 $('clrLog').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=[];render();toast('Caiet golit.')};
@@ -2113,7 +2158,7 @@ function locTxt(){const p=(S.place||'').trim(),l=S.loc;const a=[];if(p)a.push(p)
 let zGps=null;
 function tkRender(){
   const ts=shotTs();
-  $('tkT').innerHTML=ts?`<b>${fmtDT(ts)}</b> · ${S.shot.src==='man'?'notată manual':'la începutul expunerii'}`:'Se notează singură când pornești expunerea cu temporizatorul.';
+  $('tkT').innerHTML=ts?`<b>${fmtDT(ts)}</b> · ${S.shot.src==='man'?'notată manual':S.shot.src==='obt'?'la apăsarea «Expusă»':'la începutul expunerii'}`:'Se notează singură la expunere: când apeși Pornește pe temporizator sau «Expusă» dacă folosești obturatorul.';
   if(document.activeElement!==$('place'))$('place').value=S.place||'';
   const l=S.loc;$('mapL').hidden=!l;$('geoX').hidden=!l;if(l)$('mapL').href=mapUrl(l);
   if(!$('geoT').dataset.busy)$('geoT').textContent=l?`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}${l.acc?` (±${l.acc} m)`:''} · ${l.src==='foto'?'din fotografia din Măsurare':l.src==='visor'?'din vizor'+(l.hd!=null?` · camera spre ${l.hd}°`:''):'GPS-ul telefonului'}`:zGps?'Fotografia din Măsurare are coordonate: apasă Geolocalizează sau folosește-le pe cele din fotografie.':'';
@@ -2123,10 +2168,10 @@ $('place').oninput=e=>{S.place=e.target.value;render(1)};
 $('geoX').onclick=()=>{S.loc=null;render()};
 $('geoB').onclick=()=>{
   const g=$('geoT');
-  const fail=m=>{delete g.dataset.busy;if(zGps){S.loc=Object.assign({},zGps,{src:'foto'});render();g.textContent=m+' Folosesc coordonatele fotografiei.'}else g.textContent=m+' Scrie locul manual.'};
+  const fail=m=>{delete g.dataset.busy;if(zGps){S.loc=Object.assign({},zGps,{src:'foto',t:Date.now()});render();g.textContent=m+' Folosesc coordonatele fotografiei.'}else g.textContent=m+' Scrie locul manual.'};
   if(!navigator.geolocation){fail('Acest browser nu oferă locația.');return}
   g.dataset.busy=1;g.textContent='Se caută locația…';
-  try{navigator.geolocation.getCurrentPosition(p=>{delete g.dataset.busy;S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps'};render()},e=>fail(e.code===1?'Fără permisiune de localizare: activeaz-o în setările browserului sau ale telefonului.':'Nu s-a putut obține locația.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail('Fără permisiune de localizare.')}
+  try{navigator.geolocation.getCurrentPosition(p=>{delete g.dataset.busy;S.loc={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),src:'gps',t:Date.now()};render()},e=>fail(e.code===1?'Fără permisiune de localizare: activeaz-o în setările browserului sau ale telefonului.':'Nu s-a putut obține locația.'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){fail('Fără permisiune de localizare.')}
 };
 /* Coordenadas GPS guardadas dentro de la foto (EXIF de JPEG) */
 function exifGPS(buf){
@@ -2207,13 +2252,26 @@ const T={on:false,st:'idle',dur:0,left:0,t0:0,pe:0,lm:0,id:0};
 let ac=null,wl=null;
 function beep(fr,d,at=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.value=0.18;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+at;o.start(t);o.stop(t+d)}catch(e){}}
 function clk(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
-function showClock(t){$('tD').textContent=t<1?fmtT(t):clk(t);$('tP').style.width='0';$('tS').textContent=t<1?'Folosește obturatorul':'Gata';$('tS').className='tst';$('tGo').textContent='Pornește'}
+let SHT='';
+function showClock(t){$('tD').textContent=t<1?fmtT(t):clk(t);$('tP').style.width='0';$('tS').textContent=t<1?'Folosește obturatorul'+(SHT?': '+SHT:''):'Gata';$('tS').className='tst';$('tGo').textContent=t<1?'Expusă':'Pornește'}
+const hhmm=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):fmtDT(ts)};
+function timRender(c){
+  const sh=c.tc<1,e=curEnt();
+  $('tim').classList.toggle('obt',sh);
+  if(!T.on&&!(T.st==='done'&&T.h===S.hold&&Math.abs(T.dur-c.tc)<1e-9)){T.st='idle';showClock(c.tc)}
+  const idle=!T.on;
+  if(T.st==='idle'&&e)$('tGo').textContent='Repetă';
+  $('tGo').classList.toggle('p',!(idle&&e));$('tGo').classList.toggle('q',!!(idle&&e));
+  $('tSv').hidden=!e;$('tNx').hidden=!idle;
+  if(e){const L=S.loc&&e.st?' · cu locație':e.st?' · fără locație (Geolocalizează în Fișă)':'';
+    $('tSvT').innerHTML=e.st?`✓ <b>Casetă ${e.h}</b> expusă la ${hhmm(e.st)} și salvată în caiet${L}.`:`<b>Casetă ${e.h}</b> este deja în caiet (salvată ${hhmm(e.ts)}).`}
+}
 function tick(){
   const now=Date.now();
   if(T.st==='pre'){const r=(T.pe-now)/1000;if(r<=0){T.st='run';T.t0=now;T.lm=Math.floor(T.dur/60);beep(880,0.5)}else{const n=Math.ceil(r);if(n!==T.lm){T.lm=n;beep(660,0.12)}$('tD').textContent=String(n);$('tS').textContent='Pregătește-te';live(calc());return}}
   if(T.st!=='run')return;
   T.left=T.dur-(now-T.t0)/1000;
-  if(T.left<=0){T.st='done';T.on=false;clearInterval(T.id);$('tD').textContent='0:00';$('tP').style.width='100%';$('tS').textContent='Închide obturatorul';$('tS').className='tst run';$('tGo').textContent='Repetă';beep(990,0.18);beep(990,0.18,0.25);beep(990,0.4,0.5);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}try{wl&&wl.release()}catch(e){}live(calc());return}
+  if(T.left<=0){T.st='done';T.on=false;clearInterval(T.id);$('tD').textContent='0:00';$('tP').style.width='100%';$('tS').textContent='Închide obturatorul';$('tS').className='tst run';$('tGo').textContent='Repetă';timRender(calc());setTimeout(()=>{try{$('tSv').scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}},400);beep(990,0.18);beep(990,0.18,0.25);beep(990,0.4,0.5);try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch(e){}try{wl&&wl.release()}catch(e){}live(calc());return}
   const mn=Math.floor(T.left/60);if(mn<T.lm){T.lm=mn;beep(740,0.1)}
   $('tD').textContent=clk(T.left);$('tP').style.width=(100-T.left/T.dur*100)+'%';$('tS').textContent='Obturator deschis';$('tS').className='tst run';
   live(calc());
@@ -2221,12 +2279,12 @@ function tick(){
 $('tGo').onclick=()=>{
   if(T.st==='run'||T.st==='pre'){T.st='pause';clearInterval(T.id);$('tGo').textContent='Continuă';$('tS').textContent='În pauză';live(calc());return}
   if(T.st==='pause'){T.st='run';T.t0=Date.now()-(T.dur-T.left)*1000;T.id=setInterval(tick,100);$('tGo').textContent='Pauză';return}
-  const c=calc();S.shot={h:S.hold,ts:Date.now(),src:'tim'};save();tkRender();
-  if(c.tc<1){showClock(c.tc);$('tS').textContent='Oră notată. Folosește obturatorul';return}
-  T.dur=c.tc;T.left=c.tc;T.on=true;beep(1,0.01);
+  const c=calc();S.shot={h:S.hold,ts:Date.now(),src:c.tc<1?'obt':'tim'};autoSave();tkRender();
+  if(c.tc<1){T.st='done';T.h=S.hold;T.dur=c.tc;T.on=false;$('tS').textContent='✓ Expusă';$('tS').className='tst run';timRender(c);$('tGo').textContent='Repetă';return}
+  T.dur=c.tc;T.left=c.tc;T.h=S.hold;T.on=true;beep(1,0.01);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
   if(S.pre){T.st='pre';T.pe=Date.now()+3000;T.lm=4}else{T.st='run';T.t0=Date.now();T.lm=Math.floor(T.dur/60);beep(880,0.5)}
-  $('tGo').textContent='Pauză';clearInterval(T.id);T.id=setInterval(tick,100);tick();
+  $('tGo').textContent='Pauză';clearInterval(T.id);T.id=setInterval(tick,100);tick();timRender(c);$('tGo').textContent='Pauză';
 };
 $('tRs').onclick=()=>{clearInterval(T.id);T.st='idle';T.on=false;try{wl&&wl.release()}catch(e){}render()};
 
@@ -3027,7 +3085,7 @@ function tomaApply(){
   S.skip.bel=false;
   if(t.N>0){const k=Math.round(6*Math.log2(t.N));if(AP.some(a=>a.k===k)){S.nt=k;parts.push('f/'+apL(k))}}
   if(t.img&&imSet('pend',{d:t.img,w:t.iw,h:t.ih,t:Date.now()}))parts.push('încadrare');
-  if(t.geo&&isFinite(t.geo.lat)&&isFinite(t.geo.lon)){S.loc={lat:+t.geo.lat,lon:+t.geo.lon,acc:t.geo.acc||null,src:'visor',hd:t.geo.hd!=null?Math.round(t.geo.hd):null};parts.push('loc')}
+  if(t.geo&&isFinite(t.geo.lat)&&isFinite(t.geo.lon)){S.loc={lat:+t.geo.lat,lon:+t.geo.lon,acc:t.geo.acc||null,src:'visor',hd:t.geo.hd!=null?Math.round(t.geo.hd):null,t:Date.now()};parts.push('loc')}
   if(t.mode&&VMODE[t.mode]!=null){S.cf=VMODE[t.mode];S.skip.fil=false;if(S.cf!=='0')parts.push('filtru '+S.cf)}
   save();build();
   undoX=null;undo={s:snap,zi:ZI,pt:zPt,hi:zHi};toast('Din vizor: '+parts.join(' · ')+'.');

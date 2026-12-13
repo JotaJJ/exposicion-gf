@@ -58,9 +58,9 @@ button.tag{border:0;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer
 .ib{flex:none;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);padding:0 12px;cursor:pointer}
 .icb{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(24,22,20,.72);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
 .icb svg{width:22px;height:22px}
-.ib.expo{min-height:44px;border-color:var(--acc);color:var(--acc);font-weight:600;font-size:15px;background:rgba(24,22,20,.72)}
+.ib.expo{min-height:44px;border-color:var(--acc);color:var(--acc);font-weight:600;font-size:15px;line-height:1.1;max-width:8.6em;white-space:normal;text-align:center;background:rgba(24,22,20,.72)}
 </style>
-<header id="top"><button class="icb" data-a="home" aria-label="Acasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button><div id="sum"><div id="s1"><span class="l1">Vizor format mare</span></div></div><button class="ib expo" data-a="expo" aria-label="Expune acest cadru">Expune</button><div id="s2">Alege o sursă ca să începi</div><div id="warn"></div></header>
+<header id="top"><button class="icb" data-a="home" aria-label="Acasă"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></button><div id="sum"><div id="s1"><span class="l1">Vizor format mare</span></div></div><button class="ib expo" data-a="expo" aria-label="Calculează expunerea acestui cadru">Calculează expunerea</button><div id="s2">Alege o sursă ca să începi</div><div id="warn"></div></header>
 
 <style>
 #dock{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);pointer-events:none}
@@ -1350,7 +1350,7 @@ async function capture(){
 
 /* ---------- vuelta a Exposición GF ---------- */
 function mainPage(){let l='es';try{l=(JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang)||'es'}catch(e){}return {es:'index.html',ro:'ro.html',en:'en.html'}[l]||'index.html'}
-/* «Exponer esta toma»: formato, cámara, objetivo, fuelle según el enfoque y filtro de la vista en B/N */
+/* «Calcular exposición»: formato, cámara, objetivo, fuelle según el enfoque y filtro de la vista en B/N */
 // Miniatura del encuadre (lo que cae dentro del marco), con el mismo modo de color de la vista
 function frameThumb(){
   const s=T.src,r=T.r;if(!s||!r||!s.el)return null;
