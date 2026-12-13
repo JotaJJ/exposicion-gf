@@ -544,7 +544,7 @@ function vb(x){const v=x.src==='u'||x.mod?['u','Datos tuyos']:CAT_OK[x.src]?['ok
 const CDB=RAW_C.map(c=>Object.assign({id:slug(c.b+' '+c.m)},c));
 
 // Área útil aproximada de cada chasis, en mm
-const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10':{n:'8×10″',w:248,h:197},'9x12':{n:'9×12 cm',w:113,h:84},'13x18':{n:'13×18 cm',w:173,h:124},'18x24':{n:'18×24 cm',w:234,h:174},otro:{n:'Otro'}};
+const FMT={'4x5':{n:'4×5″',w:120,h:95},'5x7':{n:'5×7″',w:171,h:121},'8x10':{n:'8×10″',w:248,h:197},'9x12':{n:'9×12 cm',w:113,h:84},'13x18':{n:'13×18 cm',w:173,h:124},'18x24':{n:'18×24 cm',w:234,h:174},otro:{n:'Otro'},'6x7':{n:'6×7 rollo',w:70,h:56,roll:1},'6x9':{n:'6×9 rollo',w:84,h:56,roll:1},'6x12':{n:'6×12 rollo',w:112,h:56,roll:1},'6x17':{n:'6×17 rollo',w:168,h:56,roll:1}};
 function yrs(y){if(y==null||y==='')return '';if(typeof y==='string')return y;const a=(y[2]?'≈':'')+y[0];return y.length<2?a:y[1]===0?'desde '+a:y[1]==null?a+'–?':y[1]===y[0]?a:a+'–'+y[1]}
 const MODES=[['color','Color',null],['pan','B/N',[.30,.59,.11]],['y8','Amarillo 8',[.334,.623,.043]],['o21','Naranja 21',[.476,.515,.009]],['r25','Rojo 25',[.86,.135,.005]],['g11','Verde 11',[.193,.758,.049]],['b47','Azul 47',[.034,.337,.629]],['pg','Papel grado fijo',[.02,.08,.90]],['pmg','Papel multigrado',[.02,.40,.58]]];
 const FOCUS=[Infinity,30,15,10,7,5,4,3,2.5,2,1.6,1.3,1.1,1,.9,.8,.7,.6,.5];
@@ -554,7 +554,7 @@ const ICO={obj:SV('<path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5"
 const covers=ic=>!ic?'':ic>=312?'cubre 8×10':ic>=205?'cubre 5×7':ic>=148?'cubre 4×5':'no cubre 4×5';
 
 /* ---------- estado ---------- */
-const S=Object.assign({N:22,grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+const S=Object.assign({cmp:false,N:22,grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
 // Versión anterior: objetivos simples {f,ic}. Si no eran los de ejemplo, pasan a «Mi equipo»
 if(Array.isArray(S.lenses)){
   const def='90/216,150/210,210/295,300/420',was=S.lenses.map(l=>l.f+'/'+l.ic).join(',');
@@ -777,6 +777,14 @@ function overlay(o,r){
   const k=Math.min(22,(X1-X0)/6,(Y1-Y0)/6);x.lineWidth=3.5;x.beginPath();
   for(const [px,py,sx,sy] of [[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]]){x.moveTo(px,py+sy*k);x.lineTo(px,py);x.lineTo(px+sx*k,py)}x.stroke();
   x.lineWidth=1.2;x.strokeStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(c[0]-9,c[1]);x.lineTo(c[0]+9,c[1]);x.moveTo(c[0],c[1]-9);x.lineTo(c[0],c[1]+9);x.stroke();
+  if(T.cr&&T.cr.length){
+    x.font='600 14px "Barlow Condensed",sans-serif';x.textBaseline='top';
+    for(const q of T.cr){const a2=P(q.x0,q.y0),b2=P(q.x1,q.y1),qx=Math.min(a2[0],b2[0]),qy=Math.min(a2[1],b2[1]),qw=Math.abs(b2[0]-a2[0]),qh=Math.abs(b2[1]-a2[1]);
+      x.setLineDash([7,5]);x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.5)';x.strokeRect(qx,qy,qw,qh);x.lineWidth=1.5;x.strokeStyle='#8fd3ff';x.strokeRect(qx,qy,qw,qh);x.setLineDash([]);
+      const t=n1(q.f)+' mm',tw=x.measureText(t).width+10,lx=Math.max(2,Math.min(V.W-tw-2,qx+4)),ly=Math.max(2,qy+4);
+      x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx,ly,tw,19);x.fillStyle='#8fd3ff';x.fillText(t,lx+5,ly+2)}
+    x.textBaseline='alphabetic';
+  }
   if(!S.zoom)edgeArrows(x,r);
   if(S.level&&s.kind==='live'&&!T.frozen)drawLevel(x,r);
 }
@@ -888,11 +896,14 @@ const PANELS={
     const C=cam(),ls=sesL(),L=lens();
     return '<div class="lbl">Cámara</div><div class="row">'+chip(!!C,C?esc(cname(C))+'<small>'+esc(FMT[C.fmt]?FMT[C.fmt].n:C.fmt||'')+'</small>':'Elegir cámara…','pick','c')+'</div>'
       +'<div class="lbl">Objetivos</div><div class="row">'+ls.map(l=>'<button class="chip'+(!S.free&&L.id===l.id?' on':'')+'" data-a="lens" data-k="'+esc(l.id)+'">'+n1(l.f)+' mm<small>'+esc(l.s||'propio')+'</small></button>').join('')+chip(0,'+ Añadir…','pick','l')+'</div>'
+      +(ls.length>1||(S.free&&ls.length)?'<div class="row" style="margin-top:8px">'+chip(S.cmp,'Comparar objetivos','tog','cmp')+'</div><p class="info">Dibuja a la vez los marcos de los demás objetivos de hoy, con su focal.</p>':'')
       +lensDet(L)
       +'<div class="lbl">Otra focal</div><div class="inl"><label><input type="number" id="ff" inputmode="decimal" min="10" max="3000" value="'+(+S.ff||150)+'"> mm</label><button class="chip'+(S.free?' on':'')+'" data-a="free">Usar esta</button></div>'
       +'<div class="row" style="margin-top:12px">'+chip(0,'Equipo…','ses')+'</div>';
   },
-  fmt:()=>{const C=cam();return '<div class="lbl">Formato de placa</div><div class="row">'+Object.entries(FMT).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
+  fmt:()=>{const C=cam(),E=Object.entries(FMT);return '<div class="lbl">Formato de placa</div><div class="row">'+E.filter(([k,f])=>!f.roll).map(([k,f])=>chip(S.fmt===k,f.n,'fmt',k)).join('')+'</div>'
+    +'<div class="lbl">Respaldo de rollo</div><div class="row">'+E.filter(([k,f])=>f.roll).map(([k,f])=>chip(S.fmt===k,k.replace('x','×'),'fmt',k)).join('')+'</div>'
+    +'<p class="info">Con un respaldo de rollo o un respaldo reductor (por ejemplo, 4×5 en una 8×10), elige aquí el formato que vas a exponer.</p>'
     +(S.fmt==='otro'?'<div class="inl" style="margin-top:10px"><label><input type="number" id="cw" inputmode="decimal" value="'+(+S.cw||120)+'"> ×</label><label><input type="number" id="ch" inputmode="decimal" value="'+(+S.ch||95)+'"> mm</label></div>':'')
     +'<div class="lbl">Orientación del chasis</div><div class="row">'+chip(!S.vert,'Horizontal','vert','h')+chip(S.vert,'Vertical','vert','v')+chip(S.zoom,'Ampliar al marco','tog','zoom')+'</div>'
     +'<p class="info">Área útil aproximada del chasis: '+esc(filmTxt())+(C?'. Cámara: '+esc(cname(C)):'')+'. «Ampliar al marco» llena la pantalla con el encuadre; va bien con teleobjetivos.</p>'
@@ -979,11 +990,20 @@ function onTap(){
   if(c&&!T.hint){T.hint=true;toast('Toca la imagen para volver a ver los controles')}
   layout();refresh();
 }
+// Marcos de los demás objetivos de hoy, a la misma distancia y con los mismos descentramientos
+function cmpRects(o,r){
+  if(!S.cmp)return [];const d=FOCUS[S.fi]*1000,F=r.F,out=[];
+  for(const l of sesL()){if(!S.free&&l.id===o.L.id)continue;const f=+l.f;if(!(f>0)||Math.abs(f-o.f)<.5)continue;
+    const v=isFinite(d)&&d>f*1.2?f+f*f/(d-f):f,hw=F*o.fm.w/2/v,hh=F*o.fm.h/2/v,cx=r.ax+F*S.shift/v,cy=r.ay-F*S.rise/v;
+    out.push({f,x0:cx-hw,y0:cy-hh,x1:cx+hw,y1:cy+hh})}
+  return out.sort((a,b)=>b.f-a.f);
+}
 function refresh(){
   const o=optics();T.o=o;const s=T.src;
   if(!s){live(o);return}
   const r=frameSrc(o);o.out=r.x0<-1||r.y0<-1||r.x1>s.w+1||r.y1>s.h+1;
-  setView(r);if(s.kind==='photo'||T.frozen){draw(!T.up);T.up=true}
+  const cr=cmpRects(o,r);T.cr=cr;
+  setView(cr.length&&!S.zoom?cr.reduce((u,q)=>({x0:Math.min(u.x0,q.x0),y0:Math.min(u.y0,q.y0),x1:Math.max(u.x1,q.x1),y1:Math.max(u.y1,q.y1),cx:r.cx,cy:r.cy}),r):r);if(s.kind==='photo'||T.frozen){draw(!T.up);T.up=true}
   T.r=r;overlay(o,r);live(o);
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(T.tt);T.tt=setTimeout(()=>e.classList.remove('on'),2200)}
