@@ -3079,6 +3079,7 @@ function tomaApply(){
   try{localStorage.removeItem('gf.toma')}catch(e){}
   if(!t||!(Date.now()-t.t<6*3600e3))return false;
   const snap=JSON.stringify(S),parts=[];
+  if(t.hold>=1&&t.hold<=24){if(t.hold!==S.hold){const o=S.log.find(x=>x.h===t.hold&&!x.rv);S.note=o&&o.note||''}S.hold=+t.hold;parts.push('Casetă '+t.hold)}
   if(t.fmt&&FMTN[t.fmt]&&t.fmt!=='otro'){S.fmt=t.fmt;parts.push(FMTN[t.fmt])}
   if(t.f>0){S.fl=+t.f;S.lens=t.lens&&eqL(t.lens)?t.lens:null;parts.push(eqN(t.f)+' mm')}
   if(t.inf){S.bm='inf'}else if(t.draw>0){S.bm='ext';S.bv.ext=Math.round(t.draw);parts.push('burduf '+eqN(Math.round(t.draw))+' mm')}
