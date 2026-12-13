@@ -554,7 +554,7 @@ const ICO={obj:SV('<path d="M3 9h6l2-3h2l2 3h6v10H3z"/><circle cx="12" cy="13.5"
 const covers=ic=>!ic?'':ic>=312?'acoperă 8×10':ic>=205?'acoperă 5×7':ic>=148?'acoperă 4×5':'nu acoperă 4×5';
 
 /* ---------- estado ---------- */
-const S=Object.assign({cmp:false,N:22,grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
+const S=Object.assign({sun:false,cmp:false,N:22,grid:'thirds',gn:4,level:true,plv:0,plh:0,own:{l:[],c:[]},ses:{c:null,l:[]},lid:null,free:false,ff:150,fmt:'4x5',cw:120,ch:95,vert:false,mode:'color',neg:false,gg:false,mask:true,thirds:true,ic:true,zoom:false,fi:0,rise:0,shift:0,tab:'obj'},store.get('s',{}));
 // Versión anterior: objetivos simples {f,ic}. Si no eran los de ejemplo, pasan a «Mi equipo»
 if(Array.isArray(S.lenses)){
   const def='90/216,150/210,210/295,300/420',was=S.lenses.map(l=>l.f+'/'+l.ic).join(',');
@@ -787,6 +787,7 @@ function overlay(o,r){
   }
   if(!S.zoom)edgeArrows(x,r);
   if(S.level&&s.kind==='live'&&!T.frozen)drawLevel(x,r);
+  if(S.sun&&s.kind==='live'&&!T.frozen)drawSun(x);
 }
 const GRIDS=[['none','Niciuna'],['thirds','Treimi'],['phi','Proporția de aur'],['tri','Triunghiuri de aur'],['sq','Pătrat'],['n','Grilă']];
 function drawGrid(x,X0,Y0,X1,Y1){
@@ -837,6 +838,86 @@ function drawLevel(x,r){
   const t='↔ '+nf(Math.abs(roll*180/Math.PI),1)+'°  '+(pitch>0?'▼ ':'▲ ')+nf(Math.abs(pitch*180/Math.PI),1)+'°';
   x.font='600 15px "Barlow Condensed",sans-serif';const tw=x.measureText(t).width+14,lx=Math.min(V.W-tw-6,Math.max(6,hx-tw/2)),ly=Math.min(V.H-V.ib-28,Math.max(V.it+4,hy+16));
   x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx,ly,tw,22);x.fillStyle=col;x.fillText(t,lx+7,ly+16);
+}
+
+/* ---------- sol: posición, horas de luz y brújula ---------- */
+const SR=Math.PI/180,J70=2440588,J2K=2451545,DMS=864e5;
+const toDays=d=>d.valueOf()/DMS-0.5+J70-J2K;
+function sunCoords(dd){const M=SR*(357.5291+0.98560028*dd),C=SR*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+SR*102.9372+Math.PI,e=SR*23.4397;return {dec:Math.asin(Math.sin(e)*Math.sin(L)),ra:Math.atan2(Math.sin(L)*Math.cos(e),Math.cos(L)),M,L}}
+// Azimut desde el norte, en el sentido de las agujas del reloj, y altura sobre el horizonte, en grados
+function sunPos(date,lat,lon){const lw=SR*-lon,phi=SR*lat,dd=toDays(date),c=sunCoords(dd),H=SR*(280.16+360.9856235*dd)-lw-c.ra;
+  const az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(phi)-Math.tan(c.dec)*Math.cos(phi)),alt=Math.asin(Math.sin(phi)*Math.sin(c.dec)+Math.cos(phi)*Math.cos(c.dec)*Math.cos(H));
+  return {az:((az/SR)+180+360)%360,alt:alt/SR}}
+// Horas del día en que el sol cruza una altura dada (salida y puesta): -0,833° orto/ocaso, 6° y -4° hora dorada, -6° hora azul
+function sunTimes(date,lat,lon){
+  const lw=SR*-lon,phi=SR*lat,dd=toDays(date),n=Math.round(dd-0.0009-lw/(2*Math.PI)),ds=0.0009+lw/(2*Math.PI)+n,c=sunCoords(ds),M=c.M,L=c.L,dec=c.dec;
+  const Jnoon=J2K+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L),fromJ=j=>new Date((j+0.5-J70)*DMS);
+  const at=h=>{const w=Math.acos((Math.sin(h*SR)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));if(isNaN(w))return [null,null];const a=0.0009+(w+lw)/(2*Math.PI)+n,Jset=J2K+a+0.0053*Math.sin(M)-0.0069*Math.sin(2*L),Jrise=Jnoon-(Jset-Jnoon);return [fromJ(Jrise),fromJ(Jset)]};
+  return {noon:fromJ(Jnoon),rs:at(-0.833),g6:at(6),g4:at(-4),b6:at(-6)};
+}
+const CARD=['N','NE','E','SE','S','SV','V','NV'];
+const card=a=>CARD[Math.round((((a%360)+360)%360)/45)%8];
+const hm=d=>d?d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'}):'—';
+const hdOk=()=>T.hdAt&&Date.now()-T.hdAt<3000;
+function geoGet(force){
+  const g=store.get('geo',null);if(!force&&g&&Date.now()-g.t<6*3600e3){T.geo=g;return}
+  if(!navigator.geolocation){T.gmsg2='Acest browser nu oferă locația.';return}
+  T.gmsg2='Se caută locația…';
+  try{navigator.geolocation.getCurrentPosition(p=>{T.geo={lat:p.coords.latitude,lon:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};store.set('geo',T.geo);T.gmsg2='';ui();refresh()},
+    e=>{T.gmsg2=e.code===1?'Fără permisiune de localizare: activeaz-o în setările browserului sau ale telefonului.':'Nu s-a putut obține locația.';ui()},{enableHighAccuracy:false,timeout:15000,maximumAge:600000})}catch(e){T.gmsg2='Nu s-a putut obține locația.'}
+}
+// Brújula: orientación absoluta del móvil (ejes del móvil en coordenadas este, norte, arriba)
+function onAbs(e){
+  let a=e.alpha;if(e.webkitCompassHeading!=null)a=360-e.webkitCompassHeading;else if(e.type==='deviceorientation'&&!e.absolute)return;
+  if(a==null||e.beta==null||e.gamma==null)return;
+  const A=a*SR,B=e.beta*SR,G=e.gamma*SR,cA=Math.cos(A),sA=Math.sin(A),cB=Math.cos(B),sB=Math.sin(B),cG=Math.cos(G),sG=Math.sin(G);
+  const N=[[cA*cG-sA*sB*sG,cG*sA+cA*sB*sG,-cB*sG],[-cB*sA,cA*cB,sB],[cG*sA*sB+cA*sG,sA*sG-cA*cG*sB,cB*cG]];
+  T.R=T.R&&hdOk()?T.R.map((c,i)=>c.map((v,j)=>v*.7+N[i][j]*.3)):N;
+  const z=T.R[2];T.hd=(Math.atan2(-z[0],-z[1])/SR+360)%360;T.hdAt=Date.now();
+  if(S.sun&&T.src&&T.src.kind==='live'&&!T.ovq)T.ovq=requestAnimationFrame(redrawOv);
+  if(S.sun&&Date.now()-(T.hdTxt||0)>500){T.hdTxt=Date.now();const el=$('#sunhd');if(el)el.textContent='Camera este îndreptată spre '+card(T.hd)+' '+Math.round(T.hd)+'°.'}
+}
+function sunStart(){
+  geoGet(false);
+  if(T.sunL)return;T.sunL=true;
+  const go=()=>{if('ondeviceorientationabsolute' in window)window.addEventListener('deviceorientationabsolute',onAbs);else window.addEventListener('deviceorientation',onAbs)};
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')DeviceOrientationEvent.requestPermission().then(go).catch(()=>{});else go();
+}
+function sunHTML(){
+  if(!T.geo)return '<p class="info">'+esc(T.gmsg2||'Se caută locația…')+'</p>';
+  const now=new Date(),p=sunPos(now,T.geo.lat,T.geo.lon),t=sunTimes(now,T.geo.lat,T.geo.lon);
+  return '<div class="det"><b>'+(p.alt>-0.833?'Soarele acum: '+card(p.az)+' '+Math.round(p.az)+'°, la '+Math.round(p.alt)+'° înălțime':'Soarele este sub orizont')+'</b>'
+    +'<br>Răsărit '+hm(t.rs[0])+' · apus '+hm(t.rs[1])
+    +'<br>Ora de aur: '+hm(t.g4[0])+'–'+hm(t.g6[0])+' și '+hm(t.g6[1])+'–'+hm(t.g4[1])
+    +'<br>Ora albastră: '+hm(t.b6[0])+'–'+hm(t.g4[0])+' și '+hm(t.g4[1])+'–'+hm(t.b6[1])+'</div>'
+    +'<p class="info" id="sunhd">'+(hdOk()?'Camera este îndreptată spre '+card(T.hd)+' '+Math.round(T.hd)+'°.':'Fără busolă: orientează camera manual după aceste grade.')+'</p>'
+    +'<p class="info">Pe imagine, ☀ arată unde e soarele; dacă e în afara ei, o săgeată arată încotro să te întorci.</p>';
+}
+// ☀ sobre la imagen, o una flecha en el borde hacia donde está
+function drawSun(x){
+  const s=T.src,R=T.R;if(!T.geo||!R||!hdOk())return;
+  const p=sunPos(new Date(),T.geo.lat,T.geo.lon);if(p.alt<-2)return;
+  const az=p.az*SR,al=p.alt*SR,v=[Math.cos(al)*Math.sin(az),Math.cos(al)*Math.cos(az),Math.sin(al)],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const dx=dot(v,R[0]),dy=dot(v,R[1]),fw=-dot(v,R[2]),ang=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*SR;
+  const scr=(u,w)=>[u*Math.cos(ang)-w*Math.sin(ang),w*Math.cos(ang)+u*Math.sin(ang)];
+  const top=V.it+10,bot=V.H-V.ib-10,cx=V.W/2,cy=(top+bot)/2,lab='☀ '+Math.round(p.alt)+'°';
+  x.font='600 15px "Barlow Condensed",sans-serif';x.textBaseline='middle';
+  let q=null;
+  if(fw>0.05){const [su,sv]=scr(dx/fw,dy/fw),F=Fpx();q=P(s.w/2+F*su,s.h/2-F*sv)}
+  if(q&&q[0]>14&&q[0]<V.W-14&&q[1]>top+4&&q[1]<bot-4){
+    x.save();x.translate(q[0],q[1]);x.strokeStyle='#ffc24a';x.lineWidth=2.5;
+    for(let k=0;k<8;k++){const t=k*Math.PI/4;x.beginPath();x.moveTo(Math.cos(t)*13,Math.sin(t)*13);x.lineTo(Math.cos(t)*19,Math.sin(t)*19);x.stroke()}
+    x.beginPath();x.arc(0,0,9,0,7);x.fillStyle='#ffc24a';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.restore();
+    const tw=x.measureText(lab).width+12;x.fillStyle='rgba(10,9,8,.75)';x.fillRect(q[0]-tw/2,q[1]+24,tw,20);x.fillStyle='#ffc24a';x.fillText(lab,q[0]-tw/2+6,q[1]+34);
+  }else{
+    let ddx,ddy;if(q){ddx=q[0]-cx;ddy=q[1]-cy}else{const [su,sv]=scr(dx,dy);ddx=su>=0?1:-1;ddy=-Math.max(-.5,Math.min(.5,sv));if(V.rot){ddx=-ddx;ddy=-ddy}}
+    const n=Math.hypot(ddx,ddy)||1;ddx/=n;ddy/=n;
+    const hw=V.W/2-34,hh=(bot-top)/2-34,k=Math.min(hw/Math.abs(ddx||1e-6),hh/Math.abs(ddy||1e-6)),ax=cx+ddx*k,ay=cy+ddy*k;
+    x.save();x.translate(ax,ay);x.rotate(Math.atan2(ddy,ddx));x.beginPath();x.moveTo(20,0);x.lineTo(4,-11);x.lineTo(4,-4.5);x.lineTo(-16,-4.5);x.lineTo(-16,4.5);x.lineTo(4,4.5);x.lineTo(4,11);x.closePath();x.fillStyle='#ffc24a';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.restore();
+    const t2=lab+(fw<-.25?' · în spate':''),tw=x.measureText(t2).width+12,lx=Math.max(4,Math.min(V.W-tw-4,ax-tw/2)),ly=Math.max(top,Math.min(bot-20,ay+(ddy>0?-36:16)));
+    x.fillStyle='rgba(10,9,8,.75)';x.fillRect(lx,ly,tw,20);x.fillStyle='#ffc24a';x.fillText(t2,lx+6,ly+10);
+  }
+  x.textBaseline='alphabetic';
 }
 function redrawOv(){T.ovq=0;if(T.o&&T.r&&T.src)overlay(T.o,T.r)}
 window.addEventListener('devicemotion',e=>{
@@ -914,6 +995,7 @@ const PANELS={
     +(S.grid==='n'?'<div class="inl" style="margin-top:8px"><label>Diviziuni <input type="number" id="gn" min="2" max="12" value="'+(S.gn|0||4)+'"></label></div>':'')
     +'<div class="lbl">Ajutoare</div><div class="row">'+[['level','Nivel'],['mask','Întunecă în afară'],['ic','Cerc de imagine'],['gg','Sticlă mată'],['neg','Negativ']].map(([k,n])=>chip(S[k],n,'tog',k)).join('')+(document.fullscreenEnabled&&document.documentElement.requestFullscreen?chip(!!document.fullscreenElement,'Ecran complet','fs'):'')+'</div>'
     +(S.level&&T.src&&T.src.kind==='live'&&(!T.g||Date.now()-T.gAt>1500)?'<p class="info">Nivelul are nevoie de senzorul de mișcare al telefonului, care aici nu ajunge.</p>':'')
+    +'<div class="lbl">Soare</div><div class="row">'+chip(S.sun,'Arată soarele','sun')+'</div>'+(S.sun?sunHTML():'')
     +'<p class="info">Nivel: linia arată orizontul real și devine verde când telefonul e drept; ↔ e înclinarea laterală, iar ▲▼ arată încotro e îndreptată camera.</p>'
     +'<p class="info">Filtrele și hârtia sunt simulate amestecând canalele de culoare ale telefonului: ajută la anticiparea tonurilor, dar nu sunt exacte. «Sticlă mată» rotește imaginea cu 180°, cum se vede pe spatele camerei.</p>',
   enf:()=>{const C=cam(),L=lens(),ns=NS.filter(n=>!(L.ap>0)||n>=L.ap-.05);return '<div class="lbl">Distanța de focalizare: <b id="fd"></b></div><input type="range" id="fi" min="0" max="'+(FOCUS.length-1)+'" step="1" value="'+S.fi+'" aria-label="Distanța de focalizare">'
@@ -1250,7 +1332,7 @@ async function capture(){
   if(ix1>ix0&&iy1>iy0)x.drawImage(s.el,ix0,iy0,ix1-ix0,iy1-iy0,(ix0-r.x0)*k,(iy0-r.y0)*k,(ix1-ix0)*k,(iy1-iy0)*k);
   const m=MODES.find(z=>z[0]===S.mode);
   if(m[2]||S.neg){const id=x.getImageData(0,0,cw,ch),p=id.data,w=m[2];for(let i=0;i<p.length;i+=4){let R=p[i],Gc=p[i+1],B=p[i+2];if(w){R=Gc=B=w[0]*R+w[1]*Gc+w[2]*B}if(S.neg){R=255-R;Gc=255-Gc;B=255-B}p[i]=R;p[i+1]=Gc;p[i+2]=B}x.putImageData(id,0,0)}
-  const d=FOCUS[S.fi],C=cam(),txt=[C?cname(C):'',fmtName()+(S.vert?' vertical':' orizontal'),nf(o.f)+' mm'+(o.L.s?' '+o.L.s:''),'focalizare '+distTxt(d)+' · burduf '+nf(o.draw)+' mm',(S.rise||S.shift)?'descentr. vert. '+S.rise+' / lat. '+S.shift+' mm':'',m[1]+(S.neg?' (negativ)':''),new Date().toLocaleString('ro-RO',{dateStyle:'short',timeStyle:'short'})].filter(Boolean).join('  ·  ');
+  const d=FOCUS[S.fi],C=cam(),txt=[C?cname(C):'',fmtName()+(S.vert?' vertical':' orizontal'),nf(o.f)+' mm'+(o.L.s?' '+o.L.s:'')+' f/'+fN(+S.N||22),'focalizare '+distTxt(d)+' · burduf '+nf(o.draw)+' mm',T.geo?nf(T.geo.lat,4)+', '+nf(T.geo.lon,4)+(hdOk()&&T.src.kind==='live'?' · direcție '+card(T.hd)+' '+Math.round(T.hd)+'°':''):'',(S.rise||S.shift)?'descentr. vert. '+S.rise+' / lat. '+S.shift+' mm':'',m[1]+(S.neg?' (negativ)':''),new Date().toLocaleString('ro-RO',{dateStyle:'short',timeStyle:'short'})].filter(Boolean).join('  ·  ');
   let fs=Math.round(bar*.42);x.fillStyle='#efe9df';x.font='600 '+fs+'px "Barlow Condensed",sans-serif';
   while(x.measureText(txt).width>cw-bar*.6&&fs>9){fs--;x.font='600 '+fs+'px "Barlow Condensed",sans-serif'}
   x.fillText(txt,bar*.3,ch+bar*.64);
@@ -1284,6 +1366,7 @@ function expo(){
   const o=optics(),L=o.L,d=FOCUS[S.fi];
   const t={t:Date.now(),fmt:S.fmt,cam:S.ses.c||null,lens:L.free?null:L.id,f:o.f,inf:!isFinite(d),draw:Math.round(o.draw*10)/10,v:Math.round(o.v*10)/10,mode:S.mode,N:+S.N||0};
   const th=frameThumb();if(th){t.img=th.d;t.iw=th.w;t.ih=th.h}
+  if(T.geo)t.geo={lat:T.geo.lat,lon:T.geo.lon,acc:T.geo.acc,hd:hdOk()&&T.src&&T.src.kind==='live'?Math.round(T.hd):null};
   try{localStorage.setItem('gf.toma',JSON.stringify(t))}catch(e){}
   save();location.href='../'+mainPage()+'#toma';
 }
@@ -1324,6 +1407,7 @@ document.addEventListener('click',e=>{
     case 'reload':location.reload();return;
     case 'grid':S.grid=k;break;
     case 'ap':S.N=+k||22;break;
+    case 'sun':S.sun=!S.sun;if(S.sun)sunStart();break;
     case 'cal':startCal(k);return;
     case 'tech':T.tech=!T.tech;break;
     case 'dev':if(k&&k!==T.dev)startLive(k);return;
@@ -1401,6 +1485,7 @@ const ro=new ResizeObserver(()=>{
 ro.observe(stage);
 const ro2=new ResizeObserver(()=>{layout();refresh()});ro2.observe($('#top'));ro2.observe($('#dock'));
 
+if(S.sun)sunStart();
 if(!inFrame&&'serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){T.newVer=true;refresh();toast('Există o versiune nouă: atinge «Reîncarcă» sus')}});

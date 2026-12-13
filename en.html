@@ -2096,14 +2096,14 @@ $('clrLog').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=[]
 const fmtDT=ts=>{const d=new Date(ts);return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 const shotTs=()=>S.shot&&S.shot.h===S.hold?S.shot.ts:null;
 const mapUrl=l=>`https://maps.google.com/?q=${l.lat.toFixed(5)},${l.lon.toFixed(5)}`;
-function locTxt(){const p=(S.place||'').trim(),l=S.loc;const a=[];if(p)a.push(p);if(l)a.push(`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)} ${mapUrl(l)}`);return a.join(' · ')}
+function locTxt(){const p=(S.place||'').trim(),l=S.loc;const a=[];if(p)a.push(p);if(l)a.push(`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)} ${mapUrl(l)}`);if(l&&l.hd!=null)a.push(`camera facing ${l.hd}°`);return a.join(' · ')}
 let zGps=null;
 function tkRender(){
   const ts=shotTs();
   $('tkT').innerHTML=ts?`<b>${fmtDT(ts)}</b> · ${S.shot.src==='man'?'entered by hand':'when the exposure starts'}`:'Noted automatically when you start the exposure with the timer.';
   if(document.activeElement!==$('place'))$('place').value=S.place||'';
   const l=S.loc;$('mapL').hidden=!l;$('geoX').hidden=!l;if(l)$('mapL').href=mapUrl(l);
-  if(!$('geoT').dataset.busy)$('geoT').textContent=l?`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}${l.acc?` (±${l.acc} m)`:''} · ${l.src==='foto'?'from the Metering photo':'Phone GPS'}`:zGps?'The Metering photo has coordinates: tap Geolocate or use those from the photo.':'';
+  if(!$('geoT').dataset.busy)$('geoT').textContent=l?`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}${l.acc?` (±${l.acc} m)`:''} · ${l.src==='foto'?'from the Metering photo':l.src==='visor'?'from the viewer'+(l.hd!=null?` · camera facing ${l.hd}°`:''):'Phone GPS'}`:zGps?'The Metering photo has coordinates: tap Geolocate or use those from the photo.':'';
 }
 $('tkNow').onclick=()=>{S.shot={h:S.hold,ts:Date.now(),src:'man'};render()};
 $('place').oninput=e=>{S.place=e.target.value;render(1)};
@@ -2997,6 +2997,7 @@ function tomaApply(){
   S.skip.bel=false;
   if(t.N>0){const k=Math.round(6*Math.log2(t.N));if(AP.some(a=>a.k===k)){S.nt=k;parts.push('f/'+apL(k))}}
   if(t.img&&imSet('pend',{d:t.img,w:t.iw,h:t.ih,t:Date.now()}))parts.push('framing');
+  if(t.geo&&isFinite(t.geo.lat)&&isFinite(t.geo.lon)){S.loc={lat:+t.geo.lat,lon:+t.geo.lon,acc:t.geo.acc||null,src:'visor',hd:t.geo.hd!=null?Math.round(t.geo.hd):null};parts.push('location')}
   if(t.mode&&VMODE[t.mode]!=null){S.cf=VMODE[t.mode];S.skip.fil=false;if(S.cf!=='0')parts.push('filter '+S.cf)}
   save();build();
   undoX=null;undo={s:snap,zi:ZI,pt:zPt,hi:zHi};toast('From the viewer: '+parts.join(' · ')+'.');
