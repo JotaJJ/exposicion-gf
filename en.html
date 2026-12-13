@@ -356,7 +356,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
     <label class="fld"><span>EV referred to</span><span class="sel"><select id="evref"><option value="100">ISO 100</option><option value="iso">ISO in the box</option></select></span></label>
   </div>
     <p class="small digonly ex">● full stop · ⅓ and ⅔ are thirds of a stop from the previous full stop.</p>
-    <p class="small anaonly ex">Turn the dials with your finger or use − and +, or tap the centre to pick from a list. The numbers are full stops and the short marks, thirds of a stop. Seconds are in amber.</p>
+    <p class="small anaonly ex">The dials are locked so they do not move while you scroll. Tap one to unlock it (it lights up) and turn it with your finger; tap its edge or anywhere else to lock it. The − and + buttons always work, and the centre of an unlocked dial opens the list of values. The numbers are full stops and the short marks, thirds of a stop. Seconds are in amber.</p>
   </div>
   <div class="grid2">
     <div class="fld isof"><span id="isoL">Meter ISO</span><div class="isodw"><button type="button" class="isolk" id="isoLk"></button><div class="isod" id="isoD" tabindex="0" role="slider" aria-label="Meter ISO"></div><i class="isob" aria-hidden="true"></i></div><div class="dbtn isobtn anaonly"><button type="button" data-d="-1" aria-label="Lower ISO">−</button><button type="button" data-d="1" aria-label="Higher ISO">+</button></div><input class="in num" id="iso" inputmode="decimal" hidden></div>
@@ -870,6 +870,13 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .dlab{font-size:calc(12.5px*var(--fs));letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:6px;min-height:2.6em;display:flex;align-items:flex-end;justify-content:center}
 .dial{width:min(100%,230px);margin:0 auto;aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
 .dial.drag{cursor:grabbing}
+.dial.lock{touch-action:pan-y;cursor:pointer}
+.dial:not(.lock){box-shadow:0 0 0 3px var(--acc),0 0 26px rgba(255,138,61,.45)}
+.dial:not(.lock) .dk{stroke:var(--acc);stroke-width:2.5}
+:root.red .dial:not(.lock){box-shadow:0 0 0 3px var(--acc)}
+.dlk{display:flex;align-items:center;justify-content:center;gap:6px;min-height:22px;margin-top:6px;font-size:calc(12.5px*var(--fs));color:var(--dim)}
+.dlk svg{width:14px;height:14px}
+.dial:not(.lock)~.dlk{color:var(--acc)}
 .dial svg{width:100%;height:100%;display:block}
 .dial .ring{transition:transform .2s ease-out}
 .dial.drag .ring{transition:none}
@@ -2719,22 +2726,35 @@ function dialMake(id){
   w.className='dialw anaonly';w.dataset.for=id;
   let kn='';for(let a=0;a<360;a+=6)kn+=`<line x1="100" y1="3" x2="100" y2="10" transform="rotate(${a} 100 100)"/>`;
   w.innerHTML=`<div class="dlab">${esc(lab)}</div><div class="dial" tabindex="0" role="slider" aria-label="${esc(lab)}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="dk" cx="100" cy="100" r="98"/><g class="dkn">${kn}</g><circle class="dface" cx="100" cy="100" r="88"/><g class="ring"></g><path class="idx" d="M92 12h16l-8 13z"/><circle class="hub" cx="100" cy="100" r="40"/><text class="dv" x="100" y="103"></text><text class="du" x="100" y="121">${DU[id]}</text></svg></div><div class="dbtn"><button type="button" data-d="-1" aria-label="${esc(lab)}: previous">−</button><button type="button" data-d="1" aria-label="${esc(lab)}: next">+</button></div>`;
+  w.insertAdjacentHTML('beforeend','<div class="dlk"></div>');
   fld.after(w);
-  const d=w.querySelector('.dial'),g={sel,w,d,ring:w.querySelector('.ring'),p:sel.selectedIndex,drag:null};DLG[id]=g;
+  const d=w.querySelector('.dial'),g={sel,w,d,ring:w.querySelector('.ring'),p:sel.selectedIndex,drag:null,lock:true,tap:null,tmr:0};DLG[id]=g;
+  /* Rueda bloqueada por defecto: al desplazar la pantalla no se mueve. Un toque la desbloquea (se ilumina); otro toque en el borde, tocar fuera o 10 s sin usarla la bloquean */
+  const setLock=on=>{g.lock=on;d.classList.toggle('lock',on);clearTimeout(g.tmr);
+    w.querySelector('.dlk').innerHTML=on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Tap to move</span>':'<span>Tap the edge to lock</span>';
+    if(!on)g.tmr=setTimeout(()=>setLock(true),10000)};
+  const poke=()=>{if(!g.lock){clearTimeout(g.tmr);g.tmr=setTimeout(()=>setLock(true),10000)}};
+  g.setLock=setLock;setLock(true);
   const setI=i=>{i=Math.max(0,Math.min(sel.options.length-1,i));if(i===sel.selectedIndex)return;sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));try{navigator.vibrate&&navigator.vibrate(4)}catch(e){}};
   g.setI=setI;
-  d.addEventListener('pointerdown',e=>{if(e.button>0)return;d.setPointerCapture(e.pointerId);const r=d.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  d.addEventListener('pointerdown',e=>{if(e.button>0)return;
+    if(g.lock){g.tap={x:e.clientX,y:e.clientY,t:Date.now()};return}
+    poke();d.setPointerCapture(e.pointerId);const r=d.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
     g.drag={last:dAng(d,e),off:0,i0:sel.selectedIndex,hub:Math.hypot(dx,dy)<r.width*0.22,x:e.clientX,y:e.clientY,mv:0};d.classList.add('drag')});
   d.addEventListener('pointermove',e=>{const dr=g.drag;if(!dr)return;const a=dAng(d,e);let k=a-dr.last;if(k>180)k-=360;if(k<-180)k+=360;dr.last=a;dr.off+=k;
     dr.mv=Math.max(dr.mv,Math.hypot(e.clientX-dr.x,e.clientY-dr.y));if(dr.hub&&dr.mv<10)return;
     g.p=Math.max(0,Math.min(sel.options.length-1,dr.i0-dr.off/DST));const ni=Math.round(g.p);if(ni!==sel.selectedIndex)setI(ni);else dialDraw(id)});
-  const end=e=>{const dr=g.drag;if(!dr)return;g.drag=null;d.classList.remove('drag');g.p=sel.selectedIndex;dialDraw(id);
-    if(e&&e.type==='pointerup'&&dr.hub&&dr.mv<10&&sel.selectedIndex===dr.i0)vOpen(id)};
+  const end=e=>{
+    if(g.lock){const t=g.tap;g.tap=null;if(t&&e&&e.type==='pointerup'&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<10&&Date.now()-t.t<700)setLock(false);return}
+    const dr=g.drag;if(!dr)return;g.drag=null;d.classList.remove('drag');g.p=sel.selectedIndex;dialDraw(id);poke();
+    if(e&&e.type==='pointerup'&&dr.mv<10&&sel.selectedIndex===dr.i0){if(dr.hub)vOpen(id);else setLock(true)}};
   d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
-  d.addEventListener('wheel',e=>{e.preventDefault();setI(sel.selectedIndex+(e.deltaY>0?1:-1))},{passive:false});
+  d.addEventListener('wheel',e=>{if(g.lock)return;e.preventDefault();poke();setI(sel.selectedIndex+(e.deltaY>0?1:-1))},{passive:false});
   d.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vOpen(id);return}const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3}[e.key];if(k){e.preventDefault();setI(sel.selectedIndex+k)}else if(e.key==='Home'){e.preventDefault();setI(0)}else if(e.key==='End'){e.preventDefault();setI(sel.options.length-1)}});
-  w.querySelector('.dbtn').onclick=e=>{const b=e.target.closest('[data-d]');if(b)setI(sel.selectedIndex+ +b.dataset.d)};
+  w.querySelector('.dbtn').onclick=e=>{const b=e.target.closest('[data-d]');if(b){poke();setI(sel.selectedIndex+ +b.dataset.d)}};
 }
+/* Tocar fuera de una rueda desbloqueada la vuelve a bloquear */
+document.addEventListener('pointerdown',e=>{for(const id in DLG){const g=DLG[id];if(g&&!g.lock&&!g.w.contains(e.target))g.setLock(true)}},true);
 /* Lista de valores de una rueda (al tocar su centro) */
 let vFor=null;
 function vOpen(id){const g=DLG[id];if(!g)return;vFor=id;const sel=g.sel;$('vShT').textContent=g.w.querySelector('.dlab').textContent;
