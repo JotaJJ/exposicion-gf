@@ -3,12 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Large format exposure</title>
 <meta name="claude:search" content="Exposure calculator for large format sheet film cameras: choose the film, meter by zones and add bellows, filters and reciprocity, with a timer, development and a holder notebook. Dark screens with analogue dials, in five steps. Similar to a light meter app or a development times chart.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Jost:wght@400;500;600&family=Oswald:wght@400;500&family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/fontsource-dseg7-classic/5.3.0/index.css" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/fontsource-dseg7-classic/5.3.0/700.css" rel="stylesheet">
+<style>
+@font-face{font-family:'Barlow';src:url(fonts/barlow-400.woff) format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow';src:url(fonts/barlow-500.woff) format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow';src:url(fonts/barlow-600.woff) format('woff');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow-condensed-500.woff) format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url(fonts/barlow-condensed-600.woff) format('woff');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Jost';src:url(fonts/jost.woff) format('woff');font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:'Oswald';src:url(fonts/oswald.woff) format('woff');font-weight:400 500;font-style:normal;font-display:swap}
+@font-face{font-family:'Courier Prime';src:url(fonts/courier-prime-400.woff) format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Courier Prime';src:url(fonts/courier-prime-700.woff) format('woff');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Share Tech Mono';src:url(fonts/share-tech-mono-400.woff) format('woff');font-weight:400;font-style:normal;font-display:swap}
+</style>
 <style>
 /* VOICE a quiet, exact field instrument for the view camera: few words, big numbers.
    IDEA the exposure card kept in the film-holder box, filled in line by line: material, meter, bellows, filters, result.
@@ -2253,12 +2265,14 @@ let ac=null,wl=null;
 function beep(fr,d,at=0){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr;g.gain.value=0.18;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+at;o.start(t);o.stop(t+d)}catch(e){}}
 function clk(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 let SHT='';
-function showClock(t){$('tD').textContent=t<1?fmtT(t):clk(t);$('tP').style.width='0';$('tS').textContent=t<1?'Use the shutter'+(SHT?': '+SHT:''):'Ready';$('tS').className='tst';$('tGo').textContent=t<1?'Exposed':'Start'}
+/* Desde 10 s el temporizador cuenta segundos enteros, igual que el tiempo escrito (1 min 45 s ↔ 1:45) */
+const tDur=t=>t>=10?Math.round(t):t;
+function showClock(t){$('tD').textContent=t<1?fmtT(t):clk(Math.round(t));$('tP').style.width='0';$('tS').textContent=t<1?'Use the shutter'+(SHT?': '+SHT:''):'Ready';$('tS').className='tst';$('tGo').textContent=t<1?'Exposed':'Start'}
 const hhmm=ts=>{const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):fmtDT(ts)};
 function timRender(c){
   const sh=c.tc<1,e=curEnt();
   $('tim').classList.toggle('obt',sh);
-  if(!T.on&&!(T.st==='done'&&T.h===S.hold&&Math.abs(T.dur-c.tc)<1e-9)){T.st='idle';showClock(c.tc)}
+  if(!T.on&&!(T.st==='done'&&T.h===S.hold&&Math.abs(T.dur-tDur(c.tc))<1e-9)){T.st='idle';showClock(c.tc)}
   const idle=!T.on;
   if(T.st==='idle'&&e)$('tGo').textContent='Repeat';
   $('tGo').classList.toggle('p',!(idle&&e));$('tGo').classList.toggle('q',!!(idle&&e));
@@ -2280,8 +2294,8 @@ $('tGo').onclick=()=>{
   if(T.st==='run'||T.st==='pre'){T.st='pause';clearInterval(T.id);$('tGo').textContent='Continue';$('tS').textContent='Paused';live(calc());return}
   if(T.st==='pause'){T.st='run';T.t0=Date.now()-(T.dur-T.left)*1000;T.id=setInterval(tick,100);$('tGo').textContent='Pause';return}
   const c=calc();S.shot={h:S.hold,ts:Date.now(),src:c.tc<1?'obt':'tim'};autoSave();tkRender();
-  if(c.tc<1){T.st='done';T.h=S.hold;T.dur=c.tc;T.on=false;$('tS').textContent='✓ Exposed';$('tS').className='tst run';timRender(c);$('tGo').textContent='Repeat';return}
-  T.dur=c.tc;T.left=c.tc;T.h=S.hold;T.on=true;beep(1,0.01);
+  if(c.tc<1){T.st='done';T.h=S.hold;T.dur=tDur(c.tc);T.on=false;$('tS').textContent='✓ Exposed';$('tS').className='tst run';timRender(c);$('tGo').textContent='Repeat';return}
+  T.dur=tDur(c.tc);T.left=T.dur;T.h=S.hold;T.on=true;beep(1,0.01);
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}
   if(S.pre){T.st='pre';T.pe=Date.now()+3000;T.lm=4}else{T.st='run';T.t0=Date.now();T.lm=Math.floor(T.dur/60);beep(880,0.5)}
   $('tGo').textContent='Pause';clearInterval(T.id);T.id=setInterval(tick,100);tick();timRender(c);$('tGo').textContent='Pause';
@@ -3131,5 +3145,7 @@ render();
 
 }
 </script>
+<script>/* App instalable: guarda todo en el móvil para usarla sin conexión */
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
 </body>
 </html>

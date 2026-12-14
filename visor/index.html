@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<script>/* idioma: el visor en rumano está en ro.html */try{if((JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang)==='ro'&&!/ro\.html$/.test(location.pathname))location.replace('ro.html'+location.hash)}catch(e){}</script>
+<script>/* idioma elegido en la app: el visor en rumano está en ro.html y en inglés en en.html */try{const l=JSON.parse(localStorage.getItem('lfexpo.v2')||'{}').lang;if(l){const f={ro:'ro.html',en:'en.html'}[l]||'index.html',p=location.pathname,c=/ro\.html$/.test(p)?'ro.html':/en\.html$/.test(p)?'en.html':'index.html';if(f!==c)location.replace(f+location.hash)}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Visor gran formato</title>
 <meta name="claude:search" content="Visor de encuadre para cámara de gran formato: usa la cámara del móvil o una foto y dibuja el marco que cubriría un objetivo en 4x5, 5x7 u 8x10. Incluye un catálogo de objetivos y cámaras con círculo de imagen, registro a infinito, fuelle y descentramientos, para elegir el equipo propio y el de cada sesión. Pantalla oscura tipo vidrio esmerilado, parecida a un visor de director o visor de cine.">
@@ -10,7 +10,13 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+@font-face{font-family:'Barlow';src:url(../fonts/barlow-400.woff) format('woff');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow';src:url(../fonts/barlow-500.woff) format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow';src:url(../fonts/barlow-600.woff) format('woff');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url(../fonts/barlow-condensed-500.woff) format('woff');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Barlow Condensed';src:url(../fonts/barlow-condensed-600.woff) format('woff');font-weight:600;font-style:normal;font-display:swap}
+</style>
 <style>
 /* VOICE: herramienta de campo, sobria, como las marcas grabadas de una cámara técnica
    IDEA: el vidrio esmerilado de una cámara de placas: marco, cruz central, círculo de imagen
