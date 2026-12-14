@@ -65,6 +65,12 @@ button{cursor:pointer}
 .sw[aria-checked=true] i{transform:translateX(22px);background:var(--on)}
 .seg.s4{grid-template-columns:repeat(4,1fr)}
 .tsn{color:var(--dim);font-size:calc(13px*var(--fs))}
+.chcnt{display:flex;align-items:center;justify-content:space-between;gap:10px}.chcnt>span{color:var(--dim)}
+.stp{display:flex;align-items:center;gap:6px;flex:none}.stp.off{opacity:.45}
+.stp button{width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:calc(22px*var(--fs));line-height:1}
+.stp .in{width:3.4em;min-height:44px;padding:0 4px;text-align:center}
+#chFs{margin-bottom:0}#chFs button{font-size:calc(14px*var(--fs));padding-left:2px;padding-right:2px;white-space:nowrap}
+#chCi{text-align:left;font-size:calc(16px*var(--fs))}#chNote .nw{white-space:nowrap}
 .ver{margin-left:6px;font-size:calc(12px*var(--fs));font-weight:500;color:var(--dim);letter-spacing:.02em;vertical-align:super}
 .vidb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 14px;border-radius:14px;border:1px solid var(--acc);background:transparent;color:var(--acc);font-weight:600;font-size:calc(16px*var(--fs))}
 .vidb svg{width:22px;height:22px}
@@ -187,6 +193,7 @@ button{cursor:pointer}
     <div class="srow col"><span class="sl">Idioma</span><div class="seg s3" id="langSeg"><button data-lang="es" lang="es">Español</button><button data-lang="ro" lang="ro">Română</button><button data-lang="en" lang="en">English</button></div></div>
     <div class="srow col"><span class="sl">Nivel</span><div class="seg s3 lvseg" id="lvSeg"><button data-lv="b">Principiante</button><button data-lv="i">Intermedio</button><button data-lv="p">Pro</button></div><small class="tsn" id="lvNote"></small></div>
     <div class="srow col"><span class="sl">Tamaño de letra</span><div class="seg s3" id="tsSeg"><button data-ts="1">100 %</button><button data-ts="1.15">115 %</button><button data-ts="1.3">130 %</button></div><small class="tsn" id="tsNote"></small></div>
+    <div class="srow col" id="chRow"><span class="sl">Chasis</span><div class="chcnt"><span>¿Cuántos tienes?</span><div class="stp" id="chNst"><button type="button" data-chd="-1" aria-label="Uno menos">−</button><input class="in num" id="chNi" type="number" inputmode="numeric" min="1" max="60" aria-label="Número de chasis"><button type="button" data-chd="1" aria-label="Uno más">+</button></div></div><div class="seg s4" id="chFs" role="group" aria-label="Numeración"><button data-chf="num">1 2 3</button><button data-chf="rom">I II III</button><button data-chf="let">A B C</button><button data-chf="cus">Propio</button></div><input class="in" id="chCi" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="400" placeholder="JJ-#  ·  1A, 1B, 2A…" aria-label="Tu numeración" hidden><small class="tsn" id="chNote"></small></div>
     <div class="srow col"><span class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Copia de seguridad</span><small class="tsn" id="bkInfo"></small>
       <div class="bk2"><button id="bkExp">Exportar</button><button id="bkImp">Importar</button></div>
       <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
@@ -295,6 +302,8 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .hold button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan);font:600 calc(18px*var(--fs))/1 'Barlow Condensed',sans-serif;position:relative}
 .hold button.on{border-color:var(--acc);color:var(--on);background:var(--acc)}
 .hold button.used::after{content:"";position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--warn)}
+.hold button{padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hold[data-w="6"]{grid-template-columns:repeat(6,minmax(0,1fr))}.hold[data-w="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}.hold[data-w="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .zbanner{border:1.5px solid var(--acc);border-radius:14px;padding:10px 14px;margin:0 0 14px;color:var(--ink)}
 .zbanner b{color:var(--acc)}
 </style>
@@ -1461,7 +1470,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.5';
+const APPV='1.6';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
 const SKIPPABLE={2:['bel','fil']};
@@ -2045,9 +2054,26 @@ function devInfo(c){
 }
 
 /* Chasis 1–24 */
+/* Chasis: cuántos tiene el fotógrafo y cómo los numera (Preferencias). Por dentro siempre son 1, 2, 3…; solo cambia la etiqueta */
+const CHMAX=60;
+const chRom=n=>{let r='';for(const[v,t]of[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=t;n-=v}return r};
+const chLet=n=>{let r='';while(n>0){n--;r=String.fromCharCode(65+n%26)+r;n=Math.floor(n/26)}return r};
+const chCln=t=>String(t).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
+function chCus(s){const t=String(s.chC||'').trim();if(!t)return null;
+  if(t.includes(',')){const l=t.split(',').map(chCln).filter(Boolean).slice(0,CHMAX);return l.length?{l}:null}
+  const p=chCln(t);return p?{p:p.includes('#')?p:p+'#'}:null}
+function chN(s=S){const c=s.chF==='cus'&&chCus(s);if(c&&c.l)return c.l.length;const n=Math.round(+s.chN);return n>=1&&n<=CHMAX?n:24}
+function chL(h,s=S){h=+h;const f=s.chF;
+  if(f==='rom')return chRom(h);if(f==='let')return chLet(h);
+  if(f==='cus'){const c=chCus(s);if(c&&c.l)return c.l[h-1]||String(h);if(c)return c.p.replace(/#+/,m=>String(h).padStart(m.length,'0'))}
+  return String(h)}
+const chLog=s=>(Array.isArray(s.log)?s.log:[]).map(e=>+(e&&e.h)||0);
+function chMax(s=S){return Math.max(chN(s),...chLog(s))}
+function chGrid(s=S){const n=chN(s),a=Array.from({length:n},(_,i)=>i+1);[...new Set(chLog(s).filter(h=>h>n))].sort((x,y)=>x-y).forEach(h=>a.push(h));return a}
+function chW(s=S){const m=Math.max(1,...chGrid(s).map(h=>chL(h,s).length));return m<=3?8:m<=5?6:m<=8?4:3}
 function holdRender(){
   const used=new Set(S.log.map(e=>e.h));
-  $('holdC').innerHTML=Array.from({length:24},(_,i)=>i+1).map(n=>`<button data-h="${n}" class="${n===S.hold?'on':''} ${used.has(n)?'used':''}" aria-label="Chasis ${n}${used.has(n)?' (guardado)':''}">${n}</button>`).join('');
+  $('holdC').innerHTML=chGrid(S).map(n=>`<button data-h="${n}" class="${n===S.hold?'on':''} ${used.has(n)?'used':''}" aria-label="Chasis ${chL(n)}${used.has(n)?' (guardado)':''}">${chL(n)}</button>`).join('');$('holdC').dataset.w=chW(S);
 }
 let logOpen=null;
 $('holdC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.h;if(n!==S.hold){const o=S.log.find(x=>x.h===n&&!x.rv);S.note=o&&o.note||''}S.hold=n;
@@ -2060,7 +2086,7 @@ const p5=n=>String(n).padStart(5,'0');
 function nextCode(){const o=S.log.find(e=>e.h===S.hold);return o&&o.code&&!o.rv?o.code:p5((S.seq||0)+1)}
 function fichaTxt(c,di,code){
   const f=c.f,d=new Date(),L=[];
-  const sh=shotTs();L.push(`*Chasis ${S.hold} · Placa ${code||nextCode()}* · ${sh?fmtDT(sh):fmtDT(d.getTime())+' (hora de la ficha)'}`);
+  const sh=shotTs();L.push(`*Chasis ${chL(S.hold)} · Placa ${code||nextCode()}* · ${sh?fmtDT(sh):fmtDT(d.getTime())+' (hora de la ficha)'}`);
   const lp=locTxt();if(lp)L.push('Lugar: '+lp);
   {const C=eqCam(),Lo=belLens();if(C||Lo)L.push(`Equipo: ${[C?eqCn(C):'',Lo?eqN(Lo.f)+' mm '+eqLn(Lo):''].filter(Boolean).join(' · ')}`)}
   L.push(`Película: ${fname(f)} (EI ${fmtN(num(S.iso),1)}${Math.abs(lg(boxIso(f)/num(S.iso)))>0.05?` · ISO ${fmtN(boxIso(f),1)}`:''})`);
@@ -2079,13 +2105,13 @@ function fichaTxt(c,di,code){
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
 function logTxt(){
   const g=groups(),L=[`*Cuaderno de chasis* · ${new Date().toLocaleDateString('es-ES')}`,'','*Revelar juntos:*'];
-  g.forEach(x=>L.push(`• ${x.k}: chasis ${x.e.map(e=>e.h).join(', ')}`));
+  g.forEach(x=>L.push(`• ${x.k}: chasis ${x.e.map(e=>chL(e.h)).join(', ')}`));
   L.push('');S.log.slice().sort((a,b)=>a.h-b.h).forEach(e=>{L.push(e.txt);L.push('')});
   return L.join('\n').trim();
 }
 function groups(){const m=new Map();S.log.forEach(e=>{if(!m.has(e.k))m.set(e.k,[]);m.get(e.k).push(e)});return [...m].map(([k,e])=>({k,e:e.sort((a,b)=>a.h-b.h)}))}
 function fichaRender(c,di){
-  $('fH').innerHTML=`Chasis <b>${S.hold}</b> · ${fname(c.f)} · ${fmtT(c.tc)} a f/${apL(S.nt)}`;
+  $('fH').innerHTML=`Chasis <b>${chL(S.hold)}</b> · ${fname(c.f)} · ${fmtT(c.tc)} a f/${apL(S.nt)}`;
   const D=DEV[c.f.id],sel0=S.dv[c.f.id]==null?(D?0:'own'):S.dv[c.f.id],sel=S.dvHC?'hc:'+S.hcD:String(sel0);
   const isFilm=!di.proc;
   ['dv','dm','dvOwn','nf'].forEach(id=>$(id).closest('.fld').hidden=!isFilm);
@@ -2114,7 +2140,7 @@ function fichaRender(c,di){
   const g=groups();
   $('logH').innerHTML=S.log.length?`${S.log.length} chasis ${S.log.length===1?'guardado':'guardados'}.<span class="ex"> Revela juntos los del mismo grupo. Toca un chasis para abrir el temporizador de revelado de su lote y ver su ficha.</span>`:'Aún no has guardado ningún chasis.';
   const sw='<svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
-  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(e=>`<div class="lr${e.h===logOpen?' open':''}" id="lr-${e.h}"><button class="lrb" data-open="${e.h}" aria-label="Chasis ${e.h}: abrir el temporizador de revelado">${e.im&&imGet(e.code)?`<img class="lthumb" src="${imGet(e.code).d}" alt="">`:''}<span>Chasis <b>${e.h}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ revelado</small>':''}${e.res?'<small class="rv">· evaluada</small>':''}</span>${sw}</button><button data-del="${e.h}" aria-label="Borrar chasis ${e.h}">✕</button></div>`).join('')}</div>`).join('');
+  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(e=>`<div class="lr${e.h===logOpen?' open':''}" id="lr-${e.h}"><button class="lrb" data-open="${e.h}" aria-label="Chasis ${chL(e.h)}: abrir el temporizador de revelado">${e.im&&imGet(e.code)?`<img class="lthumb" src="${imGet(e.code).d}" alt="">`:''}<span>Chasis <b>${chL(e.h)}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ revelado</small>':''}${e.res?'<small class="rv">· evaluada</small>':''}</span>${sw}</button><button data-del="${e.h}" aria-label="Borrar chasis ${chL(e.h)}">✕</button></div>`).join('')}</div>`).join('');
   $('logA').hidden=!S.log.length;$('pdfB').hidden=!(DL||!window.claude);if(S.log.length)$('waAll').href=wa(logTxt());
 }
 $('dv').onchange=e=>{const f=film(),v=e.target.value;if(v.startsWith('hc:')){S.dvHC=true;S.hcD=v.slice(3)}else{S.dvHC=false;S.dv[f.id]=v==='own'?'own':+v}render()};
@@ -2139,11 +2165,11 @@ function saveEntry(o={}){
 /* Chasis de esta sesión ya en el cuaderno (sin revelar) y si se puede seguir actualizando desde Ficha */
 const curEnt=()=>S.log.find(e=>e.h===S.hold&&!e.rv)||null;
 const liveEnt=()=>{const e=curEnt(),ts=shotTs();return e&&e.st&&ts&&e.st===ts?e:null};
-function nextHold(){undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};const was=!!liveEnt();saveEntry();const h=S.hold;S.hold=S.hold%24+1;RESET[2]();S.note='';S.shot=null;T.st='idle';build();go(0);render();toast(was?`Ahora el chasis ${S.hold}.`:`Chasis ${h} guardado. Ahora el ${S.hold}.`)}
+function nextHold(){undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};const was=!!liveEnt();saveEntry();const h=S.hold;S.hold=S.hold>=chN(S)?1:S.hold+1;RESET[2]();S.note='';S.shot=null;T.st='idle';build();go(0);render();toast(was?`Ahora el chasis ${chL(S.hold)}.`:`Chasis ${chL(h)} guardado. Ahora el ${chL(S.hold)}.`)}
 /* Al exponer: el chasis se guarda solo, con la hora y, si hay permiso, la ubicación */
 function autoSave(){
   const h=S.hold,had=!!curEnt();saveEntry();save();
-  toast(had?`Chasis ${h} actualizado en el cuaderno.`:`Chasis ${h} guardado en el cuaderno.`,false);
+  toast(had?`Chasis ${chL(h)} actualizado en el cuaderno.`:`Chasis ${chL(h)} guardado en el cuaderno.`,false);
   autoGeo(h);
 }
 function autoGeo(h){
@@ -2156,10 +2182,10 @@ function autoGeo(h){
   },()=>{},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
   try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')get()}).catch(()=>{})}catch(e){}
 }
-$('svB').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry();render();toast(`Chasis ${S.hold} guardado en el cuaderno.`)};
+$('svB').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry();render();toast(`Chasis ${chL(S.hold)} guardado en el cuaderno.`)};
 $('nxB').onclick=nextHold;$('tNx').onclick=nextHold;
 const esc=t=>t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-$('logL').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const n=+o.dataset.open;logOpen=n;dxOpen(n);return}const b=e.target.closest('[data-del]');if(!b)return;undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=S.log.filter(x=>x.h!==+b.dataset.del);render();toast(`Chasis ${b.dataset.del} borrado del cuaderno.`)};
+$('logL').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const n=+o.dataset.open;logOpen=n;dxOpen(n);return}const b=e.target.closest('[data-del]');if(!b)return;undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=S.log.filter(x=>x.h!==+b.dataset.del);render();toast(`Chasis ${chL(+b.dataset.del)} borrado del cuaderno.`)};
 $('clrLog').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=[];render();toast('Cuaderno vaciado.')};
 
 /* Fecha, hora y lugar de la toma */
@@ -2216,7 +2242,7 @@ function exifGPS(buf){
 function live(c){
   if(T.on&&T.st!=='idle'){$('lT').textContent=T.st==='pre'?'Prepárate':T.st==='pause'?'En pausa '+clk(T.left):'Exponiendo '+clk(T.left);$('lF').textContent=T.st==='run'?'quedan':'';return}
   $('lT').textContent=fmtT(c.tc)+' a f/'+apL(S.nt);
-  $('lF').textContent='Ch '+S.hold+' · '+short(c.f);
+  $('lF').textContent='Ch '+chL(S.hold)+' · '+short(c.f);
 }
 
 /* Navegación por pantallas */
@@ -2278,7 +2304,7 @@ function timRender(c){
   $('tGo').classList.toggle('p',!(idle&&e));$('tGo').classList.toggle('q',!!(idle&&e));
   $('tSv').hidden=!e;$('tNx').hidden=!idle;
   if(e){const L=S.loc&&e.st?' · con ubicación':e.st?' · sin ubicación (Geolocalizar en Ficha)':'';
-    $('tSvT').innerHTML=e.st?`✓ <b>Chasis ${e.h}</b> expuesto a las ${hhmm(e.st)} y guardado en el cuaderno${L}.`:`<b>Chasis ${e.h}</b> ya está en el cuaderno (guardado ${hhmm(e.ts)}).`}
+    $('tSvT').innerHTML=e.st?`✓ <b>Chasis ${chL(e.h)}</b> expuesto a las ${hhmm(e.st)} y guardado en el cuaderno${L}.`:`<b>Chasis ${chL(e.h)}</b> ya está en el cuaderno (guardado ${hhmm(e.ts)}).`}
 }
 function tick(){
   const now=Date.now();
@@ -2357,7 +2383,7 @@ function pdfCuaderno(){
       RS(M+1,y-9.5,8,8,0.25,0.7);if(b.e.every(e=>e.rv))tick(M+1,y-9.5);
       ls.forEach(l=>{T(M+16,y-8,l,9.5,true);y-=12});y-=3;
       T(cx[0],y-6,'Código',7,true,0.45);T(cx[1],y-6,'Chasis',7,true,0.45);T(cx[2],y-6,'Exposición',7,true,0.45);TR(PW-M,y-6,'Fecha',7,true,0.45);y-=9;
-      b.e.forEach(e=>{if(y<M+14){page(true)}T(cx[0],y-8,e.code||'',9.5,true);T(cx[1],y-8,String(e.h),9);T(cx[2],y-8,e.ex||'',9);TR(PW-M,y-8,dts(e)+(e.rv?' · revelado':''),8.5,false,0.35);L(cx[0],y-11.5,PW-M,y-11.5,0.85,0.4);y-=14});
+      b.e.forEach(e=>{if(y<M+14){page(true)}T(cx[0],y-8,e.code||'',9.5,true);T(cx[1],y-8,chL(e.h),9);T(cx[2],y-8,e.ex||'',9);TR(PW-M,y-8,dts(e)+(e.rv?' · revelado':''),8.5,false,0.35);L(cx[0],y-11.5,PW-M,y-11.5,0.85,0.4);y-=14});
       y-=10;
     });
     y-=4;
@@ -2370,7 +2396,7 @@ function pdfCuaderno(){
     const col=i%2,row=Math.floor(i%4/2),x0=M+col*(cw+G),yt=PH-M-row*(chh+G),e=it.e;
     RS(x0,yt-chh,cw,chh,0.55,0.7);RF(x0+0.35,yt-36,cw-0.7,35.65,0.92);
     T(x0+10,yt-26,e.code||'—',21,true);
-    TR(x0+cw-10,yt-15,'Chasis '+e.h,10.5,true);
+    TR(x0+cw-10,yt-15,'Chasis '+chL(e.h),10.5,true);
     const h0=((e.txt||'').split('\n')[0]||'').replace(/^\*[^*]*\*\s·\s/,'').replace(/\s*\(hora de la ficha\)/,'').trim()||dts(e);
     TR(x0+cw-10,yt-28,(it.s.n==null?'Color / papel':nLab(it.s.n).split(' ')[0])+' · '+h0+(e.rv?' · revelado':''),7.5,false,0.3);
     const fs=PDFM?9.6:10.4,lh=fs+3.4,iw=cw-28,maxY=yt-chh*0.8;let yy=yt-36-15,cut=false;
@@ -2507,7 +2533,7 @@ const dxBusy=()=>DX.st==='run'||DX.st==='pause'||DX.st==='wait';
 function dxAgDef(i){if(i.dm==='tray'||i.dm==='rot')return 'cont';return /^Kodak/.test(i.film||'')||i.proc?'kod':'ilf'}
 function dxOpen(h){
   const e=S.log.find(x=>x.h===h);if(!e)return;
-  if(dxBusy()&&DX.k!==e.k){toast(`Hay un revelado en marcha (chasis ${DX.hs.join(', ')}). Reinícialo para empezar otro.`,false);if(DX.hs.includes(h))DX.h=h}
+  if(dxBusy()&&DX.k!==e.k){toast(`Hay un revelado en marcha (chasis ${DX.hs.map(h=>chL(h)).join(', ')}). Reinícialo para empezar otro.`,false);if(DX.hs.includes(h))DX.h=h}
   else{
     DX.h=h;
     if(DX.k!==e.k||DX.st==='idle'||DX.st==='done'){DX.k=e.k;DX.info=entryDev(e);DX.dm0=DX.info.dm||'tank';DX.vd=null;DX.devS=NaN;DX.ns=null;DX.ag=dxAgDef(DX.info);DX.st='idle';DX.edit=false;DX.tab='tim';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s}
@@ -2526,7 +2552,7 @@ function agState(t,e){
 function dxInfoRender(){
   const i=DX.info;
   $('dxF').textContent=i.film||'—';
-  $('dxF2').textContent=[i.ei?'EI '+fmtN(i.ei,1):'',`chasis ${DX.hs.join(', ')}`].filter(Boolean).join(' · ');
+  $('dxF2').textContent=[i.ei?'EI '+fmtN(i.ei,1):'',`chasis ${DX.hs.map(h=>chL(h)).join(', ')}`].filter(Boolean).join(' · ');
   $('dxD').textContent=i.dev||'—';
   $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N)].filter(Boolean).join(' · ');
   const dv=dxDev().s;$('dxT').textContent=dv>0?`${clk(dv)} a ${i.proc&&/C-41/.test(i.dev)?'37,8':i.proc&&/E-6/.test(i.dev)?'38':'20'} °C`:'Sin tiempo de revelado';
@@ -2541,7 +2567,7 @@ function dxRender(){
   if(!DX.info)return;
   [...$('rvTab').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===DX.tab));
   $('rvTim').hidden=DX.tab!=='tim';$('rvChem').hidden=DX.tab!=='chem';$('rvRes').hidden=DX.tab!=='res';if(DX.tab==='res')rsRender();
-  $('rvH').textContent=`Lote de ${DX.hs.length===1?'1 chasis':DX.hs.length+' chasis'} (${DX.hs.join(', ')}) · ${DX.info.film}${DX.st==='done'?' · revelado':''}`;
+  $('rvH').textContent=`Lote de ${DX.hs.length===1?'1 chasis':DX.hs.length+' chasis'} (${DX.hs.map(h=>chL(h)).join(', ')}) · ${DX.info.film}${DX.st==='done'?' · revelado':''}`;
   if(DX.tab==='chem')chRender();
   dxInfoRender();
   const run=DX.st==='run'||DX.st==='pause';
@@ -2550,7 +2576,7 @@ function dxRender(){
     $('dxSt').innerHTML=DX.sg.map((g,ix)=>`<label class="dxe"><input type="checkbox" data-on="${ix}"${g.on?' checked':''}${g.id==='dev'?' disabled':''} aria-label="Usar ${g.n}"><input class="in num" data-s="${ix}" inputmode="decimal" value="${g.s>0?clk(g.s):''}" placeholder="m:ss" aria-label="Tiempo de ${g.n}"><span>${g.n}</span></label>`).join('');
   }else dxBars();
   $('dxRs').disabled=DX.st==='idle'&&DX.i===dxAct()[0];
-  {const ee=S.log.find(x=>x.h===DX.h);$('dxFiS').textContent=`Ficha del chasis ${DX.h}${ee&&ee.code?' · placa '+ee.code:''}`}
+  {const ee=S.log.find(x=>x.h===DX.h);$('dxFiS').textContent=`Ficha del chasis ${chL(DX.h)}${ee&&ee.code?' · placa '+ee.code:''}`}
   const e=S.log.find(x=>x.h===DX.h);$('dxFt').textContent=e?e.txt.replace(/\*/g,''):'';{const im=e&&e.im?imGet(e.code):null;$('dxImg').hidden=!im;if(im)$('dxImg').src=im.d}$('dxWa').href=e?wa(e.txt):'#';
   dxClock();
 }
@@ -2577,7 +2603,7 @@ function dxClock(){
     else if(DX.left<=15&&nx!=null)agn.textContent=`Prepara el vaciado · luego ${DX.sg[nx].n}`;
   }
   else if(DX.st==='wait'){cur.textContent=`${DX.sg[DX.pv].n} terminado`;cur.className='tst run';$('dxClk').textContent=clk(g.s);go_.textContent=`Continuar: ${g.n}`;agn.textContent='Vacía el tanque y pulsa Continuar'}
-  else if(DX.st==='done'){cur.textContent='Proceso terminado';$('dxClk').textContent='0:00';go_.textContent='Volver al cuaderno';agn.textContent=`Chasis ${DX.hs.join(', ')} marcados como revelados`}
+  else if(DX.st==='done'){cur.textContent='Proceso terminado';$('dxClk').textContent='0:00';go_.textContent='Volver al cuaderno';agn.textContent=`Chasis ${DX.hs.map(h=>chL(h)).join(', ')} marcados como revelados`}
 }
 function dxTick(){
   if(DX.st!=='run')return;
@@ -2587,7 +2613,7 @@ function dxTick(){
   if(DX.left<=0){
     beep(880,0.35);beep(880,0.35,0.5);beep(1175,0.6,1);try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}
     clearInterval(DX.id);const nx=dxNext();
-    if(nx==null){DX.st='done';S.log.forEach(x=>{if(x.k===DX.k)x.rv=Date.now()});save();try{wl&&wl.release()}catch(e){}if(!dxOpenNow()){toast(`Revelado terminado: chasis ${DX.hs.join(', ')}.`,false);render()}}
+    if(nx==null){DX.st='done';S.log.forEach(x=>{if(x.k===DX.k)x.rv=Date.now()});save();try{wl&&wl.release()}catch(e){}if(!dxOpenNow()){toast(`Revelado terminado: chasis ${DX.hs.map(h=>chL(h)).join(', ')}.`,false);render()}}
     else{DX.pv=DX.i;DX.i=nx;DX.left=DX.sg[nx].s;DX.st='wait'}
     if(dxOpenNow())dxRender();dxPill();return;
   }
@@ -2644,7 +2670,7 @@ function rsLot(){return S.log.filter(e=>e.k===DX.k).sort((a,b)=>a.h-b.h)}
 function rsRender(){
   const L=rsLot();
   $('rsL').innerHTML=L.map(e=>{const r=e.res||{},sg=(k,v)=>`<div class="seg s3" data-rs="${e.h}|${k}">${['-1','0','1'].map(x=>`<button data-v="${x}" aria-pressed="${v!=null&&String(v)===x}">${{'-1':'Finas','0':'Bien','1':'Densas'}[x]}</button>`).join('')}</div>`;
-    return `<div class="card rsc"><div class="rsh"><b>Chasis ${e.h}</b><small class="pcode num">${e.code||''}</small><small>${esc(e.ex||'')}</small></div><span class="lab">Sombras · partes claras del negativo</span>${sg('s',r.s)}<span class="lab">Luces · partes oscuras del negativo</span>${sg('l',r.l)}${rsVerdict(e.res)?`<p class="rsv ex">${rsVerdict(e.res)}</p>`:''}</div>`}).join('');
+    return `<div class="card rsc"><div class="rsh"><b>Chasis ${chL(e.h)}</b><small class="pcode num">${e.code||''}</small><small>${esc(e.ex||'')}</small></div><span class="lab">Sombras · partes claras del negativo</span>${sg('s',r.s)}<span class="lab">Luces · partes oscuras del negativo</span>${sg('l',r.l)}${rsVerdict(e.res)?`<p class="rsv ex">${rsVerdict(e.res)}</p>`:''}</div>`}).join('');
   {const g=$('rsG');if(!g.dataset.init){g.open=S.lvl==='b'||!S.log.some(x=>x.res);g.dataset.init='1'}}
   const e0=L[0];if(!e0||!e0.dt||e0.dt.proc){$('rsS').innerHTML='<p class="small">Color, diapositiva y papel: el ajuste solo se calcula para blanco y negro.</p>';return}
   const fid=entFid(e0),f=FILMS.find(x=>x.id===fid),dev=e0.dt.dev,s=calSuggest(fid,dev),nm=f?fname(f):e0.dt.film,out=[];
@@ -2761,7 +2787,7 @@ function chBuild(){
     k++;cards.push(`<div class="card chb"><div class="chh"><b>${k}. ${g.n}</b><span>${clk(g.s)}</span></div><p class="chq ex"><b>Qué es:</b> ${CHQ[g.id]}</p>${b.h}</div>`);txt.push(`${k}. ${b.t}`);
     if(DX.info.proc)return;
   });
-  return{h:cards.join(''),t:`Química para chasis ${DX.hs.join(', ')} (${mlf(V)} por baño)\n`+txt.join('\n')};
+  return{h:cards.join(''),t:`Química para chasis ${DX.hs.map(h=>chL(h)).join(', ')} (${mlf(V)} por baño)\n`+txt.join('\n')};
 }
 function chRender(){
   const ch=chS();
@@ -2927,10 +2953,26 @@ function setTs(v){S.ts=v;document.documentElement.classList.toggle('ts-l',v>=1.3
   $('tsNote').textContent=TSK===1?'El tamaño de letra del móvil no afecta a la app.':`El móvil agranda el texto ×${fmtN(TSK,2)}; la app lo compensa.`;save();if(S.look==='ana')anaSync()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTs(S.ts||1)});
 $('tsSeg').onclick=e=>{const b=e.target.closest('[data-ts]');if(b)setTs(+b.dataset.ts)};
+/* Chasis: cuántos y cómo se numeran */
+function chPref(){const f=['num','rom','let','cus'].includes(S.chF)?S.chF:'num',c=f==='cus'?chCus(S):null,lst=!!(c&&c.l),N=chN(S);
+  [...$('chFs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.chf===f));
+  $('chCi').hidden=f!=='cus';if(document.activeElement!==$('chCi'))$('chCi').value=S.chC||'';
+  if(document.activeElement!==$('chNi'))$('chNi').value=N;$('chNi').disabled=lst;$('chNst').classList.toggle('off',lst);
+  const nw=x=>'<span class="nw">'+x+'</span>',pv=N<=5?Array.from({length:N},(_,i)=>nw(chL(i+1))).join(', '):[1,2,3].map(i=>nw(chL(i))).join(', ')+' … '+nw(chL(N));
+  const tx=[];if(f==='cus')tx.push('Escribe un prefijo (<span class="nw">JJ → JJ1, JJ2…</span>), un patrón con # (<span class="nw">H-## → H-01,</span> <span class="nw">H-02…</span>) o cada código separado por comas (1A, 1B, 2A…).');if(lst)tx.push('Con una lista, hay tantos chasis como códigos.');tx.push('En Placa: '+pv+'.');
+  if(lst&&new Set(c.l).size<c.l.length)tx.push('Hay códigos repetidos.');
+  const n=S.log.filter(e=>e.h>N).length;if(n)tx.push(`${n} ${n===1?'placa del cuaderno está':'placas del cuaderno están'} en un chasis por encima de ${N}: ${n===1?'sigue':'siguen'} en Placa hasta que ${n===1?'la borres':'las borres'}.`);
+  $('chNote').innerHTML=tx.join(' ')}
+let chT=0;
+function chSet(o,now){Object.assign(S,o);const N=chN(S);if(S.hold>N&&!S.log.some(e=>e.h===S.hold))S.hold=1;save();chPref();clearTimeout(chT);if(now)render();else chT=setTimeout(()=>render(),300)}
+$('chFs').onclick=e=>{const b=e.target.closest('[data-chf]');if(!b)return;chSet({chF:b.dataset.chf},true);if(b.dataset.chf==='cus'&&!S.chC)$('chCi').focus()};
+$('chNst').onclick=e=>{const b=e.target.closest('[data-chd]');if(!b||$('chNi').disabled)return;chSet({chN:Math.min(CHMAX,Math.max(1,chN(S)+ +b.dataset.chd))},true)};
+$('chNi').onchange=()=>{const v=Math.round(+$('chNi').value);chSet({chN:v>=1?Math.min(CHMAX,v):chN(S)},true);$('chNi').value=chN(S)};
+$('chCi').oninput=()=>chSet({chC:$('chCi').value.slice(0,400)});
 /* Panel de ajustes de pantalla */
 /* Preferencias: desde la cabecera o desde Inicio (en Inicio el panel pasa al <body> para quedar por encima) */
 const SETH=$('setP').parentNode,SETN=$('setP').nextSibling;
-const setOpen=o=>{const p=$('setP');p.hidden=!o;$('setBtn').setAttribute('aria-expanded',o);if(!o&&p.classList.contains('onhome')){p.classList.remove('onhome');SETH.insertBefore(p,SETN)}};
+const setOpen=o=>{const p=$('setP');p.hidden=!o;if(o)chPref();$('setBtn').setAttribute('aria-expanded',o);if(!o&&p.classList.contains('onhome')){p.classList.remove('onhome');SETH.insertBefore(p,SETN)}};
 $('hSet').onclick=e=>{e.stopPropagation();const p=$('setP');p.classList.add('onhome');document.body.appendChild(p);setOpen(true)};
 $('setX').onclick=()=>setOpen(false);
 $('setBtn').onclick=e=>{e.stopPropagation();setOpen($('setP').hidden)};
@@ -3093,7 +3135,7 @@ function tomaApply(){
   try{localStorage.removeItem('gf.toma')}catch(e){}
   if(!t||!(Date.now()-t.t<6*3600e3))return false;
   const snap=JSON.stringify(S),parts=[];
-  if(t.hold>=1&&t.hold<=24){if(t.hold!==S.hold){const o=S.log.find(x=>x.h===t.hold&&!x.rv);S.note=o&&o.note||''}S.hold=+t.hold;parts.push('Chasis '+t.hold)}
+  if(t.hold>=1&&t.hold<=chMax(S)){if(t.hold!==S.hold){const o=S.log.find(x=>x.h===t.hold&&!x.rv);S.note=o&&o.note||''}S.hold=+t.hold;parts.push('Chasis '+chL(+t.hold))}
   if(t.fmt&&FMTN[t.fmt]&&t.fmt!=='otro'){S.fmt=t.fmt;parts.push(FMTN[t.fmt])}
   if(t.f>0){S.fl=+t.f;S.lens=t.lens&&eqL(t.lens)?t.lens:null;parts.push(eqN(t.f)+' mm')}
   if(t.inf){S.bm='inf'}else if(t.draw>0){S.bm='ext';S.bv.ext=Math.round(t.draw);parts.push('fuelle '+eqN(Math.round(t.draw))+' mm')}

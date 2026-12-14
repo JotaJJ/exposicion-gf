@@ -168,6 +168,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .hg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
 .hg button{position:relative;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font:600 21px/1 'Barlow Condensed',sans-serif;cursor:pointer}
+.hg button{padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hg[data-w="6"]{grid-template-columns:repeat(5,minmax(0,1fr))}.hg[data-w="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}.hg[data-w="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hg button.on{background:var(--acc);border-color:var(--acc);color:#1d0a05}
 .hg button.ex::after,.hl i{content:'';position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:#ffc874}
 .hg button.on.ex::after{background:#1d0a05}
@@ -220,7 +221,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 
 <script>
 {
-const VER='16';
+const VER='17';
 const $=s=>document.querySelector(s);
 const nf=(x,d=0)=>Number(x).toLocaleString('ro-RO',{minimumFractionDigits:d,maximumFractionDigits:d});
 const n1=x=>nf(x,x%1?1:0);
@@ -1378,21 +1379,39 @@ function frameThumb(){
   }catch(e){return null}
 }
 /* Antes de pasar a Exposición: en qué chasis va esta toma (los que tienen placa sin revelar llevan punto) */
+/* Chasis: cuántos tiene el fotógrafo y cómo los numera (Preferencias). Por dentro siempre son 1, 2, 3…; solo cambia la etiqueta */
+const CHMAX=60;
+const chRom=n=>{let r='';for(const[v,t]of[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){r+=t;n-=v}return r};
+const chLet=n=>{let r='';while(n>0){n--;r=String.fromCharCode(65+n%26)+r;n=Math.floor(n/26)}return r};
+const chCln=t=>String(t).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,14);
+function chCus(s){const t=String(s.chC||'').trim();if(!t)return null;
+  if(t.includes(',')){const l=t.split(',').map(chCln).filter(Boolean).slice(0,CHMAX);return l.length?{l}:null}
+  const p=chCln(t);return p?{p:p.includes('#')?p:p+'#'}:null}
+function chN(s){const c=s.chF==='cus'&&chCus(s);if(c&&c.l)return c.l.length;const n=Math.round(+s.chN);return n>=1&&n<=CHMAX?n:24}
+function chL(h,s){h=+h;const f=s.chF;
+  if(f==='rom')return chRom(h);if(f==='let')return chLet(h);
+  if(f==='cus'){const c=chCus(s);if(c&&c.l)return c.l[h-1]||String(h);if(c)return c.p.replace(/#+/,m=>String(h).padStart(m.length,'0'))}
+  return String(h)}
+const chLog=s=>(Array.isArray(s.log)?s.log:[]).map(e=>+(e&&e.h)||0);
+function chMax(s){return Math.max(chN(s),...chLog(s))}
+function chGrid(s){const n=chN(s),a=Array.from({length:n},(_,i)=>i+1);[...new Set(chLog(s).filter(h=>h>n))].sort((x,y)=>x-y).forEach(h=>a.push(h));return a}
+function chW(s){const m=Math.max(1,...chGrid(s).map(h=>chL(h,s).length));return m<=3?8:m<=5?6:m<=8?4:3}
 function holdInfo(){
   let st={};try{st=JSON.parse(localStorage.getItem('lfexpo.v2')||'{}')||{}}catch(e){}
-  const m={};for(const e of Array.isArray(st.log)?st.log:[])if(e&&e.h>=1&&e.h<=24&&!e.rv)m[e.h]=e;
-  const cur=+st.hold>=1&&+st.hold<=24?+st.hold:1;let sug=cur;
-  if(m[cur])for(let i=1;i<24;i++){const n=(cur-1+i)%24+1;if(!m[n]){sug=n;break}}
-  return {m,sug};
+  const N=chN(st),M=chMax(st);
+  const m={};for(const e of Array.isArray(st.log)?st.log:[])if(e&&e.h>=1&&e.h<=M&&!e.rv)m[e.h]=e;
+  const cur=+st.hold>=1&&+st.hold<=M?+st.hold:1;let sug=cur;
+  if(m[cur])for(let i=1;i<N;i++){const n=(cur-1+i)%N+1;if(!m[n]){sug=n;break}}
+  return {m,sug,st};
 }
 const hDT=ts=>{const d=new Date(ts);return d.toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ro-RO',{hour:'2-digit',minute:'2-digit'})};
 function renderHold(){
   const I=holdInfo();if(!T.hp)T.hp=I.sug;const n=T.hp,e=I.m[n];
-  let h='<h2>În ce casetă?</h2><p class="info">Încadrarea, diafragma și locația vor merge cu această casetă.</p><div class="hg">';
-  for(let i=1;i<=24;i++)h+='<button class="'+(i===n?'on ':'')+(I.m[i]?'ex':'')+'" data-a="hpick" data-k="'+i+'">'+i+'</button>';
+  let h='<h2>În ce casetă?</h2><p class="info">Încadrarea, diafragma și locația vor merge cu această casetă.</p><div class="hg" data-w="'+chW(I.st)+'">';
+  for(const i of chGrid(I.st))h+='<button class="'+(i===n?'on ':'')+(I.m[i]?'ex':'')+'" data-a="hpick" data-k="'+i+'">'+chL(i,I.st)+'</button>';
   h+='</div><p class="info hl"><i></i>Cu o placă nedevelopată în caiet</p>';
-  if(e)h+='<p class="msg" style="margin-top:10px">Caseta '+n+' are deja o placă nedevelopată în caiet ('+hDT(e.st||e.ts)+'). Dacă e altă placă, alege altă casetă.</p>';
-  h+='<div class="foot"><button class="big" data-a="hno">Renunță</button><button class="big pri" data-a="hgo">Calculează pentru caseta '+n+' ›</button></div>';
+  if(e)h+='<p class="msg" style="margin-top:10px">Caseta '+chL(n,I.st)+' are deja o placă nedevelopată în caiet ('+hDT(e.st||e.ts)+'). Dacă e altă placă, alege altă casetă.</p>';
+  h+='<div class="foot"><button class="big" data-a="hno">Renunță</button><button class="big pri" data-a="hgo">Calculează pentru caseta '+chL(n,I.st)+' ›</button></div>';
   $('#holdb').innerHTML=h;
 }
 function expo(hold){
