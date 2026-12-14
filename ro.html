@@ -751,7 +751,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
     <div class="dxst" id="dxSt"></div>
     <ul class="card dxinfo">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h2M5 11h2M5 15h2M17 7h2M17 11h2M17 15h2" stroke-linecap="round"/></svg><div><b id="dxF"></b><small id="dxF2"></small></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12M8 4v5l-3 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-3-9V4"/><path d="M7 14h10" stroke-linecap="round"/></svg><div><b id="dxD"></b><small id="dxD2"></small></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12M8 4v5l-3 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-3-9V4"/><path d="M7 14h10" stroke-linecap="round"/></svg><div class="dxdv"><b id="dxD"></b><label class="dxag" id="dxDvL" hidden><small>Revelator</small><span class="sel"><select id="dxDv"></select></span></label><small id="dxD2"></small></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><div><b id="dxT"></b><small id="dxT2"></small></div></li>
       <li id="dxMdL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="9"/><path d="M7 12h10M12 3v18"/></svg><label class="dxag"><small>Proces</small><span class="sel"><select id="dxMd"><option value="tank">Tanc prin inversiune</option><option value="rot">Rotativ (Jobo)</option><option value="tray">Tavă</option></select></span></label></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg><label class="dxag"><small>Agitare</small><span class="sel"><select id="dxAg"></select></span></label></li>
@@ -837,6 +837,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .dxinfo b{display:block;font-size:calc(18px*var(--fs));line-height:1.2}
 .dxinfo small{display:block;font-size:calc(13px*var(--fs));color:var(--dim)}
 .dxag{display:flex;flex-direction:column;gap:4px;flex:1;padding:4px 0}
+.dxdv{flex:1;min-width:0}.dxdv .dxag{padding:4px 0 2px}
 .dxag small{font-size:calc(13px*var(--fs));color:var(--dim)}
 .dxhd{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:22px 0 10px}
 .dxhd h3.t{margin:0}
@@ -1635,7 +1636,7 @@ function buildFilm(){
   const fav=ok.filter(f=>S.fav.includes(f.id)),rest=ok.filter(f=>!S.fav.includes(f.id));
   const op=f=>`<option value="${f.id}"${f.id===S.film?' selected':''}>${fname(f)} · ISO ${f.iso}</option>`;
   const grp=f=>f.g||f.mk,mks=[...new Set(rest.map(grp))];
-  $('film').innerHTML=(fav.length?'<optgroup label="Favoritas">'+fav.map(op).join('')+'</optgroup>':'')+mks.map(m=>`<optgroup label="${m}">`+rest.filter(f=>grp(f)===m).map(op).join('')+'</optgroup>').join('');
+  $('film').innerHTML=(fav.length?'<optgroup label="Favorite">'+fav.map(op).join('')+'</optgroup>':'')+mks.map(m=>`<optgroup label="${m}">`+rest.filter(f=>grp(f)===m).map(op).join('')+'</optgroup>').join('');
   FG=(fav.length?[['Favorite',fav,1]]:[]).concat(mks.map(m=>[m,rest.filter(f=>grp(f)===m),0]));
   buildFav();fShow();
 }
@@ -2016,41 +2017,48 @@ function hcTimes(f){
   });
   return{out,src,kind,tray:kind==='pub'&&H.t!=null?H.t:null};
 }
+/* Tiempo N de una película con un revelador (v: 'hc:B', número de la lista del fabricante o 'own') en un proceso (tanque, rotativo o bandeja) */
+function devBase(f,v,dm){
+  const D=DEV[f.id];v=String(v);
+  let name,base,src,note='';
+  if(v.startsWith('hc:')){
+    const hd=v.slice(3);
+    const h=hcTimes(f),e=h.out[hd],dd=HCD.find(x=>x[0]===hd)||HCD[2];
+    name=`HC-110 dil. ${dd[0]} (${dd[1]})`;
+    if(!e){base=NaN;src=(HCNO[f.id]||'Fără timp publicat cu HC-110.')+' Scrie timpul tău de test în această diluție și aplicația le calculează pe celelalte.'}
+    else{
+      src=h.src+'.';
+      if(dm==='tray'&&h.tray!=null){base=h.tray*hcR(hd)/32;note=e.der?' Tavă: calculat din B-ul Kodak.':''}
+      else{base=e.t*(dm==='tank'?1:0.85);if(dm!=='tank')note=' Agitare continuă: −15 % față de timpul în tanc.'}
+      if(e.der)note+=' Calculat din diluție '+(h.kind==='own'?S.hcOwn[f.id].d:'B')+': timpul este proporțional cu diluția.';
+      if(dm==='tank'&&base<5)note+=' Kodak avertizează: în tanc, sub 5 min developarea poate ieși neuniformă. Folosește o diluție mai slabă (H).';
+      if(base>25)note+=' Timp foarte lung: cu G se lucrează de obicei în semi-repaus; verifică.';
+    }
+  }
+  else if(v==='own'||!D){name='Revelatorul tău';base=num(S.own[f.id]);src='Timpul tău N, măsurat prin testele tale.'}
+  else{
+    const d=D.d[Math.min(+v||0,D.d.length-1)],k=D.k||1,mid=v=>Array.isArray(v)?(v[0]+v[1])/2:v;
+    name=d[0];src=DSRC[D.s]+'.';
+    if(dm==='tray'&&d[2]!=null)base=d[2];
+    else if(d[1]==null){base=d[2];note=' Producătorul dă acest timp doar în tavă.'}
+    else{base=mid(d[1])*k*(dm==='tank'?1:0.85);if(dm!=='tank')note=' Agitare continuă: −15 % față de timpul în tanc, cum indică Ilford.';if(Array.isArray(d[1]))note+=` Intervalul producătorului: ${fmtMS(d[1][0]*k)}–${fmtMS(d[1][1]*k)}.`}
+  }
+  const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Ajustat ×${fmtN(cf,2)} după negativele tale.`}
+  return{name,base,src,note,cf};
+}
 function devInfo(c){
   const f=c.f;
   if(f.t==='color')return{proc:'C-41 standard: revelator 3:15 la 37,8 °C. Pentru N± (forțare sau pull) vorbește cu laboratorul tău.',short:'C-41 standard'};
   if(f.t==='diapo')return{proc:'E-6 standard: primul revelator 6:00 la 38 °C. Pentru N± (forțare sau pull) vorbește cu laboratorul tău.',short:'E-6 standard'};
   if(f.t==='papel')return{proc:'Hârtie: developeaz-o conform procesului tău (pentru pozitiv direct, aplicația Inversión B/N).',short:'conform procesului tău pentru hârtie'};
   const D=DEV[f.id];let sel=S.dv[f.id];if(sel==null)sel=D?0:'own';
-  let name,base,src,note='';
-  if(S.dvHC){
-    const h=hcTimes(f),e=h.out[S.hcD],dd=HCD.find(x=>x[0]===S.hcD);
-    name=`HC-110 dil. ${dd[0]} (${dd[1]})`;
-    if(!e){base=NaN;src=(HCNO[f.id]||'Fără timp publicat cu HC-110.')+' Scrie timpul tău de test în această diluție și aplicația le calculează pe celelalte.'}
-    else{
-      src=h.src+'.';
-      if(S.dm==='tray'&&h.tray!=null){base=h.tray*hcR(S.hcD)/32;note=e.der?' Tavă: calculat din B-ul Kodak.':''}
-      else{base=e.t*(S.dm==='tank'?1:0.85);if(S.dm!=='tank')note=' Agitare continuă: −15 % față de timpul în tanc.'}
-      if(e.der)note+=' Calculat din diluție '+(h.kind==='own'?S.hcOwn[f.id].d:'B')+': timpul este proporțional cu diluția.';
-      if(S.dm==='tank'&&base<5)note+=' Kodak avertizează: în tanc, sub 5 min developarea poate ieși neuniformă. Folosește o diluție mai slabă (H).';
-      if(base>25)note+=' Timp foarte lung: cu G se lucrează de obicei în semi-repaus; verifică.';
-    }
-  }
-  else if(sel==='own'||!D){name='Revelatorul tău';base=num(S.own[f.id]);src='Timpul tău N, măsurat prin testele tale.'}
-  else{
-    const d=D.d[Math.min(+sel,D.d.length-1)],k=D.k||1,mid=v=>Array.isArray(v)?(v[0]+v[1])/2:v;
-    name=d[0];src=DSRC[D.s]+'.';
-    if(S.dm==='tray'&&d[2]!=null)base=d[2];
-    else if(d[1]==null){base=d[2];note=' Producătorul dă acest timp doar în tavă.'}
-    else{base=mid(d[1])*k*(S.dm==='tank'?1:0.85);if(S.dm!=='tank')note=' Agitare continuă: −15 % față de timpul în tanc, cum indică Ilford.';if(Array.isArray(d[1]))note+=` Intervalul producătorului: ${fmtMS(d[1][0]*k)}–${fmtMS(d[1][1]*k)}.`}
-  }
-  const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Ajustat ×${fmtN(cf,2)} după negativele tale.`}
+  let{name,base,src,note,cf}=devBase(f,S.dvHC?'hc:'+S.hcD:sel,S.dm);
   const nf=num(S.nf)>0?num(S.nf):1.4;
   let N=0,why='Fără citire a luminilor înalte: developare normală.',mult=1;
   if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} după zone: lumina înaltă cade în ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (include +${fmtN(c.zg,1)} prin reciprocitate)`:''} și o vrei în ${zHL(S.z.ht)}.${c.zNr!==N?` Ar fi nevoie de ${nS(c.zNr)}: se limitează la ${nS(N)}.`:''} ×${fmtN(nf,2)} pe treaptă.`}
   else if(f.dev==='ktx'&&c.ind>0.1){const p=c.ind>=100?-30:c.ind<=1?-10*Math.log10(c.ind/0.1):-10-10*Math.log10(c.ind);mult=1+p/100;why=`Kodak pentru reciprocitate: ${Math.round(p)} % din timp.`}
   else if(f.dev==='ilf'&&c.ind>10)why='Expunere lungă: Ilford avertizează că contrastul poate crește. Măsoară umbra și lumina înaltă în Măsurare pentru a ajusta N.';
-  return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf};
+  return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf,dv:S.dvHC?'hc:'+S.hcD:String(sel)};
 }
 
 /* Chasis 1–24 */
@@ -2084,6 +2092,9 @@ const fNames=()=>{const l=[];const cf=CF.find(x=>x[0]===S.cf);if(cf&&cf[0]!=='0'
 const p5=n=>String(n).padStart(5,'0');
 /* Código de placa: 5 cifras correlativas. Si el chasis ya está en el cuaderno y su placa aún no se ha revelado, conserva el código (es la misma placa) */
 function nextCode(){const o=S.log.find(e=>e.h===S.hold);return o&&o.code&&!o.rv?o.code:p5((S.seq||0)+1)}
+const revLn=di=>di.proc?`*DEVELOPARE:* ${di.proc}`:`*DEVELOPARE: ${nLab(di.N)} · ${di.name} · ${di.ml} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'} la 20 °C*${di.mult!==1&&isFinite(di.base)?` (N = ${fmtMS(di.base)})`:''}`;
+/* Lote de revelado: misma película, revelador y tiempo */
+const lotK=(di,f)=>di.proc?`${short(f)} · ${di.short}`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'} (${short(f)})`;
 function fichaTxt(c,di,code){
   const f=c.f,d=new Date(),L=[];
   const sh=shotTs();L.push(`*Caseta ${chL(S.hold)} · Placă ${code||nextCode()}* · ${sh?fmtDT(sh):fmtDT(d.getTime())+' (ora fișei)'}`);
@@ -2098,7 +2109,7 @@ function fichaTxt(c,di,code){
   const fl=fNames();if(!S.skip.fil&&fl.length)L.push(`Filtre: ${fl.join(', ')} (${fmtEV(c.fev)} EV)`);
   L.push(c.er>0.02?`Reciprocitate${rOv(f)?' (aleasă)':''}: ${modelTxt(f)} · indicat ${fmtT(c.ind)} → ${fmtT(c.tc)}`:`Reciprocitate: fără corecție (indicat ${fmtT(c.ind)})`);
   L.push(`*EXPUNERE: ${fmtT(c.tc)} la f/${apL(S.nt)}*`);
-  L.push(di.proc?`*DEVELOPARE:* ${di.proc}`:`*DEVELOPARE: ${nLab(di.N)} · ${di.name} · ${di.ml} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'} la 20 °C*${di.mult!==1&&isFinite(di.base)?` (N = ${fmtMS(di.base)})`:''}`);
+  L.push(revLn(di));
   if(S.note.trim())L.push('Note: '+S.note.trim());
   return L.join('\n');
 }
@@ -2117,7 +2128,7 @@ function fichaRender(c,di){
   ['dv','dm','dvOwn','nf'].forEach(id=>$(id).closest('.fld').hidden=!isFilm);
   $('hcBox').hidden=!isFilm;
   if(isFilm){
-    $('dv').innerHTML='<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Otros reveladores">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Altul: scriu timpul meu</option></optgroup>`;
+    $('dv').innerHTML='<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Alți revelatori">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Altul: scriu timpul meu</option></optgroup>`;
     $('dm').value=S.dm;
     $('dvOwnF').hidden=!(S.dvHC||sel==='own');
     $('dvOwnL').textContent=S.dvHC?`Timpul tău în dil. ${S.hcD} (min, opțional)`:'Timpul tău N (min)';
@@ -2154,13 +2165,13 @@ $('cpB').onclick=()=>copy(fichaRender.txt);
 $('cpAll').onclick=()=>copy(logTxt());
 function saveEntry(o={}){
   const c=calc(),di=devInfo(c),f=c.f;
-  const k=di.proc?`${short(f)} · ${di.short}`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'} (${short(f)})`;
+  const k=lotK(di,f);
   const code=nextCode();if(+code>(S.seq||0))S.seq=+code;
   const old=S.log.find(e=>e.h===S.hold&&!e.rv);if(!o.live&&!S.note.trim()&&old&&old.note)S.note=old.note;const note=S.note.trim();
   const st=shotTs()||(old&&old.st)||null;
   S.log=S.log.filter(e=>e.h!==S.hold);
   {const pi=imPend();if(pi){if(imSet(code,pi))imDel('pend');else toast('Nu mai este spațiu pentru a salva miniatura încadrării.')}}
-  S.log.push({im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc},ex:`${fmtT(c.tc)} la f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),st,ts:o.live&&old?old.ts:Date.now()});
+  S.log.push({im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc,sel:di.proc?null:di.dv,mult:di.proc?null:di.mult},ex:`${fmtT(c.tc)} la f/${apL(S.nt)}`,txt:fichaTxt(c,di,code),st,ts:o.live&&old?old.ts:Date.now()});
 }
 /* Chasis de esta sesión ya en el cuaderno (sin revelar) y si se puede seguir actualizando desde Ficha */
 const curEnt=()=>S.log.find(e=>e.h===S.hold&&!e.rv)||null;
@@ -2543,6 +2554,29 @@ function dxOpen(h){
   if(S.step===REV)dxRender();else go(REV);
 }
 function dxClose(){go(LAST)}
+/* Cambiar el revelador de un lote ya guardado, antes de revelarlo: recalcula el tiempo con el mismo N y el mismo proceso guardado */
+function dxDevSel(){
+  const i=DX.info;if(!i||i.proc)return null;
+  const e=S.log.find(x=>x.k===DX.k);if(!e||!e.dt)return null;
+  const fid=entFid(e),f=fid&&FILMS.find(x=>x.id===fid);if(!f||f.t==='color'||f.t==='diapo'||f.t==='papel')return null;
+  return{e,f};
+}
+function dxDevVals(f){return[...HCD.map(([d])=>'hc:'+d),...(DEV[f.id]?DEV[f.id].d.map((_,ix)=>String(ix)):[]),'own']}
+function dxDevCur(ds){const t=ds.e.dt;if(t.sel!=null)return String(t.sel);const dm=t.dm||'tank';return dxDevVals(ds.f).find(v=>devBase(ds.f,v,dm).name===t.dev)||'cur'}
+$('dxDv').onchange=e=>{
+  const v=e.target.value,ds=dxDevSel();if(!ds||v==='cur'||dxBusy()){$('dxDv').dataset.h='';dxRender();return}
+  const t0=ds.e.dt,dm=t0.dm||'tank',nb=devBase(ds.f,v,dm),oldK=DX.k,snap=JSON.stringify(S.log);
+  /* multiplicador de N guardado; en chasis antiguos se deduce del tiempo guardado con el revelador anterior */
+  let mult=t0.mult;
+  if(!(mult>0)){const ov=dxDevCur(ds),ob=ov==='cur'?null:devBase(ds.f,ov,dm),raw=ob&&isFinite(ob.base)?ob.base/ob.cf*(t0.cf||1):NaN;mult=raw>0&&isFinite(t0.t)?t0.t/raw:(num(S.nf)>0?num(S.nf):1.4)**(t0.N||0)}
+  const di={proc:false,N:t0.N,name:nb.name,ml:DM[dm],time:nb.base*mult,mult,base:nb.base},k=lotK(di,ds.f);
+  S.log.forEach(x=>{if(x.k!==oldK)return;x.k=k;x.dt=Object.assign({},x.dt,{dev:nb.name,t:di.time,sel:v,cf:nb.cf,mult});
+    const L=(x.txt||'').split('\n');let li=-1;L.forEach((l,ix)=>{if(ix&&l.startsWith('*'))li=ix});if(li>0){L[li]=revLn(di);x.txt=L.join('\n')}});
+  const dmNow=DX.info.dm,reset=()=>{DX.info=entryDev(S.log.find(x=>x.k===DX.k));DX.info.dm=dmNow;DX.devS=NaN;DX.vd=null;DX.hs=S.log.filter(x=>x.k===DX.k).map(x=>x.h).sort((a,b)=>a-b);if(DX.st==='done')DX.st='idle';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s;save();dxRender()};
+  DX.k=k;reset();
+  undo=null;undoX=()=>{S.log=JSON.parse(snap);DX.k=oldK;reset()};
+  toast(`Revelator: ${nb.name} · ${isFinite(di.time)?fmtMS(di.time):'fără timp'}${isFinite(di.time)?'':'. Pune timpul tău în Ajustează'}.`);
+};
 function agState(t,e){
   const a=AGT.find(x=>x[0]===t);if(t==='cont')return{on:true,cont:true};if(!a||t==='no')return{on:false};
   const[,,F,P,L]=a;if(e<F)return{on:true,rem:F-e,w:0};
@@ -2554,7 +2588,10 @@ function dxInfoRender(){
   $('dxF').textContent=i.film||'—';
   $('dxF2').textContent=[i.ei?'EI '+fmtN(i.ei,1):'',`${DX.hs.length===1?'caseta':'casetele'} ${DX.hs.map(h=>chL(h)).join(', ')}`].filter(Boolean).join(' · ');
   $('dxD').textContent=i.dev||'—';
-  $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N)].filter(Boolean).join(' · ');
+  $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N),DX.hs.length>1?`valabil pentru casetele ${DX.hs.join(', ')}`:''].filter(Boolean).join(' · ');
+  {const ds=dxDevSel();$('dxDvL').hidden=!ds;$('dxD').hidden=!!ds;
+   if(ds){const D=DEV[ds.f.id],cur=dxDevCur(ds),h=(cur==='cur'?`<option value="cur" selected>${esc(i.dev||'—')}</option>`:'')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${cur==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Alți revelatori">'+(D?D.d.map((d,ix)=>`<option value="${ix}"${cur===String(ix)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${cur==='own'?' selected':''}>Altul: scriu timpul meu</option></optgroup>`;
+    if($('dxDv').dataset.h!==h){$('dxDv').innerHTML=h;$('dxDv').dataset.h=h}$('dxDv').disabled=dxBusy()}}
   const dv=dxDev().s;$('dxT').textContent=dv>0?`${clk(dv)} la ${i.proc&&/C-41/.test(i.dev)?'37,8':i.proc&&/E-6/.test(i.dev)?'38':'20'} °C`:'Fără timp de developare';
   const pct=Math.round((DMF[i.dm]/DMF[DX.dm0]-1)*100);
   $('dxT2').textContent=dv>0?(isFinite(DX.devS)?'Timp ajustat manual':i.proc?'Ajustează celelalte etape conform kitului tău':pct?`${pct>0?'+':'−'}${Math.abs(pct)} % față de timpul salvat (${DM[DX.dm0]}), prin ${i.dm==='tank'?'agitare prin inversiune':'agitare continuă'}`:'Stop, fixare și spălare: modifică-le în Ajustează'):'Pune timpul tău în Ajustează';
