@@ -2588,7 +2588,7 @@ function dxInfoRender(){
   $('dxF').textContent=i.film||'—';
   $('dxF2').textContent=[i.ei?'EI '+fmtN(i.ei,1):'',`${DX.hs.length===1?'holder':'holders'} ${DX.hs.map(h=>chL(h)).join(', ')}`].filter(Boolean).join(' · ');
   $('dxD').textContent=i.dev||'—';
-  $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N),DX.hs.length>1?`applies to holders ${DX.hs.join(', ')}`:''].filter(Boolean).join(' · ');
+  $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N),DX.hs.length>1?`applies to holders ${DX.hs.map(h=>chL(h)).join(', ')}`:''].filter(Boolean).join(' · ');
   {const ds=dxDevSel();$('dxDvL').hidden=!ds;$('dxD').hidden=!!ds;
    if(ds){const D=DEV[ds.f.id],cur=dxDevCur(ds),h=(cur==='cur'?`<option value="cur" selected>${esc(i.dev||'—')}</option>`:'')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${cur==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Other developers">'+(D?D.d.map((d,ix)=>`<option value="${ix}"${cur===String(ix)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${cur==='own'?' selected':''}>Other: I enter my time</option></optgroup>`;
     if($('dxDv').dataset.h!==h){$('dxDv').innerHTML=h;$('dxDv').dataset.h=h}$('dxDv').disabled=dxBusy()}}
