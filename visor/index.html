@@ -221,7 +221,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc)}
 
 <script>
 {
-const VER='17';
+const VER='18';
 const $=s=>document.querySelector(s);
 const nf=(x,d=0)=>Number(x).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const n1=x=>nf(x,x%1?1:0);
@@ -1392,14 +1392,14 @@ function chL(h,s){h=+h;const f=s.chF;
   if(f==='rom')return chRom(h);if(f==='let')return chLet(h);
   if(f==='cus'){const c=chCus(s);if(c&&c.l)return c.l[h-1]||String(h);if(c)return c.p.replace(/#+/,m=>String(h).padStart(m.length,'0'))}
   return String(h)}
-const chLog=s=>(Array.isArray(s.log)?s.log:[]).map(e=>+(e&&e.h)||0);
+const chLog=s=>(Array.isArray(s.log)?s.log:[]).filter(e=>e&&!e.rv&&!e.out).map(e=>+e.h||0);
 function chMax(s){return Math.max(chN(s),...chLog(s))}
 function chGrid(s){const n=chN(s),a=Array.from({length:n},(_,i)=>i+1);[...new Set(chLog(s).filter(h=>h>n))].sort((x,y)=>x-y).forEach(h=>a.push(h));return a}
 function chW(s){const m=Math.max(1,...chGrid(s).map(h=>chL(h,s).length));return m<=3?8:m<=5?6:m<=8?4:3}
 function holdInfo(){
   let st={};try{st=JSON.parse(localStorage.getItem('lfexpo.v2')||'{}')||{}}catch(e){}
   const N=chN(st),M=chMax(st);
-  const m={};for(const e of Array.isArray(st.log)?st.log:[])if(e&&e.h>=1&&e.h<=M&&!e.rv)m[e.h]=e;
+  const m={};for(const e of Array.isArray(st.log)?st.log:[])if(e&&e.h>=1&&e.h<=M&&!e.rv&&!e.out&&(!m[e.h]||(e.ts||0)>=(m[e.h].ts||0)))m[e.h]=e;
   const cur=+st.hold>=1&&+st.hold<=M?+st.hold:1;let sug=cur;
   if(m[cur])for(let i=1;i<N;i++){const n=(cur-1+i)%N+1;if(!m[n]){sug=n;break}}
   return {m,sug,st};

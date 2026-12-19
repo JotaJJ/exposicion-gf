@@ -1,10 +1,10 @@
 /* Exposición GF con el visor (español, rumano e inglés): copia local para usarla sin conexión.
    La página se pide primero a la red (así recibe las actualizaciones) y, sin cobertura, sale de la copia guardada.
    Las fuentes van dentro de la app: no se pide nada a servidores de terceros. */
-const V='expgf-v47';
+const V='expgf-v48';
 const CORE=['./','./index.html','./ro.html','./en.html','./visor/','./visor/index.html','./visor/ro.html','./visor/en.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./fonts/barlow-400.woff','./fonts/barlow-500.woff','./fonts/barlow-600.woff','./fonts/barlow-condensed-500.woff','./fonts/barlow-condensed-600.woff','./fonts/jost.woff','./fonts/oswald.woff','./fonts/courier-prime-400.woff','./fonts/courier-prime-700.woff','./fonts/share-tech-mono-400.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith('expgf-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
