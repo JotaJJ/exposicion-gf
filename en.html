@@ -1491,7 +1491,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.7';
+const APPV='1.7.1';
 const LANG='en',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Sheet','Metering','Corrections','Exposure','Record'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1807,7 +1807,7 @@ $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   const fx=[];
   if(c.tc<1){const sh=SH.reduce((a,b)=>Math.abs(lg(b[0]/c.tc))<Math.abs(lg(a[0]/c.tc))?b:a);const d=lg(sh[0]/c.tc);SHT=sh[1]+(Math.abs(d)>=0.15?` (${fmtEV(d)} EV)`:'');fx.push(['Shutter',SHT])}
   else{SHT='';fx.push(['Shutter','T or B with timer'])}
-  const di=devInfo(c);fx.push(['Development',di.proc?di.short:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'no time'}`]);
+  const di=devInfo(c);fx.push(['Development',di.proc?di.short:di.none?`${nLab(di.N).split(' ')[0]} · developer not chosen`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'no time'}`]);
   $('rFacts').innerHTML=fx.map(x=>`<div class="fact"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
   const w=[];
   if(c.R.k==='ext')w.push(['Outside the manufacturer’s table (goes up to '+fmtT(c.R.max)+'): extrapolated value, bracket.']);
@@ -2076,19 +2076,21 @@ function devBase(f,v,dm){
   const cf=calCf(f.id,name);if(cf!==1&&isFinite(base)){base*=cf;note+=` Adjusted ×${fmtN(cf,2)} from your negatives.`}
   return{name,base,src,note,cf};
 }
+/* Revelador elegido para la película: ninguno hasta que lo elijas (no hay revelador por defecto); se recuerda por película */
+const dvSel=f=>{const v=(S.dvF||{})[f.id];return v==null||v===''?null:String(v)};
 function devInfo(c){
   const f=c.f;
   if(f.t==='color')return{proc:'C-41 standard: developer 3:15 at 37.8 °C. For N± (push or pull) talk to your lab.',short:'C-41 standard'};
   if(f.t==='diapo')return{proc:'E-6 standard: first developer 6:00 at 38 °C. For N± (push or pull) talk to your lab.',short:'E-6 standard'};
   if(f.t==='papel')return{proc:'Paper: develop it according to your process (for direct positive, the Inversión B/N app).',short:'according to your paper process'};
-  const D=DEV[f.id];let sel=S.dv[f.id];if(sel==null)sel=D?0:'own';
-  let{name,base,src,note,cf}=devBase(f,S.dvHC?'hc:'+S.hcD:sel,S.dm);
+  const sel=dvSel(f);
+  let{name,base,src,note,cf}=sel?devBase(f,sel,S.dm):{name:'No developer',base:NaN,src:'',note:'',cf:1};
   const nf=num(S.nf)>0?num(S.nf):1.4;
   let N=0,why='No highlight reading: normal development.',mult=1;
   if(c.zN!=null){N=c.zN;mult=nf**N;why=`${nLab(N)} by zones: the highlight falls in ${zf(S.z.t+c.dh+c.zg)}${c.zg>0.05?` (includes +${fmtN(c.zg,1)} from reciprocity)`:''} and you want it in ${zHL(S.z.ht)}.${c.zNr!==N?` It would need ${nS(c.zNr)}: limited to ${nS(N)}.`:''} ×${fmtN(nf,2)} per step.`}
   else if(f.dev==='ktx'&&c.ind>0.1){const p=c.ind>=100?-30:c.ind<=1?-10*Math.log10(c.ind/0.1):-10-10*Math.log10(c.ind);mult=1+p/100;why=`Kodak for reciprocity: ${Math.round(p)} % of time.`}
   else if(f.dev==='ilf'&&c.ind>10)why='Long exposure: Ilford warns that contrast may rise. Meter shadow and highlight in Metering to adjust N.';
-  return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf,dv:S.dvHC?'hc:'+S.hcD:String(sel)};
+  return{name,base,time:base*mult,N,mult,src,note,why,ml:DM[S.dm],cf,dv:sel,none:!sel};
 }
 
 /* Chasis 1–24 */
@@ -2128,9 +2130,9 @@ const touch=e=>{if(e)e.mt=Date.now()};
 const holdEnt=h=>{let r=null;S.log.forEach(e=>{if(e.h===h&&inHold(e)&&(!r||(e.ts||0)>=(r.ts||0)))r=e});return r};
 /* Si el chasis tiene una ficha guardada sin exponer, la toma es esa misma placa y conserva el código */
 function nextCode(){const o=holdEnt(S.hold);return o&&o.code&&!o.st?o.code:p5((S.seq||0)+1)}
-const revLn=di=>di.proc?`*DEVELOPMENT:* ${di.proc}`:`*DEVELOPMENT: ${nLab(di.N)} · ${di.name} · ${di.ml} · ${isFinite(di.time)?fmtMS(di.time):'no time'} at 20 °C*${di.mult!==1&&isFinite(di.base)?` (N = ${fmtMS(di.base)})`:''}`;
+const revLn=di=>di.proc?`*DEVELOPMENT:* ${di.proc}`:di.none?`*DEVELOPMENT: ${nLab(di.N)} · developer not chosen*`:`*DEVELOPMENT: ${nLab(di.N)} · ${di.name} · ${di.ml} · ${isFinite(di.time)?fmtMS(di.time):'no time'} at 20 °C*${di.mult!==1&&isFinite(di.base)?` (N = ${fmtMS(di.base)})`:''}`;
 /* Lote de revelado: misma película, revelador y tiempo */
-const lotK=(di,f,fm)=>di.proc?`${short(f)} · ${di.short}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''}`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'no time'} (${short(f)}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''})`;
+const lotK=(di,f,fm)=>di.proc?`${short(f)} · ${di.short}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''}`:di.none?`${nLab(di.N).split(' ')[0]} · developer not chosen (${short(f)}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''})`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'no time'} (${short(f)}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''})`;
 const ftJoin=(head,loc,body,rev,note)=>[head,loc?'Place: '+loc:null,...body,rev,note?'Notes: '+note:null].filter(x=>x!=null).join('\n');
 function fichaTxt(c,di,code){const p=fichaParts(c,di,code);return ftJoin(p.head,locTxt(),p.body.concat([`*EXPOSURE: ${exS(c.tc,S.nt)}*`]),p.rev,S.note.trim())}
 /* Exposición guardada por datos (tiempo, diafragma, prevista si se interrumpió); el texto se rehace con ellos */
@@ -2169,25 +2171,25 @@ function groups(list=S.log){const m=new Map();list.forEach(e=>{if(!m.has(e.k))m.
 function devGroups(){const m=new Map();S.log.filter(e=>e.rv).forEach(e=>{const id=e.rb?'b'+e.rb:'d'+new Date(e.rv).toDateString()+'|'+e.k;if(!m.has(id))m.set(id,{rv:e.rv,k:e.k,e:[]});const g=m.get(id);g.e.push(e);g.rv=Math.max(g.rv,e.rv)});return [...m.values()].sort((a,b)=>b.rv-a.rv).map(g=>(g.e.sort((a,b)=>a.h-b.h),g))}
 function fichaRender(c,di){
   $('fH').innerHTML=`Holder <b>${chL(S.hold)}</b> · ${fname(c.f)} · ${fmtT(c.tc)} at f/${apL(S.nt)}`;
-  const D=DEV[c.f.id],sel0=S.dv[c.f.id]==null?(D?0:'own'):S.dv[c.f.id],sel=S.dvHC?'hc:'+S.hcD:String(sel0);
+  const D=DEV[c.f.id],sel=dvSel(c.f)||'',isHC=sel.startsWith('hc:'),hd=isHC?sel.slice(3):'';
   const isFilm=!di.proc;
   ['dv','dm','dvOwn','nf'].forEach(id=>$(id).closest('.fld').hidden=!isFilm);
   $('hcBox').hidden=!isFilm;
   if(isFilm){
-    $('dv').innerHTML='<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Other developers">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Other: I enter my time</option></optgroup>`;
+    $('dv').innerHTML=(sel?'':'<option value="" selected disabled>— Choose the developer —</option>')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Other developers">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Other: I enter my time</option></optgroup>`;
     $('dm').value=S.dm;
-    $('dvOwnF').hidden=!(S.dvHC||sel==='own');
-    $('dvOwnL').textContent=S.dvHC?`Your time at dil. ${S.hcD} (min, optional)`:'Your N time (min)';
+    $('dvOwnF').hidden=!(isHC||sel==='own');
+    $('dvOwnL').textContent=isHC?`Your time at dil. ${hd} (min, optional)`:'Your N time (min)';
     const h=hcTimes(c.f);
-    if(document.activeElement!==$('dvOwn'))$('dvOwn').value=S.dvHC?(h.kind==='own'&&h.out[S.hcD]?fmtN(h.out[S.hcD].t,2):''):(isFinite(num(S.own[c.f.id]))?fmtN(num(S.own[c.f.id]),2):'');
-    $('dvOwn').placeholder=S.dvHC&&h.out[S.hcD]?fmtN(h.out[S.hcD].t,2):'—';
-    $('hcC').innerHTML=HCD.map(([d,r])=>{const e=h.out[d];return `<button class="chip${S.dvHC&&S.hcD===d?' on':''}${e&&e.t<5?' short':''}" data-hc="${d}">${d} <span style="font-weight:500">${r}</span><small>${e?fmtMS(e.t)+(e.der?'':' ✓'):'—'}</small></button>`}).join('');
+    if(document.activeElement!==$('dvOwn'))$('dvOwn').value=isHC?(h.kind==='own'&&h.out[hd]?fmtN(h.out[hd].t,2):''):(isFinite(num(S.own[c.f.id]))?fmtN(num(S.own[c.f.id]),2):'');
+    $('dvOwn').placeholder=isHC&&h.out[hd]?fmtN(h.out[hd].t,2):'—';
+    $('hcC').innerHTML=HCD.map(([d,r])=>{const e=h.out[d];return `<button class="chip${isHC&&hd===d?' on':''}${e&&e.t<5?' short':''}" data-hc="${d}">${d} <span style="font-weight:500">${r}</span><small>${e?fmtMS(e.t)+(e.der?'':' ✓'):'—'}</small></button>`}).join('');
     $('hcN').textContent=h.kind?`✓ = time ${h.kind==='own'?'yours':'published'}; the rest, calculated. In red, under 5 min in a tank.`:(HCNO[c.f.id]||'No published HC-110 time.')+' Enter your test time above and the other dilutions are calculated.';
     if(document.activeElement!==$('nf'))$('nf').value=fmtN(num(S.nf)>0?num(S.nf):1.4,2);
     $('dvT').textContent=isFinite(di.time)?fmtMS(di.time):'—';
-    $('dvL').innerHTML=`<b>${nLab(di.N)}</b> · ${di.name} · ${di.ml} · 20 °C${di.mult!==1&&isFinite(di.base)?` · N = ${fmtMS(di.base)}`:''}`;
+    $('dvL').innerHTML=di.none?`<b>${nLab(di.N)}</b> · no developer: choose it here or when developing`:`<b>${nLab(di.N)}</b> · ${di.name} · ${di.ml} · 20 °C${di.mult!==1&&isFinite(di.base)?` · N = ${fmtMS(di.base)}`:''}`;
     $('dvN').textContent=di.why;
-    $('dvS').innerHTML=(sel==='own'&&!isFinite(di.base)?'Enter your N time in minutes. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> N± values are a starting point (×1.4 per step is usual); adjust them with your tests.</span>';
+    $('dvS').innerHTML=di.none?'Choose the developer you will use: HC-110, those published by the maker of this film, or your own time. If you do not know yet, the sheet is saved without a developer and you choose it when developing.':(sel==='own'&&!isFinite(di.base)?'Enter your N time in minutes. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> N± values are a starting point (×1.4 per step is usual); adjust them with your tests.</span>';
   }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
   {const le=liveEnt(),pi=imPend()||(le&&le.im?imGet(le.code):null);$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d;
    $('fFig').querySelector('figcaption').textContent=le&&!imPend()?'Viewer framing, saved with this holder.':'Viewfinder framing: it will be saved with this holder.';
@@ -2205,10 +2207,10 @@ function fichaRender(c,di){
   $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(row).join('')}</div>`).join('')+(dg.length?`<details class="lgd"${dOpen||!pend.length?' open':''}><summary>Developed · ${nd}</summary>${dg.map(x=>`<div class="lg"><h4>${bkDate(x.rv)} · ${x.k}</h4>${x.e.map(row).join('')}</div>`).join('')}</details>`:'');
   $('logA').hidden=!S.log.length;$('pdfB').hidden=!(DL||!window.claude);if(S.log.length)$('waAll').href=wa(logTxt());
 }
-$('dv').onchange=e=>{const f=film(),v=e.target.value;if(v.startsWith('hc:')){S.dvHC=true;S.hcD=v.slice(3)}else{S.dvHC=false;S.dv[f.id]=v==='own'?'own':+v}render()};
-$('hcC').onclick=e=>{const b=e.target.closest('[data-hc]');if(b){S.dvHC=true;S.hcD=b.dataset.hc;render()}};
+$('dv').onchange=e=>{const f=film(),v=e.target.value;if(!v)return;S.dvF=S.dvF||{};S.dvF[f.id]=v;if(v.startsWith('hc:'))S.hcD=v.slice(3);render()};
+$('hcC').onclick=e=>{const b=e.target.closest('[data-hc]');if(b){const f=film();S.dvF=S.dvF||{};S.dvF[f.id]='hc:'+b.dataset.hc;S.hcD=b.dataset.hc;render()}};
 $('dm').onchange=e=>{S.dm=e.target.value;render()};
-$('dvOwn').oninput=e=>{const v=num(e.target.value),f=film();if(S.dvHC){if(isFinite(v)&&v>0)S.hcOwn[f.id]={d:S.hcD,t:v};else delete S.hcOwn[f.id]}else S.own[f.id]=isFinite(v)?v:null;render(1)};
+$('dvOwn').oninput=e=>{const v=num(e.target.value),f=film(),sv=dvSel(f)||'';if(sv.startsWith('hc:')){if(isFinite(v)&&v>0)S.hcOwn[f.id]={d:sv.slice(3),t:v};else delete S.hcOwn[f.id]}else if(sv==='own')S.own[f.id]=isFinite(v)?v:null;render(1)};
 $('nf').oninput=e=>{const v=num(e.target.value);if(v>0){S.nf=v;render(1)}};
 $('note').oninput=e=>{S.note=e.target.value;render(1)};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied',false)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied',false)}catch(_){toast('Could not copy: press and hold the text',false)}a.remove()}}
@@ -2240,7 +2242,7 @@ function saveEntry(o={}){
   if(rep)S.log=S.log.filter(e=>e!==rep);
   {const pi=imPend();if(pi){if(imSet(code,pi))imDel('pend');else toast('There is no room left to save the framing thumbnail.')}}
   const fp=fichaParts(c,di,code),loc=locTxt();fp.loc=loc;
-  const e={im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc,sel:di.proc?null:di.dv,mult:di.proc?null:di.mult,fmt:fm},xp:{t:c.tc,ap:S.nt},fp,st,ts:Date.now()};
+  const e={im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.none?'':di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc,sel:di.proc?null:di.dv,mult:di.proc?null:di.mult,fmt:fm},xp:{t:c.tc,ap:S.nt},fp,st,ts:Date.now()};
   e.ex=entEx(e);e.txt=entTxt(e);touch(e);S.log.push(e);return e;
 }
 /* Después del disparo: lugar, notas y revelador (con el mismo N de la toma) */
@@ -2248,8 +2250,8 @@ function liveUpd(e){
   if(!e.fp)return;
   let rev=e.fp.rev;const f=FILMS.find(x=>x.id===entFid(e));
   if(f&&e.dt&&!e.dt.proc&&film().id===f.id&&e.dt.mult>0){
-    const D=DEV[f.id];let sel=S.dv[f.id];if(sel==null)sel=D?0:'own';const v=S.dvHC?'hc:'+S.hcD:String(sel),nb=devBase(f,v,S.dm),t=nb.base*e.dt.mult;
-    if(nb.name!==e.dt.dev||S.dm!==e.dt.dm||!(Math.abs(t-e.dt.t)<1e-6||(!isFinite(t)&&!isFinite(e.dt.t)))){
+    const v=dvSel(f),nb=v?devBase(f,v,S.dm):null,t=nb?nb.base*e.dt.mult:NaN;
+    if(nb&&(nb.name!==e.dt.dev||S.dm!==e.dt.dm||!(Math.abs(t-e.dt.t)<1e-6||(!isFinite(t)&&!isFinite(e.dt.t))))){
       const di={proc:false,N:e.dt.N,name:nb.name,ml:DM[S.dm],time:t,mult:e.dt.mult,base:nb.base};
       e.dt=Object.assign({},e.dt,{dev:nb.name,dm:S.dm,t,sel:v,cf:nb.cf});e.k=lotK(di,f,e.dt.fmt);rev=revLn(di);
     }
@@ -2713,7 +2715,7 @@ function dxDevSel(){
   return{e,f};
 }
 function dxDevVals(f){return[...HCD.map(([d])=>'hc:'+d),...(DEV[f.id]?DEV[f.id].d.map((_,ix)=>String(ix)):[]),'own']}
-function dxDevCur(ds){const t=ds.e.dt;if(t.sel!=null)return String(t.sel);const dm=t.dm||'tank';return dxDevVals(ds.f).find(v=>devBase(ds.f,v,dm).name===t.dev)||'cur'}
+function dxDevCur(ds){const t=ds.e.dt;if(t.sel!=null)return String(t.sel);if(!t.dev)return 'cur';const dm=t.dm||'tank';return dxDevVals(ds.f).find(v=>devBase(ds.f,v,dm).name===t.dev)||'cur'}
 $('dxDv').onchange=e=>{
   const v=e.target.value,ds=dxDevSel();if(!ds||v==='cur'||dxBusy()){$('dxDv').dataset.h='';dxRender();return}
   const t0=ds.e.dt,dm=t0.dm||'tank',nb=devBase(ds.f,v,dm),oldK=DX.k,snap=JSON.stringify(S.log),selC=DX.sel.slice();
@@ -2724,8 +2726,10 @@ $('dxDv').onchange=e=>{
   S.log.forEach(x=>{if(x.k!==oldK||!selC.includes(x.code)||x.rv)return;x.k=k;touch(x);x.dt=Object.assign({},x.dt,{dev:nb.name,t:di.time,sel:v,cf:nb.cf,mult});
     if(x.fp){x.fp.rev=revLn(di);x.txt=x.xp?entTxt(x):ftJoin(x.fp.head,x.fp.loc,x.fp.body,x.fp.rev,x.note)}else{const L=(x.txt||'').split('\n');let li=-1;L.forEach((l,ix)=>{if(ix&&l.startsWith('*'))li=ix});if(li>0){L[li]=revLn(di);x.txt=L.join('\n')}}});
   const dmNow=DX.info.dm,reset=()=>{DX.info=entryDev(S.log.find(x=>x.k===DX.k));DX.info.dm=dmNow;DX.devS=NaN;DX.vd=null;dxSync();if(DX.st==='done')DX.st='idle';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s;save();dxRender()};
+  /* El revelador elegido al revelar queda como el de esta película, también en Ficha */
+  S.dvF=S.dvF||{};const dvOld=S.dvF[ds.f.id];S.dvF[ds.f.id]=v;
   DX.k=k;reset();
-  undo=null;undoX=()=>{S.log=JSON.parse(snap);DX.k=oldK;DX.sel=selC;reset()};
+  undo=null;undoX=()=>{S.log=JSON.parse(snap);if(dvOld==null)delete S.dvF[ds.f.id];else S.dvF[ds.f.id]=dvOld;DX.k=oldK;DX.sel=selC;reset()};
   toast(`Developer: ${nb.name} · ${isFinite(di.time)?fmtMS(di.time):'no time'}${isFinite(di.time)?'':'. Set your time in Adjust'}.`);
 };
 function agState(t,e){
@@ -2741,9 +2745,9 @@ function dxInfoRender(){
   $('dxD').textContent=i.dev||'—';
   $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N),DX.hs.length>1?`applies to holders ${DX.hs.map(h=>chL(h)).join(', ')}`:''].filter(Boolean).join(' · ');
   {const ds=dxDevSel();$('dxDvL').hidden=!ds;$('dxD').hidden=!!ds;
-   if(ds){const D=DEV[ds.f.id],cur=dxDevCur(ds),h=(cur==='cur'?`<option value="cur" selected>${esc(i.dev||'—')}</option>`:'')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${cur==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Other developers">'+(D?D.d.map((d,ix)=>`<option value="${ix}"${cur===String(ix)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${cur==='own'?' selected':''}>Other: I enter my time</option></optgroup>`;
+   if(ds){const D=DEV[ds.f.id],cur=dxDevCur(ds),h=(cur==='cur'?(i.dev?`<option value="cur" selected>${esc(i.dev)}</option>`:'<option value="cur" selected disabled>— Choose the developer —</option>'):'')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${cur==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Other developers">'+(D?D.d.map((d,ix)=>`<option value="${ix}"${cur===String(ix)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${cur==='own'?' selected':''}>Other: I enter my time</option></optgroup>`;
     if($('dxDv').dataset.h!==h){$('dxDv').innerHTML=h;$('dxDv').dataset.h=h}$('dxDv').disabled=dxBusy()}}
-  const dv=dxDev().s;$('dxT').textContent=dv>0?`${clk(dv)} at ${i.proc&&/C-41/.test(i.dev)?'37.8':i.proc&&/E-6/.test(i.dev)?'38':'20'} °C`:'No development time';
+  const dv=dxDev().s;$('dxT').textContent=dv>0?`${clk(dv)} at ${i.proc&&/C-41/.test(i.dev)?'37.8':i.proc&&/E-6/.test(i.dev)?'38':'20'} °C`:!i.proc&&!i.dev?'Choose the developer':'No development time';
   const pct=Math.round((DMF[i.dm]/DMF[DX.dm0]-1)*100);
   $('dxT2').textContent=dv>0?(isFinite(DX.devS)?'Time set by hand':i.proc?'Adjust the other stages to your kit':pct?`${pct>0?'+':'−'}${Math.abs(pct)} % over the saved time (${DM[DX.dm0]}), by ${i.dm==='tank'?'inversion agitation':'continuous agitation'}`:'Stop, fix and wash: change them in Adjust'):'Set your time in Adjust';
   $('dxMdL').hidden=!!i.proc;$('dxMd').value=i.dm;$('dxMd').disabled=dxBusy();
@@ -2787,7 +2791,9 @@ function dxClock(){
   const bl=DX.st==='run'&&DX.left>0&&DX.left<=15;$('dxClk').classList.toggle('blink',bl);$('dxClk').closest('.tim').classList.toggle('blink',bl);
   const g=DX.sg[DX.i],nx=dxNext(),cur=$('dxCur'),agn=$('dxAgN'),go_=$('dxGo');
   agn.classList.remove('on');agn.textContent='';cur.className='tst';
-  if(!g||!(g.s>0)&&DX.st==='idle'){cur.textContent='No development time';$('dxClk').textContent='—';go_.textContent='Start';go_.disabled=true;return}
+  if(!g||!(g.s>0)&&DX.st==='idle'){cur.textContent=DX.info&&!DX.info.proc&&!DX.info.dev?'Choose the developer above':'No development time';$('dxClk').textContent='—';go_.textContent='Start';go_.disabled=true;return}
+  /* Sin revelador elegido no se empieza: se saltaría el revelado */
+  if(DX.st==='idle'&&DX.info&&!DX.info.proc&&!(dxDev().s>0)){cur.textContent=DX.info.dev?'No development time: set it in Adjust':'Choose the developer above';$('dxClk').textContent='—';go_.textContent='Start';go_.disabled=true;return}
   if(DX.st==='idle'&&!DX.sel.length){cur.textContent='Tick the sheets you put in the tank';$('dxClk').textContent=clk(g.s);go_.textContent='Start';go_.disabled=true;return}
   go_.disabled=false;
   if(DX.st==='idle'){cur.textContent=g.n;$('dxClk').textContent=clk(g.s);go_.textContent='Start';if(g.id==='pre')agn.textContent='Water at developer temperature';else if(g.id==='dev'&&DX.ag!=='no')agn.textContent=DX.ag==='cont'?'Continuous agitation':'At the start: agitate'}
