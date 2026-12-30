@@ -1491,7 +1491,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.7.1';
+const APPV='1.7.2';
 const LANG='ro',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placă','Măsurare','Corecții','Expunere','Fișă'];
 const SKIPPABLE={2:['bel','fil']};
@@ -2174,7 +2174,8 @@ function fichaRender(c,di){
   const D=DEV[c.f.id],sel=dvSel(c.f)||'',isHC=sel.startsWith('hc:'),hd=isHC?sel.slice(3):'';
   const isFilm=!di.proc;
   ['dv','dm','dvOwn','nf'].forEach(id=>$(id).closest('.fld').hidden=!isFilm);
-  $('hcBox').hidden=!isFilm;
+  /* La tabla de HC-110 solo cuando el revelador elegido es HC-110 */
+  $('hcBox').hidden=!isFilm||!isHC;
   if(isFilm){
     $('dv').innerHTML=(sel?'':'<option value="" selected disabled>— Alege revelatorul —</option>')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Alți revelatori">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Altul: scriu timpul meu</option></optgroup>`;
     $('dm').value=S.dm;
@@ -2189,7 +2190,7 @@ function fichaRender(c,di){
     $('dvT').textContent=isFinite(di.time)?fmtMS(di.time):'—';
     $('dvL').innerHTML=di.none?`<b>${nLab(di.N)}</b> · fără revelator: alege-l aici sau la developare`:`<b>${nLab(di.N)}</b> · ${di.name} · ${di.ml} · 20 °C${di.mult!==1&&isFinite(di.base)?` · N = ${fmtMS(di.base)}`:''}`;
     $('dvN').textContent=di.why;
-    $('dvS').innerHTML=di.none?'Alege revelatorul pe care îl vei folosi: HC-110, cei publicați de producătorul acestui film sau propriul tău timp. Dacă încă nu știi, placa se salvează fără revelator și îl alegi la developare.':(sel==='own'&&!isFinite(di.base)?'Scrie timpul tău N în minute. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Valorile N± sunt un punct de plecare (×1,4 pe treaptă este obișnuit); ajustează-le cu testele tale.</span>';
+    $('dvS').innerHTML=di.none?'':(sel==='own'&&!isFinite(di.base)?'Scrie timpul tău N în minute. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Valorile N± sunt un punct de plecare (×1,4 pe treaptă este obișnuit); ajustează-le cu testele tale.</span>';
   }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
   {const le=liveEnt(),pi=imPend()||(le&&le.im?imGet(le.code):null);$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d;
    $('fFig').querySelector('figcaption').textContent=le&&!imPend()?'Încadrarea din vizor, salvată cu această casetă.':'Încadrarea din vizor: se va salva cu această casetă.';

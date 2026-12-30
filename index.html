@@ -1491,7 +1491,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.7.1';
+const APPV='1.7.2';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
 const SKIPPABLE={2:['bel','fil']};
@@ -2174,7 +2174,8 @@ function fichaRender(c,di){
   const D=DEV[c.f.id],sel=dvSel(c.f)||'',isHC=sel.startsWith('hc:'),hd=isHC?sel.slice(3):'';
   const isFilm=!di.proc;
   ['dv','dm','dvOwn','nf'].forEach(id=>$(id).closest('.fld').hidden=!isFilm);
-  $('hcBox').hidden=!isFilm;
+  /* La tabla de HC-110 solo cuando el revelador elegido es HC-110 */
+  $('hcBox').hidden=!isFilm||!isHC;
   if(isFilm){
     $('dv').innerHTML=(sel?'':'<option value="" selected disabled>— Elige el revelador —</option>')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Otros reveladores">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Otro: escribo mi tiempo</option></optgroup>`;
     $('dm').value=S.dm;
@@ -2189,7 +2190,7 @@ function fichaRender(c,di){
     $('dvT').textContent=isFinite(di.time)?fmtMS(di.time):'—';
     $('dvL').innerHTML=di.none?`<b>${nLab(di.N)}</b> · sin revelador: elígelo aquí o al revelar`:`<b>${nLab(di.N)}</b> · ${di.name} · ${di.ml} · 20 °C${di.mult!==1&&isFinite(di.base)?` · N = ${fmtMS(di.base)}`:''}`;
     $('dvN').textContent=di.why;
-    $('dvS').innerHTML=di.none?'Elige el revelador que vas a usar: HC-110, los que publica el fabricante de esta película o tu propio tiempo. Si aún no lo sabes, la placa se guarda sin revelador y lo eliges al revelar.':(sel==='own'&&!isFinite(di.base)?'Escribe tu tiempo N en minutos. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Los N± son un punto de partida (×1,4 por paso es lo habitual); ajústalo con tus pruebas.</span>';
+    $('dvS').innerHTML=di.none?'':(sel==='own'&&!isFinite(di.base)?'Escribe tu tiempo N en minutos. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Los N± son un punto de partida (×1,4 por paso es lo habitual); ajústalo con tus pruebas.</span>';
   }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
   {const le=liveEnt(),pi=imPend()||(le&&le.im?imGet(le.code):null);$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d;
    $('fFig').querySelector('figcaption').textContent=le&&!imPend()?'Encuadre del visor, guardado con este chasis.':'Encuadre del visor: se guardará con este chasis.';
