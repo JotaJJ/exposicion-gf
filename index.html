@@ -605,6 +605,15 @@ details.dx[open] summary{color:var(--acc)}
     <label class="chk"><input type="checkbox" id="pre" checked> Cuenta previa de 3 s</label>
   </div>
   <ul class="warn" id="rWarn"></ul>
+  <div class="card" id="tkC" style="margin:14px 0 0">
+    <span class="lab">Fecha y hora de la toma</span>
+    <p id="tkT" style="margin:0 0 8px"></p>
+    <div class="chips" style="margin-bottom:10px"><button class="chip" id="tkNow">Apuntar ahora</button></div>
+    <label class="fld" style="margin-bottom:8px"><span>Lugar</span><input class="in tin" id="place" placeholder="Nombre del sitio"></label>
+    <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocalizar</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">Ver en el mapa</a><button class="chip" id="geoX" hidden>Quitar</button></div>
+    <p class="small" id="geoT"></p>
+    <label class="fld"><span>Notas (motivo)</span><textarea id="note" placeholder="—"></textarea></label>
+  </div>
   <p class="small ex" id="tHelp" style="margin:12px 0 0">Al empezar la exposición (o al pulsar «Expuesta» si usas el obturador), el chasis se guarda solo en el cuaderno con la hora, la ubicación y el encuadre. Con el temporizador: pitido corto cada minuto y triple al cerrar; sigue contando aunque cambies de pantalla.</p>
   <details class="rvc" id="rvc">
     <summary><span class="zrs"><b>Revisa el cálculo</b><small id="rvcS"></small></span></summary>
@@ -721,15 +730,6 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
   </div>
   <div id="hcBox"><span class="lab">HC-110 para esta película (tanque, 20 °C, en N)</span><div class="chips" id="hcC" style="margin-bottom:4px"></div><p class="small ex" id="hcN" style="margin:0 0 12px"></p></div>
   <p class="small" id="dvS" style="margin:-4px 0 12px"></p>
-  <div class="card" style="margin:0 0 14px">
-    <span class="lab">Fecha y hora de la toma</span>
-    <p id="tkT" style="margin:0 0 8px"></p>
-    <div class="chips" style="margin-bottom:10px"><button class="chip" id="tkNow">Apuntar ahora</button></div>
-    <label class="fld" style="margin-bottom:8px"><span>Lugar</span><input class="in tin" id="place" placeholder="Nombre del sitio"></label>
-    <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocalizar</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">Ver en el mapa</a><button class="chip" id="geoX" hidden>Quitar</button></div>
-    <p class="small" id="geoT"></p>
-  </div>
-  <label class="fld"><span>Notas (motivo)</span><textarea id="note" placeholder="—"></textarea></label>
   <span class="lab">Ficha de la toma</span>
   <figure class="vimg" id="fFig" hidden><img id="fImg" alt=""><figcaption>Encuadre del visor: se guardará con este chasis.</figcaption></figure>
   <p class="ffrz" id="fFrz" hidden></p>
@@ -1491,7 +1491,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.7.2';
+const APPV='1.7.3';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1836,7 +1836,7 @@ $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   $('tb').innerHTML=kl.map(k=>{const ind=c.ind*2**((k-S.nt)/3),R=recip(c.r,ind);return `<tr class="${k===S.nt?'on':''}"><td><button data-k="${k}"><span class="fn">f/${apL(k)}</span></button></td><td><button data-k="${k}">${fmtT(ind)}</button></td><td><button data-k="${k}">${R.k==='nod'?'—':fmtEV(lg(R.tc/ind))}${R.k!=='ok'?' *':''}</button></td><td><button data-k="${k}"><b>${fmtT(R.tc)}</b></button></td></tr>`}).join('');
   timRender(c);
   $('rvcS').textContent=(segs.filter(s=>Math.abs(s[1])>=0.02).map(s=>`${s[0]} ${fmtEV(s[1])}`).join(' · ')||'Sin correcciones')+' · diafragmas y fuentes';
-  if(S.step===LAST&&liveEnt())saveEntry({live:true});
+  if(S.step>=RES&&liveEnt())saveEntry({live:true});
   zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
   isoSync();isoLkRender();bkRender();
@@ -2423,7 +2423,7 @@ function timRender(c){
   if(T.st==='idle'&&e)$('tGo').textContent='Repetir';
   $('tGo').classList.toggle('p',!(idle&&e));$('tGo').classList.toggle('q',!!(idle&&e));
   $('tSv').hidden=!e;$('tNx').hidden=!idle;
-  if(e){const L=S.loc&&e.st?' · con ubicación':e.st?' · sin ubicación (Geolocalizar en Ficha)':'';
+  if(e){const L=S.loc&&e.st?' · con ubicación':e.st?' · sin ubicación (Geolocalizar aquí abajo)':'';
     $('tSvT').innerHTML=e.st?`✓ <b>Chasis ${chL(e.h)}</b> expuesto a las ${hhmm(e.st)} y guardado en el cuaderno${L}.`:`<b>Chasis ${chL(e.h)}</b> ya está en el cuaderno (guardado ${hhmm(e.ts)}).`}
 }
 function tick(){

@@ -605,6 +605,15 @@ details.dx[open] summary{color:var(--acc)}
     <label class="chk"><input type="checkbox" id="pre" checked> 3 s countdown</label>
   </div>
   <ul class="warn" id="rWarn"></ul>
+  <div class="card" id="tkC" style="margin:14px 0 0">
+    <span class="lab">Date and time of the shot</span>
+    <p id="tkT" style="margin:0 0 8px"></p>
+    <div class="chips" style="margin-bottom:10px"><button class="chip" id="tkNow">Note now</button></div>
+    <label class="fld" style="margin-bottom:8px"><span>Place</span><input class="in tin" id="place" placeholder="Name of the place"></label>
+    <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocate</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">View on map</a><button class="chip" id="geoX" hidden>Remove</button></div>
+    <p class="small" id="geoT"></p>
+    <label class="fld"><span>Notes (subject)</span><textarea id="note" placeholder="—"></textarea></label>
+  </div>
   <p class="small ex" id="tHelp" style="margin:12px 0 0">When you start the exposure (or tap “Exposed” if you use the shutter), the holder is saved to the notebook by itself, with the time, location and framing. With the timer: a short beep every minute and a triple beep at the end; it keeps counting even if you switch screens.</p>
   <details class="rvc" id="rvc">
     <summary><span class="zrs"><b>Check the calculation</b><small id="rvcS"></small></span></summary>
@@ -721,15 +730,6 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
   </div>
   <div id="hcBox"><span class="lab">HC-110 for this film (tank, 20 °C, at N)</span><div class="chips" id="hcC" style="margin-bottom:4px"></div><p class="small ex" id="hcN" style="margin:0 0 12px"></p></div>
   <p class="small" id="dvS" style="margin:-4px 0 12px"></p>
-  <div class="card" style="margin:0 0 14px">
-    <span class="lab">Date and time of the shot</span>
-    <p id="tkT" style="margin:0 0 8px"></p>
-    <div class="chips" style="margin-bottom:10px"><button class="chip" id="tkNow">Note now</button></div>
-    <label class="fld" style="margin-bottom:8px"><span>Place</span><input class="in tin" id="place" placeholder="Name of the place"></label>
-    <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocate</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">View on map</a><button class="chip" id="geoX" hidden>Remove</button></div>
-    <p class="small" id="geoT"></p>
-  </div>
-  <label class="fld"><span>Notes (subject)</span><textarea id="note" placeholder="—"></textarea></label>
   <span class="lab">Shot record</span>
   <figure class="vimg" id="fFig" hidden><img id="fImg" alt=""><figcaption>Viewfinder framing: it will be saved with this holder.</figcaption></figure>
   <p class="ffrz" id="fFrz" hidden></p>
@@ -1491,7 +1491,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.7.2';
+const APPV='1.7.3';
 const LANG='en',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Sheet','Metering','Corrections','Exposure','Record'];
 const SKIPPABLE={2:['bel','fil']};
@@ -1836,7 +1836,7 @@ $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   $('tb').innerHTML=kl.map(k=>{const ind=c.ind*2**((k-S.nt)/3),R=recip(c.r,ind);return `<tr class="${k===S.nt?'on':''}"><td><button data-k="${k}"><span class="fn">f/${apL(k)}</span></button></td><td><button data-k="${k}">${fmtT(ind)}</button></td><td><button data-k="${k}">${R.k==='nod'?'—':fmtEV(lg(R.tc/ind))}${R.k!=='ok'?' *':''}</button></td><td><button data-k="${k}"><b>${fmtT(R.tc)}</b></button></td></tr>`}).join('');
   timRender(c);
   $('rvcS').textContent=(segs.filter(s=>Math.abs(s[1])>=0.02).map(s=>`${s[0]} ${fmtEV(s[1])}`).join(' · ')||'No corrections')+' · apertures and sources';
-  if(S.step===LAST&&liveEnt())saveEntry({live:true});
+  if(S.step>=RES&&liveEnt())saveEntry({live:true});
   zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
   isoSync();isoLkRender();bkRender();
@@ -2423,7 +2423,7 @@ function timRender(c){
   if(T.st==='idle'&&e)$('tGo').textContent='Repeat';
   $('tGo').classList.toggle('p',!(idle&&e));$('tGo').classList.toggle('q',!!(idle&&e));
   $('tSv').hidden=!e;$('tNx').hidden=!idle;
-  if(e){const L=S.loc&&e.st?' · with location':e.st?' · no location (Geolocate in Record)':'';
+  if(e){const L=S.loc&&e.st?' · with location':e.st?' · no location (Geolocate below)':'';
     $('tSvT').innerHTML=e.st?`✓ <b>Holder ${chL(e.h)}</b> exposed at ${hhmm(e.st)} and saved to the notebook${L}.`:`<b>Holder ${chL(e.h)}</b> is already in the notebook (saved ${hhmm(e.ts)}).`}
 }
 function tick(){
