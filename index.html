@@ -475,7 +475,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
         <li>Quieres la alta luz en VIII: hace falta N−1.</li>
         <li>En exposiciones largas suma el contraste extra que da la reciprocidad.</li>
         <li>Si hiciera falta más de N+2 o de N−2, se queda en el límite y te dice a qué zona mover la sombra.</li>
-        <li>En Ficha lo pasa a minutos: ÷1,4 por cada paso de N− y ×1,4 por cada paso de N+. HC-110 B a 6:30 en N−1 queda en unos 4:39.</li>
+        <li>Al revelar lo pasa a minutos: ÷1,4 por cada paso de N− y ×1,4 por cada paso de N+. HC-110 B a 6:30 en N−1 queda en unos 4:39.</li>
       </ol>
       <p><b>Solo funciona si mides sombra y alta luz.</b> Sin las dos lecturas, la app deja el revelado en N.</p>
       <h4>Según cómo vayas a positivar</h4>
@@ -488,7 +488,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
       </ul>
       <h4>Ten en cuenta</h4>
       <ul>
-        <li>×1,4 por paso es un punto de partida. Revela placas de prueba de una carta gris en N−1, N y N+1 y ajusta el factor en Ficha.</li>
+        <li>×1,4 por paso es un punto de partida. Revela placas de prueba de una carta gris en N−1, N y N+1 y ajusta el factor al revelar.</li>
         <li>N− aplana un poco los medios tonos y suele pedir algo más de exposición. N+ aumenta el grano y el contraste local.</li>
         <li>En gran formato cada placa lleva su revelado: el cuaderno agrupa los chasis por N para que reveles juntos los que llevan el mismo tiempo.</li>
       </ul>
@@ -613,6 +613,7 @@ details.dx[open] summary{color:var(--acc)}
     <div class="chips" style="margin:0"><button class="chip" id="geoB">Geolocalizar</button><a class="chip" id="mapL" target="_blank" rel="noopener" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:var(--acc)">Ver en el mapa</a><button class="chip" id="geoX" hidden>Quitar</button></div>
     <p class="small" id="geoT"></p>
     <label class="fld"><span>Notas (motivo)</span><textarea id="note" placeholder="—"></textarea></label>
+    <figure class="vimg" id="fFig" hidden><img id="fImg" alt=""><figcaption>Encuadre del visor: se guardará con este chasis al exponer.</figcaption></figure>
   </div>
   <p class="small ex" id="tHelp" style="margin:12px 0 0">Al empezar la exposición (o al pulsar «Expuesta» si usas el obturador), el chasis se guarda solo en el cuaderno con la hora, la ubicación y el encuadre. Con el temporizador: pitido corto cada minuto y triple al cerrar; sigue contando aunque cambies de pantalla.</p>
   <details class="rvc" id="rvc">
@@ -709,39 +710,14 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .lr .lrb{flex:1;text-align:left;border:0;padding:0;color:var(--ink);font-size:calc(15px*var(--fs));min-height:44px}
 .lr.open .lrb{color:var(--acc)}
 .lr.open{border-radius:8px;box-shadow:0 0 0 2px var(--acc);padding-left:8px;padding-right:4px}
-.lx{padding:4px 0 10px}
+.lx{padding:4px 0 12px}.lx .ftxt{margin-top:6px}.lx .acts{margin-top:10px}.lxim{display:block;max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line);margin-top:6px}
+.lgh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}.lgh h4{flex:1;min-width:0}.lgh .chip.p{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600;flex:none}
+.lr .lri{transition:transform .15s}.lr.open .lri{transform:rotate(180deg)}
+.dxo{margin-top:6px}.dxo>summary{min-height:48px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;color:var(--dim);font-size:calc(15px*var(--fs))}.dxo>summary small{font-size:calc(13px*var(--fs))}.dxs.off{color:var(--mute)}
+.dxag .in{min-height:48px}.dxdvn{display:block;margin:4px 0 6px;font-size:calc(13px*var(--fs));color:var(--dim)}.dxdvn[hidden]{display:none}
 </style>
 <section class="scr" data-s="4" id="sF" hidden>
-  <div class="sh"><h2>Ficha y revelado</h2></div>
-  <p class="h" id="fH"></p>
-  <div class="card">
-    <span class="lab">Revelado</span>
-    <div class="dvbig num" id="dvT">—</div>
-    <p id="dvL" style="margin:6px 0 0"></p>
-    <p class="small" id="dvN" style="margin:4px 0 0"></p>
-  </div>
-  <div class="grid2" style="margin-top:14px">
-    <label class="fld"><span>Revelador</span><span class="sel"><select id="dv"></select></span></label>
-    <label class="fld"><span>Agitación</span><span class="sel"><select id="dm"><option value="tank">Tanque (intermitente)</option><option value="tray">Bandeja (continua)</option><option value="rot">Rotativo (Jobo)</option></select></span></label>
-  </div>
-  <div class="grid2">
-    <label class="fld" id="dvOwnF"><span id="dvOwnL">Tu tiempo N (min)</span><input class="in num" id="dvOwn" inputmode="decimal" placeholder="—"></label>
-    <label class="fld"><span>Factor por paso N</span><input class="in num" id="nf" inputmode="decimal"></label>
-  </div>
-  <div id="hcBox"><span class="lab">HC-110 para esta película (tanque, 20 °C, en N)</span><div class="chips" id="hcC" style="margin-bottom:4px"></div><p class="small ex" id="hcN" style="margin:0 0 12px"></p></div>
-  <p class="small" id="dvS" style="margin:-4px 0 12px"></p>
-  <span class="lab">Ficha de la toma</span>
-  <figure class="vimg" id="fFig" hidden><img id="fImg" alt=""><figcaption>Encuadre del visor: se guardará con este chasis.</figcaption></figure>
-  <p class="ffrz" id="fFrz" hidden></p>
-  <div class="ftxt" id="fTxt"></div>
-  <div class="acts">
-    <a class="wa" id="waL" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Enviar por WhatsApp</a>
-    <button id="cpB">Copiar</button>
-    <button id="svB">Guardar en el cuaderno</button>
-    <button class="full" id="nxB">Guardar y siguiente · misma escena</button>
-    <button class="full" id="nxB2">Guardar y siguiente · escena nueva</button>
-  </div>
-  <h3 class="t">Cuaderno de chasis</h3>
+  <div class="sh"><h2>Cuaderno</h2></div>
   <p class="small" style="margin:0" id="logH"></p>
   <div class="bkn" id="bkNag" hidden><span id="bkNagT"></span><button id="bkNagB">Hacer copia</button></div>
   <div class="log" id="logL"></div>
@@ -768,9 +744,9 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
     <p class="small ex" id="dxSafe" hidden></p>
     <div class="dxhd"><h3 class="t">Etapas</h3><button class="chip" id="dxEd">Ajustar</button></div>
     <div class="dxst" id="dxSt"></div>
-    <ul class="card dxinfo">
+    <ul class="card dxinfo" id="dxInfo">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M5 7h2M5 11h2M5 15h2M17 7h2M17 11h2M17 15h2" stroke-linecap="round"/></svg><div><b id="dxF"></b><small id="dxF2"></small></div></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12M8 4v5l-3 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-3-9V4"/><path d="M7 14h10" stroke-linecap="round"/></svg><div class="dxdv"><b id="dxD"></b><label class="dxag" id="dxDvL" hidden><small>Revelador</small><span class="sel"><select id="dxDv"></select></span></label><small id="dxD2"></small></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12M8 4v5l-3 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-3-9V4"/><path d="M7 14h10" stroke-linecap="round"/></svg><div class="dxdv"><b id="dxD"></b><label class="dxag" id="dxDvL" hidden><small>Revelador</small><span class="sel"><select id="dxDv"></select></span></label><label class="dxag" id="dxOwnL" hidden><small id="dxOwnT">Tu tiempo N (min)</small><input class="in num" id="dxOwn" inputmode="decimal" placeholder="—"></label><label class="dxag" id="dxNfL" hidden><small>Factor por paso N</small><input class="in num" id="dxNf" inputmode="decimal"></label><small class="dxdvn" id="dxDvN" hidden></small><small id="dxD2"></small></div></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg><div><b id="dxT"></b><small id="dxT2"></small></div></li>
       <li id="dxMdL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="5" ry="9"/><path d="M7 12h10M12 3v18"/></svg><label class="dxag"><small>Proceso</small><span class="sel"><select id="dxMd"><option value="tank">Tanque por inversión</option><option value="rot">Rotativo (Jobo)</option><option value="tray">Bandeja</option></select></span></label></li>
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M20 4v4h-4M4 20v-4h4"/></svg><label class="dxag"><small>Agitación</small><span class="sel"><select id="dxAg"></select></span></label></li>
@@ -849,7 +825,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 </style>
 <style>
 /* Revelado del lote: temporizador y química */
-.dxinfo{list-style:none;margin:0;padding:2px 16px}
+.dxinfo{list-style:none;margin:0 0 14px;padding:2px 16px}
 .dxinfo li{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);min-height:58px;padding:6px 0}
 .dxinfo li:last-child{border-bottom:0}
 .dxinfo svg{width:24px;height:24px;flex:none;color:var(--dim)}
@@ -1491,9 +1467,9 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.7.3';
+const APPV='1.8';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
-const STEPS=['Placa','Medición','Correcciones','Exposición','Ficha'];
+const STEPS=['Placa','Medición','Correcciones','Exposición','Cuaderno'];
 const SKIPPABLE={2:['bel','fil']};
 const LAST=4,RES=3;
 let DL=null;/* descargas del visor de Claude (PDF del cuaderno) */
@@ -1837,7 +1813,7 @@ $('ndC').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.
   timRender(c);
   $('rvcS').textContent=(segs.filter(s=>Math.abs(s[1])>=0.02).map(s=>`${s[0]} ${fmtEV(s[1])}`).join(' · ')||'Sin correcciones')+' · diafragmas y fuentes';
   if(S.step>=RES&&liveEnt())saveEntry({live:true});
-  zRender(c);holdRender();tkRender();fichaRender(c,di);live(c);nav();
+  zRender(c);holdRender();tkRender();logRender();live(c);nav();
   if(S.look==='ana')anaSync();else lcdDraw();
   isoSync();isoLkRender();bkRender();
   $('zRd').open=true;
@@ -1972,7 +1948,7 @@ function zRender(c){
   $('zHt').value=S.z.ht;
   const n=c.zN;
   if(n==null){$('zN').textContent='—';$('zNT').textContent='Sin alta luz elegida.'}
-  else{const at=S.z.t+c.dh;$('zN').textContent=n===0?'N':nLab(n).split(' ')[0];$('zNT').textContent=`Tras colocar, la alta luz cae en zona ${zf(at)}${c.zg>0.05?` y la reciprocidad la sube a ${zf(at+c.zg)} (+${fmtN(c.zg,1)}, estimación)`:''}; la quieres en ${zHL(S.z.ht)}. ${c.zNr!==n?(sg=>`Haría falta ${nS(c.zNr)}, pero el revelado no da tanto: se usa ${nS(n)}. ${sg?`${sg.t>S.z.t?'Sube':'Baja'} la sombra a zona ${ZR[sg.t]} para llegar con ${nS(sg.n)}.`:n>0?'Elige una zona más baja para la alta luz.':'Elige una zona más alta para la alta luz.'}`)(zSug(c)):n===0?'Revelado normal.':n>0?'Expansión: alarga el revelado.':'Contracción: acorta el revelado.'} El tiempo sale en Ficha.`}
+  else{const at=S.z.t+c.dh;$('zN').textContent=n===0?'N':nLab(n).split(' ')[0];$('zNT').textContent=`Tras colocar, la alta luz cae en zona ${zf(at)}${c.zg>0.05?` y la reciprocidad la sube a ${zf(at+c.zg)} (+${fmtN(c.zg,1)}, estimación)`:''}; la quieres en ${zHL(S.z.ht)}. ${c.zNr!==n?(sg=>`Haría falta ${nS(c.zNr)}, pero el revelado no da tanto: se usa ${nS(n)}. ${sg?`${sg.t>S.z.t?'Sube':'Baja'} la sombra a zona ${ZR[sg.t]} para llegar con ${nS(sg.n)}.`:n>0?'Elige una zona más baja para la alta luz.':'Elige una zona más alta para la alta luz.'}`)(zSug(c)):n===0?'Revelado normal.':n>0?'Expansión: alarga el revelado.':'Contracción: acorta el revelado.'} El tiempo sale al revelar.`}
 }
 
 /* Borrar opciones por paso y borrar todo, con deshacer */
@@ -2133,8 +2109,15 @@ function nextCode(){const o=holdEnt(S.hold);return o&&o.code&&!o.st?o.code:p5((S
 const revLn=di=>di.proc?`*REVELADO:* ${di.proc}`:di.none?`*REVELADO: ${nLab(di.N)} · revelador sin elegir*`:`*REVELADO: ${nLab(di.N)} · ${di.name} · ${di.ml} · ${isFinite(di.time)?fmtMS(di.time):'sin tiempo'} a 20 °C*${di.mult!==1&&isFinite(di.base)?` (N = ${fmtMS(di.base)})`:''}`;
 /* Lote de revelado: misma película, revelador y tiempo */
 const lotK=(di,f,fm)=>di.proc?`${short(f)} · ${di.short}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''}`:di.none?`${nLab(di.N).split(' ')[0]} · revelador sin elegir (${short(f)}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''})`:`${nLab(di.N).split(' ')[0]} · ${di.name} · ${isFinite(di.time)?fmtMS(di.time):'sin tiempo'} (${short(f)}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''})`;
+/* Antes de revelar la placa solo lleva su N (y la corrección de Kodak por reciprocidad, si la hay).
+   El revelador y el tiempo se eligen al revelar: van juntas las placas de la misma película, N y formato. */
+const kpTx=kp=>kp>0&&Math.abs(kp-1)>0.005?` · ${kp>1?'+':'−'}${Math.round(Math.abs(kp-1)*100)} % por reciprocidad`:'';
+const lotP=(N,kp,f,fm)=>`${nLab(N).split(' ')[0]}${kpTx(kp)} · ${short(f)}${fm&&fmtNm(fm)?' · '+fmtNm(fm):''}`;
+const revP=(N,kp)=>`*REVELAR: ${nLab(N)}${kpTx(kp)}*`;
+const nfV=()=>num(S.nf)>0?num(S.nf):1.4;
+const entKp=d=>d.kp>0?d.kp:(d.N?1:(d.mult>0?d.mult:1));
+const entMult=d=>nfV()**(d.N||0)*entKp(d);
 const ftJoin=(head,loc,body,rev,note)=>[head,loc?'Lugar: '+loc:null,...body,rev,note?'Notas: '+note:null].filter(x=>x!=null).join('\n');
-function fichaTxt(c,di,code){const p=fichaParts(c,di,code);return ftJoin(p.head,locTxt(),p.body.concat([`*EXPOSICIÓN: ${exS(c.tc,S.nt)}*`]),p.rev,S.note.trim())}
 /* Exposición guardada por datos (tiempo, diafragma, prevista si se interrumpió); el texto se rehace con ellos */
 const exS=(t,ap,pl)=>pl?`${fmtT(t)} (interrumpida; prevista ${fmtT(pl)}) a f/${apL(ap)}`:`${fmtT(t)} a f/${apL(ap)}`;
 function entExL(e){const a=[`*EXPOSICIÓN: ${exS(e.xp.t,e.xp.ap,e.xp.pl)}*`];(e.x2||[]).forEach((y,i)=>a.push(`*EXPOSICIÓN ${i+2}: ${exS(y.t,y.ap,y.pl)}* · ${fmtDT(y.st)}`));return a}
@@ -2152,7 +2135,7 @@ function fichaParts(c,di,code){
   if(c.bf>1.001)L.push(`Fuelle: ${fmtEV(c.eb)} EV (${fmtN(c.fl,0)} mm${S.bm==='delta'?', +'+fmtN(num(S.bv.delta),0)+' mm sobre infinito':S.bm==='ext'?', '+fmtN(num(S.bv.ext),0)+' mm de extensión':', ampliación '+fmtN(num(S.bv.mag),2)})`);
   const fl=fNames();if(!S.skip.fil&&fl.length)L.push(`Filtros: ${fl.join(', ')} (${fmtEV(c.fev)} EV)`);
   L.push(c.er>0.02?`Reciprocidad${rOv(f)?' (elegida)':''}: ${modelTxt(f)} · indicado ${fmtT(c.ind)} → ${fmtT(c.tc)}`:`Reciprocidad: sin corrección (indicado ${fmtT(c.ind)})`);
-  return{head,body:L,rev:revLn(di)};
+  return{head,body:L,rev:di.proc?revLn(di):revP(di.N,di.N?1:di.mult)};
 }
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
 $('cfY').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.cf=S.cfAsk;S.skip.fil=false;S.cfAsk=null;save();build();render();toast('Filtro contado en la exposición.')};
@@ -2169,59 +2152,24 @@ function logTxt(){
 function groups(list=S.log){const m=new Map();list.forEach(e=>{if(!m.has(e.k))m.set(e.k,[]);m.get(e.k).push(e)});return [...m].map(([k,e])=>({k,e:e.sort((a,b)=>a.h-b.h||(a.ts||0)-(b.ts||0))}))}
 /* Reveladas: por tanda (mismo revelado) y de la más reciente a la más antigua */
 function devGroups(){const m=new Map();S.log.filter(e=>e.rv).forEach(e=>{const id=e.rb?'b'+e.rb:'d'+new Date(e.rv).toDateString()+'|'+e.k;if(!m.has(id))m.set(id,{rv:e.rv,k:e.k,e:[]});const g=m.get(id);g.e.push(e);g.rv=Math.max(g.rv,e.rv)});return [...m.values()].sort((a,b)=>b.rv-a.rv).map(g=>(g.e.sort((a,b)=>a.h-b.h),g))}
-function fichaRender(c,di){
-  $('fH').innerHTML=`Chasis <b>${chL(S.hold)}</b> · ${fname(c.f)} · ${fmtT(c.tc)} a f/${apL(S.nt)}`;
-  const D=DEV[c.f.id],sel=dvSel(c.f)||'',isHC=sel.startsWith('hc:'),hd=isHC?sel.slice(3):'';
-  const isFilm=!di.proc;
-  ['dv','dm','dvOwn','nf'].forEach(id=>$(id).closest('.fld').hidden=!isFilm);
-  /* La tabla de HC-110 solo cuando el revelador elegido es HC-110 */
-  $('hcBox').hidden=!isFilm||!isHC;
-  if(isFilm){
-    $('dv').innerHTML=(sel?'':'<option value="" selected disabled>— Elige el revelador —</option>')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${sel==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Otros reveladores">'+(D?D.d.map((d,i)=>`<option value="${i}"${sel===String(i)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${sel==='own'?' selected':''}>Otro: escribo mi tiempo</option></optgroup>`;
-    $('dm').value=S.dm;
-    $('dvOwnF').hidden=!(isHC||sel==='own');
-    $('dvOwnL').textContent=isHC?`Tu tiempo en dil. ${hd} (min, opcional)`:'Tu tiempo N (min)';
-    const h=hcTimes(c.f);
-    if(document.activeElement!==$('dvOwn'))$('dvOwn').value=isHC?(h.kind==='own'&&h.out[hd]?fmtN(h.out[hd].t,2):''):(isFinite(num(S.own[c.f.id]))?fmtN(num(S.own[c.f.id]),2):'');
-    $('dvOwn').placeholder=isHC&&h.out[hd]?fmtN(h.out[hd].t,2):'—';
-    $('hcC').innerHTML=HCD.map(([d,r])=>{const e=h.out[d];return `<button class="chip${isHC&&hd===d?' on':''}${e&&e.t<5?' short':''}" data-hc="${d}">${d} <span style="font-weight:500">${r}</span><small>${e?fmtMS(e.t)+(e.der?'':' ✓'):'—'}</small></button>`}).join('');
-    $('hcN').textContent=h.kind?`✓ = tiempo ${h.kind==='own'?'tuyo':'publicado'}; el resto, calculado. En rojo, menos de 5 min en tanque.`:(HCNO[c.f.id]||'Sin tiempo publicado con HC-110.')+' Escribe arriba tu tiempo de prueba y se calculan las demás diluciones.';
-    if(document.activeElement!==$('nf'))$('nf').value=fmtN(num(S.nf)>0?num(S.nf):1.4,2);
-    $('dvT').textContent=isFinite(di.time)?fmtMS(di.time):'—';
-    $('dvL').innerHTML=di.none?`<b>${nLab(di.N)}</b> · sin revelador: elígelo aquí o al revelar`:`<b>${nLab(di.N)}</b> · ${di.name} · ${di.ml} · 20 °C${di.mult!==1&&isFinite(di.base)?` · N = ${fmtMS(di.base)}`:''}`;
-    $('dvN').textContent=di.why;
-    $('dvS').innerHTML=di.none?'':(sel==='own'&&!isFinite(di.base)?'Escribe tu tiempo N en minutos. ':'')+'<span class="ex">'+esc(di.src)+'</span>'+esc(di.note)+'<span class="ex"> Los N± son un punto de partida (×1,4 por paso es lo habitual); ajústalo con tus pruebas.</span>';
-  }else{$('dvT').textContent='—';$('dvL').textContent=di.proc;$('dvN').textContent='';$('dvS').textContent=''}
-  {const le=liveEnt(),pi=imPend()||(le&&le.im?imGet(le.code):null);$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d;
-   $('fFig').querySelector('figcaption').textContent=le&&!imPend()?'Encuadre del visor, guardado con este chasis.':'Encuadre del visor: se guardará con este chasis.';
-   const ce=curEnt();$('svB').textContent=le?'En el cuaderno ✓':ce&&ce.st?'Guardar otra placa…':'Guardar en el cuaderno';$('nxB').textContent=ce?'Siguiente chasis · misma escena':'Guardar y siguiente · misma escena';$('nxB2').textContent=ce?'Siguiente chasis · escena nueva':'Guardar y siguiente · escena nueva'}
-  if(document.activeElement!==$('note'))$('note').value=S.note;
-  /* Placa ya expuesta: la ficha muestra lo que se expuso; la medición actual no la cambia */
-  const le=liveEnt(),txt=le?le.txt:fichaTxt(c,di);$('fTxt').textContent=txt.replace(/\*/g,'');$('waL').href=wa(txt);fichaRender.txt=txt;fichaRender.di=di;
-  {const fz=le&&le.xp&&(Math.abs(le.xp.t-c.tc)>1e-6*Math.max(1,c.tc)||le.xp.ap!==S.nt);$('fFrz').hidden=!fz;if(fz)$('fFrz').innerHTML=`La ficha guarda lo que expusiste: <b>${esc(le.ex)}</b>. Si cambias la medición ahora, la ficha no cambia. Para otra placa, pasa al chasis siguiente.`}
-  if(le&&le.dt&&!le.dt.proc){$('fH').innerHTML=`Chasis <b>${chL(le.h)}</b> · ${esc(le.dt.film||'')} · ${esc(le.ex||'')} · placa ${le.code}`;$('dvT').textContent=isFinite(le.dt.t)?fmtMS(le.dt.t):'—';$('dvL').innerHTML=`<b>${nLab(le.dt.N)}</b> · ${esc(le.dt.dev||'')} · ${DM[le.dt.dm]||''} · 20 °C`;$('dvN').textContent='N de la toma, guardado con la placa. Puedes cambiar el revelador y la agitación.'}
+/* Cuaderno: placas por revelar (agrupadas por lo que puede ir junto al tanque) y reveladas. Al tocar una placa se ve su ficha */
+function logRender(){
   const pend=S.log.filter(e=>!e.rv),g=groups(pend),dg=devGroups(),nd=S.log.length-pend.length;
-  $('logH').innerHTML=S.log.length?`${pend.length} por revelar · ${nd} ${nd===1?'revelada':'reveladas'}.<span class="ex"> Revela juntos los del mismo grupo. Toca una placa para abrir el temporizador de revelado de su lote y ver su ficha.</span>`:'Aún no has guardado ningún chasis.';
-  const sw='<svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
-  const row=e=>`<div class="lr${e.code===logOpen?' open':''}" id="lr-${e.code}"><button class="lrb" data-open="${e.code}" aria-label="Chasis ${chL(e.h)}, placa ${e.code}: abrir su revelado y su ficha">${e.im&&imGet(e.code)?`<img class="lthumb" src="${imGet(e.code).d}" alt="">`:''}<span>Chasis <b>${chL(e.h)}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.rv?'<small class="rv">✓ revelado</small>':''}${e.out&&!e.rv?'<small class="rv">fuera del chasis</small>':''}${e.part?'<small class="rv">interrumpida</small>':''}${e.res?'<small class="rv">· evaluada</small>':''}</span>${sw}</button><button data-del="${e.code}" aria-label="Borrar la placa ${e.code} (chasis ${chL(e.h)})">✕</button></div>`;
+  $('logH').innerHTML=S.log.length?`${pend.length} por revelar · ${nd} ${nd===1?'revelada':'reveladas'}.<span class="ex"> Toca una placa para ver su ficha. Para revelar, pulsa Revelar en su grupo: van juntas las placas de la misma película, N y formato.</span>`:'Aún no hay placas en el cuaderno. Se guardan solas al exponer.';
+  const chev='<svg class="lri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const fx=e=>{const im=e.im?imGet(e.code):null,t=e.txt||'';return `<div class="lx" id="lx-${e.code}">${im?`<img class="lxim" src="${im.d}" alt="">`:''}<div class="ftxt">${esc(t.replace(/\*/g,''))}</div><div class="acts"><a class="wa" href="${wa(t)}" target="_blank" rel="noopener">Enviar esta ficha por WhatsApp</a><button data-cp="${e.code}">Copiar</button><button data-rev="${e.code}">${e.rv?'Ver su revelado':'Revelar'}</button></div></div>`};
+  const row=e=>`<div class="lr${e.code===logOpen?' open':''}" id="lr-${e.code}"><button class="lrb" data-open="${e.code}" aria-expanded="${e.code===logOpen}" aria-label="Chasis ${chL(e.h)}, placa ${e.code}: ver su ficha">${e.im&&imGet(e.code)?`<img class="lthumb" src="${imGet(e.code).d}" alt="">`:''}<span>Chasis <b>${chL(e.h)}</b> · ${e.ex} <small class="pcode num">${e.code||''}</small>${e.st||e.ts?`<small class="rv">${bkDate(e.st||e.ts)}</small>`:''}${e.rv?'<small class="rv">✓ revelado</small>':''}${e.out&&!e.rv?'<small class="rv">fuera del chasis</small>':''}${e.part?'<small class="rv">interrumpida</small>':''}${e.res?'<small class="rv">· evaluada</small>':''}</span>${chev}</button><button data-del="${e.code}" aria-label="Borrar la placa ${e.code} (chasis ${chL(e.h)})">✕</button></div>${e.code===logOpen?fx(e):''}`;
   const dOpen=logOpen&&dg.some(x=>x.e.some(e=>e.code===logOpen));
-  $('logL').innerHTML=g.map(x=>`<div class="lg"><h4>${x.k}</h4>${x.e.map(row).join('')}</div>`).join('')+(dg.length?`<details class="lgd"${dOpen||!pend.length?' open':''}><summary>Reveladas · ${nd}</summary>${dg.map(x=>`<div class="lg"><h4>${bkDate(x.rv)} · ${x.k}</h4>${x.e.map(row).join('')}</div>`).join('')}</details>`:'');
+  $('logL').innerHTML=g.map(x=>`<div class="lg"><div class="lgh"><h4>${x.k}</h4><button class="chip p" data-rev="${x.e[0].code}" aria-label="Revelar las placas de este grupo">Revelar</button></div>${x.e.map(row).join('')}</div>`).join('')+(dg.length?`<details class="lgd"${dOpen||!pend.length?' open':''}><summary>Reveladas · ${nd}</summary>${dg.map(x=>`<div class="lg"><h4>${bkDate(x.rv)} · ${x.k}</h4>${x.e.map(row).join('')}</div>`).join('')}</details>`:'');
   $('logA').hidden=!S.log.length;$('pdfB').hidden=!(DL||!window.claude);if(S.log.length)$('waAll').href=wa(logTxt());
 }
-$('dv').onchange=e=>{const f=film(),v=e.target.value;if(!v)return;S.dvF=S.dvF||{};S.dvF[f.id]=v;if(v.startsWith('hc:'))S.hcD=v.slice(3);render()};
-$('hcC').onclick=e=>{const b=e.target.closest('[data-hc]');if(b){const f=film();S.dvF=S.dvF||{};S.dvF[f.id]='hc:'+b.dataset.hc;S.hcD=b.dataset.hc;render()}};
-$('dm').onchange=e=>{S.dm=e.target.value;render()};
-$('dvOwn').oninput=e=>{const v=num(e.target.value),f=film(),sv=dvSel(f)||'';if(sv.startsWith('hc:')){if(isFinite(v)&&v>0)S.hcOwn[f.id]={d:sv.slice(3),t:v};else delete S.hcOwn[f.id]}else if(sv==='own')S.own[f.id]=isFinite(v)?v:null;render(1)};
-$('nf').oninput=e=>{const v=num(e.target.value);if(v>0){S.nf=v;render(1)}};
-$('note').oninput=e=>{S.note=e.target.value;render(1)};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado',false)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copiado',false)}catch(_){toast('No se pudo copiar: mantén pulsado el texto',false)}a.remove()}}
-$('cpB').onclick=()=>copy(fichaRender.txt);
 $('cpAll').onclick=()=>copy(logTxt());
 /* Guardar en el cuaderno.
    Sin modo: ficha nueva, o la misma placa si el chasis tenía una ficha guardada sin exponer. Nunca pisa una placa ya expuesta.
    mode 'new': placa nueva en el chasis; la anterior queda pendiente de revelar, fuera del chasis.
    mode 'dbl': segunda exposición sobre la misma placa: se añade una línea a su ficha.
-   live: después del disparo solo cambian lugar, notas y revelado; la exposición queda fija. */
+   live: después del disparo solo cambian lugar y notas; la exposición queda fija. */
 function saveEntry(o={}){
   const old=curEnt();
   if(o.live){if(old)liveUpd(old);return old}
@@ -2236,29 +2184,21 @@ function saveEntry(o={}){
   if(old&&old.st&&o.mode!=='new')return old;
   if(o.mode==='new'&&old){old.out=Date.now();touch(old)}
   const rep=old&&!old.st&&o.mode!=='new'?old:null,fm=shotFmt();
-  const k=lotK(di,f,fm);
+  const kp=di.proc?null:(di.N?1:di.mult),k=di.proc?lotK(di,f,fm):lotP(di.N,kp,f,fm);
   const code=rep&&rep.code?rep.code:p5((S.seq||0)+1);if(+code>(S.seq||0))S.seq=+code;
   if(!S.note.trim()&&rep&&rep.note)S.note=rep.note;const note=S.note.trim();
   const st=shotTs()||null;
   if(rep)S.log=S.log.filter(e=>e!==rep);
   {const pi=imPend();if(pi){if(imSet(code,pi))imDel('pend');else toast('No queda espacio para guardar la miniatura del encuadre.')}}
   const fp=fichaParts(c,di,code),loc=locTxt();fp.loc=loc;
-  const e={im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:di.cf||1,ei:num(S.iso),dev:di.proc?di.short:di.none?'':di.name,dm:S.dm,N:di.proc?null:di.N,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):di.time,proc:!!di.proc,sel:di.proc?null:di.dv,mult:di.proc?null:di.mult,fmt:fm},xp:{t:c.tc,ap:S.nt},fp,st,ts:Date.now()};
+  const e={im:!!imGet(code),code,note,h:S.hold,k,n:di.proc?null:di.N,dt:{film:fname(f),fid:f.id,cf:1,ei:num(S.iso),dev:di.proc?di.short:'',dm:S.dm,N:di.proc?null:di.N,kp,t:di.proc?(f.t==='color'?3.25:f.t==='diapo'?6:NaN):null,proc:!!di.proc,sel:null,mult:di.proc?null:di.mult,fmt:fm},xp:{t:c.tc,ap:S.nt},fp,st,ts:Date.now()};
   e.ex=entEx(e);e.txt=entTxt(e);touch(e);S.log.push(e);return e;
 }
-/* Después del disparo: lugar, notas y revelador (con el mismo N de la toma) */
+/* Después del disparo: solo cambian el lugar y las notas */
 function liveUpd(e){
   if(!e.fp)return;
-  let rev=e.fp.rev;const f=FILMS.find(x=>x.id===entFid(e));
-  if(f&&e.dt&&!e.dt.proc&&film().id===f.id&&e.dt.mult>0){
-    const v=dvSel(f),nb=v?devBase(f,v,S.dm):null,t=nb?nb.base*e.dt.mult:NaN;
-    if(nb&&(nb.name!==e.dt.dev||S.dm!==e.dt.dm||!(Math.abs(t-e.dt.t)<1e-6||(!isFinite(t)&&!isFinite(e.dt.t))))){
-      const di={proc:false,N:e.dt.N,name:nb.name,ml:DM[S.dm],time:t,mult:e.dt.mult,base:nb.base};
-      e.dt=Object.assign({},e.dt,{dev:nb.name,dm:S.dm,t,sel:v,cf:nb.cf});e.k=lotK(di,f,e.dt.fmt);rev=revLn(di);
-    }
-  }
-  const loc=locTxt(),note=S.note.trim(),txt=ftJoin(e.fp.head,loc,e.fp.body.concat(e.xp?entExL(e):[]),rev,note);
-  if(txt!==e.txt||note!==e.note){e.fp.rev=rev;e.fp.loc=loc;e.note=note;e.txt=txt;touch(e)}
+  const loc=locTxt(),note=S.note.trim(),txt=ftJoin(e.fp.head,loc,e.fp.body.concat(e.xp?entExL(e):[]),e.fp.rev,note);
+  if(txt!==e.txt||note!==e.note){e.fp.loc=loc;e.note=note;e.txt=txt;touch(e)}
 }
 /* Placa en el chasis actual (sin revelar ni descargar) y si es la de esta toma */
 const curEnt=()=>holdEnt(S.hold);
@@ -2290,11 +2230,7 @@ function autoGeo(h){
   },()=>{},{enableHighAccuracy:true,timeout:20000,maximumAge:60000});
   try{navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted')get()}).catch(()=>{})}catch(e){}
 }
-$('svB').onclick=()=>{
-  const e=curEnt(),go_=m=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};saveEntry({mode:m});const ok=save();render();toast(ok?(m==='dbl'?`Chasis ${chL(S.hold)}: segunda exposición añadida a su ficha.`:`Chasis ${chL(S.hold)} guardado en el cuaderno.`):`No se ha podido guardar en el móvil: memoria llena. Haz una copia ahora.`)};
-  if(e&&e.st){if(liveEnt()){toast(`Chasis ${chL(S.hold)}: ya está en el cuaderno.`,false);return}ldAsk(m=>go_(m));return}
-  go_()};
-$('nxB').onclick=()=>nextHold('same');$('nxB2').onclick=()=>nextHold('new');$('tNx').onclick=()=>nextHold('same');$('tNx2').onclick=()=>nextHold('new');
+$('tNx').onclick=()=>nextHold('same');$('tNx2').onclick=()=>nextHold('new');
 /* Pregunta con botones (placa ya expuesta en el chasis, exposición interrumpida…) */
 let askCb=null;
 function ask(t,btns,cb){$('askT').innerHTML=t;$('askB').innerHTML=btns.map(([v,l,p])=>`<button class="${p?'p':''}" data-ask="${v}">${l}</button>`).join('');askCb=cb;$('ask').hidden=false;const b=$('askB').querySelector('button');if(b)b.focus()}
@@ -2305,7 +2241,10 @@ function ldAsk(cb){const e=curEnt();
   ask(`El chasis <b>${chL(S.hold)}</b> ya tiene una placa expuesta${e.st?' a las '+hhmm(e.st):''} (placa ${e.code}), sin revelar. ¿Qué vas a exponer?`,
     [['dbl','Doble exposición en esa misma placa'],['new','Una placa nueva: ya he descargado la anterior',1],['no','Cancelar']],m=>{if(m!=='no')cb(m)})}
 const esc=t=>t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-$('logL').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const n=o.dataset.open;logOpen=n;dxOpen(n);return}const b=e.target.closest('[data-del]');if(!b)return;const x=entByCode(b.dataset.del);if(!x)return;undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=S.log.filter(y=>y!==x);S.ldel=Date.now();render();toast(`Placa ${x.code} (chasis ${chL(x.h)}) borrada del cuaderno.`)};
+$('logL').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const n=o.dataset.open;logOpen=logOpen===n?null:n;logRender();if(logOpen)setTimeout(()=>{const el=$('lr-'+n);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},40);return}
+  const rv=e.target.closest('[data-rev]');if(rv){dxOpen(rv.dataset.rev);return}
+  const cp=e.target.closest('[data-cp]');if(cp){const x=entByCode(cp.dataset.cp);if(x)copy(x.txt);return}
+  const b=e.target.closest('[data-del]');if(!b)return;const x=entByCode(b.dataset.del);if(!x)return;undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=S.log.filter(y=>y!==x);S.ldel=Date.now();render();toast(`Placa ${x.code} (chasis ${chL(x.h)}) borrada del cuaderno.`)};
 $('clrLog').onclick=()=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.log=[];S.ldel=Date.now();render();toast('Cuaderno vaciado.')};
 
 /* Fecha, hora y lugar de la toma */
@@ -2316,13 +2255,20 @@ function locTxt(){const p=(S.place||'').trim(),l=S.loc;const a=[];if(p)a.push(p)
 let zGps=null;
 function tkRender(){
   const ts=shotTs();
-  $('tkT').innerHTML=ts?`<b>${fmtDT(ts)}</b> · ${S.shot.src==='man'?'apuntada a mano':S.shot.src==='obt'?'al pulsar «Expuesta»':'al empezar la exposición'}`:'Se apunta sola al exponer: al pulsar Empezar en el temporizador, o «Expuesta» si usas el obturador.';
+  $('tkT').innerHTML=ts?`<b>${fmtDT(ts)}</b> · ${S.shot.src==='man'?'apuntada a mano':S.shot.src==='obt'?'al pulsar «Expuesta»':'al empezar la exposición'}`:'Se apunta sola al exponer: al pulsar Empezar en el temporizador, o «Expuesta» si usas el obturador. Si has expuesto sin la app, pulsa Apuntar ahora.';
+  {const pi=imPend();$('fFig').hidden=!pi;if(pi)$('fImg').src=pi.d}
   if(document.activeElement!==$('place'))$('place').value=S.place||'';
+  if(document.activeElement!==$('note'))$('note').value=S.note||'';
   const l=S.loc;$('mapL').hidden=!l;$('geoX').hidden=!l;if(l)$('mapL').href=mapUrl(l);
   if(!$('geoT').dataset.busy)$('geoT').textContent=l?`${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}${l.acc?` (±${l.acc} m)`:''} · ${l.src==='foto'?'de la foto de Medición':l.src==='visor'?'del visor'+(l.hd!=null?` · cámara hacia ${l.hd}°`:''):'GPS del móvil'}`+(l.t&&Date.now()-l.t>10*60e3?` · antigüedad: ${Date.now()-l.t>90*60e3?Math.round((Date.now()-l.t)/36e5)+' h':Math.round((Date.now()-l.t)/6e4)+' min'}. Si has cambiado de sitio, pulsa Geolocalizar`:''):zGps?'La foto de Medición trae coordenadas: pulsa Geolocalizar o usa las de la foto.':'';
 }
-$('tkNow').onclick=()=>{S.shot={h:S.hold,ts:Date.now(),src:'man'};render()};
+/* Si has expuesto sin el temporizador ni «Expuesta»: apunta la toma ahora y la guarda en el cuaderno */
+$('tkNow').onclick=()=>{
+  const e=curEnt(),go_=m=>{undo={s:JSON.stringify(S),zi:ZI,pt:zPt,hi:zHi};S.shot={h:S.hold,ts:Date.now(),src:'man'};autoSave(m);render()};
+  if(e&&e.st){if(liveEnt()){toast(`Chasis ${chL(S.hold)}: ya está en el cuaderno.`,false);return}ldAsk(m=>go_(m));return}
+  go_()};
 $('place').oninput=e=>{S.place=e.target.value;render(1)};
+$('note').oninput=e=>{S.note=e.target.value;render(1)};
 $('geoX').onclick=()=>{S.loc=null;render()};
 $('geoB').onclick=()=>{
   const g=$('geoT');
@@ -2372,7 +2318,7 @@ function nav(){
   $('bBack').style.visibility=st===0?'hidden':'visible';
   $('bSkip').hidden=rv||!SKIPPABLE[st];
   $('bNext').hidden=st===LAST;$('bBack').setAttribute('aria-label',rv?'Volver al cuaderno':'Atrás');
-  $('bNext').textContent=st===RES-1?'Ver resultado':st===RES?'Ficha y revelado':'Siguiente';
+  $('bNext').textContent=st===RES-1?'Ver resultado':st===RES?'Cuaderno':'Siguiente';
   const cur=$('steps').querySelector('.cur');if(cur)$('steps').scrollLeft=cur.offsetLeft-$('steps').offsetLeft-($('steps').clientWidth-cur.offsetWidth)/2;
   $('live').hidden=st===RES||rv;
 }
@@ -2385,7 +2331,9 @@ function go(n,dir){
   dir=dir||(n>S.step?1:-1);
   document.querySelectorAll('.scr').forEach(s=>{const on=+s.dataset.s===n;s.hidden=!on;if(on){s.style.setProperty('--dx',(dir*18)+'px');s.style.animation='none';void s.offsetWidth;s.style.animation=''}});
   S.step=n;if(!S.seen.includes(n))S.seen.push(n);
+  let fo=null;if(n===LAST&&prev===RES){const e=curEnt();if(e&&e.st){logOpen=e.code;fo=e.code}}
   window.scrollTo(0,0);render();
+  if(fo)setTimeout(()=>{const el=$('lr-'+fo);if(el)el.scrollIntoView({block:'start'})},60);
   if(n===REV)dxRender();
   dxPill();
   if(prev===REV&&n===LAST)setTimeout(()=>{const el=(DX.c!=null&&$('lr-'+DX.c))||$('logL');if(el)el.scrollIntoView({block:'center'})},60);
@@ -2591,7 +2539,7 @@ $('pdfB').onclick=pdfSave;
 
 /* ---------- Copia de seguridad: todo lo guardado (cuaderno, favoritas, tiempos propios, ajustes) en un archivo ---------- */
 const BKAPP='exposicion-gf';
-const bkKey=e=>(e.ts||0)+'|'+e.h+'|'+(e.ex||'')+'|'+(e.k||'');
+const bkKey=e=>(e.ts||0)+'|'+e.h+'|'+(e.ex||'');
 const bkT=e=>Math.max(e.ts||0,e.mt||0);
 function bkPending(){return S.log.filter(e=>!S.bk||bkT(e)>S.bk).length+(S.bk&&S.ldel>S.bk?1:0)}
 /* Equipo y ajustes del visor, que viven aparte del cuaderno */
@@ -2640,7 +2588,7 @@ $('bkAdd').onclick=()=>{
   if(bkIn.ls&&typeof bkIn.ls==='object')for(const k in bkIn.ls){if(k!==EQK&&!k.startsWith('visorgf.'))continue;try{if(localStorage.getItem(k)==null)localStorage.setItem(k,bkIn.ls[k])}catch(e){}}
   ['own','hcOwn','rov','dv'].forEach(k=>{if(B[k]&&typeof B[k]==='object')S[k]=Object.assign({},B[k],S[k]||{})});
   if(B.cal&&typeof B.cal==='object'){const c=S.cal||{};S.cal={ei:Object.assign({},B.cal.ei,c.ei),dev:Object.assign({},B.cal.dev,c.dev)}}
-  bkAskClose();save();build();render();toast(`Chasis añadidos al cuaderno: ${n}.`+(re.length?` Códigos cambiados: ${re.join(', ')}.`:''));
+  logMig();bkAskClose();save();build();render();toast(`Chasis añadidos al cuaderno: ${n}.`+(re.length?` Códigos cambiados: ${re.join(', ')}.`:''));
 };
 $('bkRep').onclick=()=>{
   const B=bkIn&&bkIn.S;if(!B)return;
@@ -2687,6 +2635,29 @@ const dxBusy=()=>DX.st==='run'||DX.st==='pause'||DX.st==='wait';
 function dxAgDef(i){if(i.dm==='tray'||i.dm==='rot')return 'cont';return /^Kodak/.test(i.film||'')||i.proc?'kod':'ilf'}
 /* Placas pendientes que pueden ir juntas al tanque: misma película, formato, revelador y tiempo */
 const dxCand=k=>S.log.filter(x=>x.k===k&&!x.rv).sort((a,b)=>a.h-b.h||(a.ts||0)-(b.ts||0));
+/* Lote de blanco y negro por revelar: el revelador se elige aquí (se recuerda el último de cada película) */
+function batchInfo(e){
+  const d=e.dt,fid=d&&entFid(e),f=fid&&FILMS.find(x=>x.id===fid);
+  if(e.rv||!d||d.proc||!f||f.t==='color'||f.t==='diapo'||f.t==='papel')return null;
+  return{film:d.film||fname(f),fid,ei:d.ei,N:d.N||0,kp:entKp(d),mult:entMult(d),dm:['tank','tray','rot'].includes(S.dm)?S.dm:'tank',proc:false,fmt:d.fmt,dev:'',t:NaN,base:NaN,cf:1,src:'',note:'',pend:true};
+}
+function dxCalc(){
+  const i=DX.info;if(!i||!i.pend)return;
+  const f=FILMS.find(x=>x.id===i.fid);i.mult=nfV()**(i.N||0)*i.kp;
+  if(!DX.v||!f){Object.assign(i,{dev:'',t:NaN,base:NaN,cf:1,src:'',note:''});return}
+  const nb=devBase(f,DX.v,i.dm);Object.assign(i,{dev:nb.name,base:nb.base,t:nb.base*i.mult,src:nb.src,note:nb.note,cf:nb.cf});
+}
+/* Recalcula el tiempo tras cambiar revelador, proceso, tu tiempo o el factor de N */
+function dxRecalc(){dxCalc();DX.dm0=DX.info.dm;DX.devS=NaN;DX.vd=null;if(DX.st==='done')DX.st='idle';dxBuild();if(DX.st==='idle'){const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s}dxRender()}
+/* Por qué una placa no puede ir en esta tanda */
+function dxWhy(x){
+  const i=DX.info,d=x.dt;if(!i||!i.pend||!d||d.proc)return 'otro proceso';
+  const a=[];if(entFid(x)!==i.fid)a.push(d.film||'otra película');
+  if((d.fmt||'')!==(i.fmt||''))a.push(d.fmt&&fmtNm(d.fmt)?fmtNm(d.fmt):'otro formato');
+  if((d.N||0)!==(i.N||0))a.push('se revela en '+nLab(d.N||0).split(' ')[0]);
+  else if(Math.abs(entKp(d)-i.kp)>0.005)a.push('otra corrección por reciprocidad');
+  return a.join(' · ')||'otro tiempo';
+}
 function dxSync(){DX.hs=DX.sel.map(entByCode).filter(Boolean).map(e=>e.h)}
 function dxOpen(code){
   const e=entByCode(code);if(!e)return;
@@ -2695,7 +2666,7 @@ function dxOpen(code){
     DX.c=code;
     if(!dxBusy()){
       const keep=DX.k===e.k&&DX.st==='idle'&&!e.rv;
-      DX.k=e.k;DX.info=entryDev(e);DX.dm0=DX.info.dm||'tank';DX.vd=null;DX.devS=NaN;DX.ns=null;DX.ag=dxAgDef(DX.info);DX.edit=false;if(!keep)DX.tab='tim';dxBuild();
+      DX.k=e.k;const bi=batchInfo(e);DX.info=bi||entryDev(e);if(bi){DX.v=dvSel(FILMS.find(x=>x.id===bi.fid));dxCalc()}DX.dm0=DX.info.dm||'tank';DX.vd=null;DX.devS=NaN;DX.ns=null;DX.ag=dxAgDef(DX.info);DX.edit=false;if(!keep)DX.tab='tim';dxBuild();
       if(e.rv){/* placa ya revelada: su tanda, como quedó */
         const b=e.rb?S.log.filter(x=>x.rb===e.rb):S.log.filter(x=>x.k===e.k&&x.rv&&new Date(x.rv).toDateString()===new Date(e.rv).toDateString());
         DX.sel=b.map(x=>x.code);DX.st='done';const a=dxAct();DX.i=a.length?a[a.length-1]:0;DX.left=0}
@@ -2708,31 +2679,19 @@ function dxOpen(code){
   if(S.step===REV)dxRender();else go(REV);
 }
 function dxClose(){go(LAST)}
-/* Cambiar el revelador de un lote ya guardado, antes de revelarlo: recalcula el tiempo con el mismo N y el mismo proceso guardado */
-function dxDevSel(){
-  const i=DX.info;if(!i||i.proc)return null;
-  const e=entByCode(DX.c)||S.log.find(x=>x.k===DX.k);if(!e||!e.dt||e.rv)return null;
-  const fid=entFid(e),f=fid&&FILMS.find(x=>x.id===fid);if(!f||f.t==='color'||f.t==='diapo'||f.t==='papel')return null;
-  return{e,f};
-}
-function dxDevVals(f){return[...HCD.map(([d])=>'hc:'+d),...(DEV[f.id]?DEV[f.id].d.map((_,ix)=>String(ix)):[]),'own']}
-function dxDevCur(ds){const t=ds.e.dt;if(t.sel!=null)return String(t.sel);if(!t.dev)return 'cur';const dm=t.dm||'tank';return dxDevVals(ds.f).find(v=>devBase(ds.f,v,dm).name===t.dev)||'cur'}
+/* Revelador del lote por revelar: se elige aquí y queda como el último usado con esa película */
+function dxDevSel(){const i=DX.info;if(!i||!i.pend||DX.st==='done')return null;const f=FILMS.find(x=>x.id===i.fid);return f?{f}:null}
+const dxDevCur=()=>DX.v||'cur';
 $('dxDv').onchange=e=>{
   const v=e.target.value,ds=dxDevSel();if(!ds||v==='cur'||dxBusy()){$('dxDv').dataset.h='';dxRender();return}
-  const t0=ds.e.dt,dm=t0.dm||'tank',nb=devBase(ds.f,v,dm),oldK=DX.k,snap=JSON.stringify(S.log),selC=DX.sel.slice();
-  /* multiplicador de N guardado; en chasis antiguos se deduce del tiempo guardado con el revelador anterior */
-  let mult=t0.mult;
-  if(!(mult>0)){const ov=dxDevCur(ds),ob=ov==='cur'?null:devBase(ds.f,ov,dm),raw=ob&&isFinite(ob.base)?ob.base/ob.cf*(t0.cf||1):NaN;mult=raw>0&&isFinite(t0.t)?t0.t/raw:(num(S.nf)>0?num(S.nf):1.4)**(t0.N||0)}
-  const di={proc:false,N:t0.N,name:nb.name,ml:DM[dm],time:nb.base*mult,mult,base:nb.base},k=lotK(di,ds.f,t0.fmt);
-  S.log.forEach(x=>{if(x.k!==oldK||!selC.includes(x.code)||x.rv)return;x.k=k;touch(x);x.dt=Object.assign({},x.dt,{dev:nb.name,t:di.time,sel:v,cf:nb.cf,mult});
-    if(x.fp){x.fp.rev=revLn(di);x.txt=x.xp?entTxt(x):ftJoin(x.fp.head,x.fp.loc,x.fp.body,x.fp.rev,x.note)}else{const L=(x.txt||'').split('\n');let li=-1;L.forEach((l,ix)=>{if(ix&&l.startsWith('*'))li=ix});if(li>0){L[li]=revLn(di);x.txt=L.join('\n')}}});
-  const dmNow=DX.info.dm,reset=()=>{DX.info=entryDev(S.log.find(x=>x.k===DX.k));DX.info.dm=dmNow;DX.devS=NaN;DX.vd=null;dxSync();if(DX.st==='done')DX.st='idle';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s;save();dxRender()};
-  /* El revelador elegido al revelar queda como el de esta película, también en Ficha */
-  S.dvF=S.dvF||{};const dvOld=S.dvF[ds.f.id];S.dvF[ds.f.id]=v;
-  DX.k=k;reset();
-  undo=null;undoX=()=>{S.log=JSON.parse(snap);if(dvOld==null)delete S.dvF[ds.f.id];else S.dvF[ds.f.id]=dvOld;DX.k=oldK;DX.sel=selC;reset()};
-  toast(`Revelador: ${nb.name} · ${isFinite(di.time)?fmtMS(di.time):'sin tiempo'}${isFinite(di.time)?'':'. Pon tu tiempo en Ajustar'}.`);
+  DX.v=v;S.dvF=S.dvF||{};S.dvF[ds.f.id]=v;if(v.startsWith('hc:'))S.hcD=v.slice(3);save();dxRecalc();
 };
+$('dxOwn').oninput=e=>{
+  const i=DX.info;if(!i||!i.pend||dxBusy())return;const v=num(e.target.value),sv=DX.v||'';
+  if(sv.startsWith('hc:')){if(isFinite(v)&&v>0)S.hcOwn[i.fid]={d:sv.slice(3),t:v};else delete S.hcOwn[i.fid]}else if(sv==='own')S.own[i.fid]=isFinite(v)&&v>0?v:null;
+  save();dxRecalc();
+};
+$('dxNf').oninput=e=>{const v=num(e.target.value);if(!(v>0)||dxBusy())return;S.nf=v;save();dxRecalc()};
 function agState(t,e){
   const a=AGT.find(x=>x[0]===t);if(t==='cont')return{on:true,cont:true};if(!a||t==='no')return{on:false};
   const[,,F,P,L]=a;if(e<F)return{on:true,rem:F-e,w:0};
@@ -2744,13 +2703,19 @@ function dxInfoRender(){
   $('dxF').textContent=i.film||'—';
   $('dxF2').textContent=[i.ei?'EI '+fmtN(i.ei,1):'',`chasis ${DX.hs.map(h=>chL(h)).join(', ')}`].filter(Boolean).join(' · ');
   $('dxD').textContent=i.dev||'—';
-  $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N),DX.hs.length>1?`vale para los chasis ${DX.hs.map(h=>chL(h)).join(', ')}`:''].filter(Boolean).join(' · ');
+  $('dxD2').textContent=[i.proc?'':DM[i.dm]||'',i.N==null?'':nLab(i.N)+(i.pend?kpTx(i.kp):''),DX.hs.length>1?`vale para los chasis ${DX.hs.map(h=>chL(h)).join(', ')}`:''].filter(Boolean).join(' · ');
   {const ds=dxDevSel();$('dxDvL').hidden=!ds;$('dxD').hidden=!!ds;
-   if(ds){const D=DEV[ds.f.id],cur=dxDevCur(ds),h=(cur==='cur'?(i.dev?`<option value="cur" selected>${esc(i.dev)}</option>`:'<option value="cur" selected disabled>— Elige el revelador —</option>'):'')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${cur==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Otros reveladores">'+(D?D.d.map((d,ix)=>`<option value="${ix}"${cur===String(ix)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${cur==='own'?' selected':''}>Otro: escribo mi tiempo</option></optgroup>`;
+   const sv=DX.v||'',isHC=sv.startsWith('hc:'),own=!!ds&&(isHC||sv==='own');$('dxOwnL').hidden=!own;$('dxNfL').hidden=!ds||!i.N;
+   if(own){const h=hcTimes(ds.f),hd=isHC?sv.slice(3):'';$('dxOwnT').textContent=isHC?`Tu tiempo en dil. ${hd} (min, opcional)`:'Tu tiempo N (min)';
+     if(document.activeElement!==$('dxOwn'))$('dxOwn').value=isHC?(h.kind==='own'&&h.out[hd]?fmtN(h.out[hd].t,2):''):(isFinite(num(S.own[ds.f.id]))&&num(S.own[ds.f.id])>0?fmtN(num(S.own[ds.f.id]),2):'');
+     $('dxOwn').placeholder=isHC&&h.out[hd]?fmtN(h.out[hd].t,2):'—';$('dxOwn').disabled=dxBusy()}
+   if(ds&&i.N&&document.activeElement!==$('dxNf'))$('dxNf').value=fmtN(nfV(),2);$('dxNf').disabled=dxBusy();
+   $('dxDvN').hidden=!ds||!sv;if(ds&&sv)$('dxDvN').innerHTML=(sv==='own'&&!isFinite(i.base)?'Escribe tu tiempo N en minutos. ':'')+'<span class="ex">'+esc(i.src||'')+'</span>'+esc(i.note||'')+(i.mult!==1&&isFinite(i.base)?` N = ${fmtMS(i.base)}; ${nLab(i.N)}${kpTx(i.kp)}: ×${fmtN(i.mult,2)}.`:'')+(i.N?'<span class="ex"> Los N± son un punto de partida (×1,4 por paso es lo habitual); ajústalo con tus pruebas.</span>':'');
+   if(ds){const D=DEV[ds.f.id],cur=dxDevCur(),h=(cur==='cur'?'<option value="cur" selected disabled>— Elige el revelador —</option>':'')+'<optgroup label="Kodak HC-110">'+HCD.map(([d,r])=>`<option value="hc:${d}"${cur==='hc:'+d?' selected':''}>HC-110 dil. ${d} (${r})</option>`).join('')+'</optgroup><optgroup label="Otros reveladores">'+(D?D.d.map((d,ix)=>`<option value="${ix}"${cur===String(ix)?' selected':''}>${d[0]}</option>`).join(''):'')+`<option value="own"${cur==='own'?' selected':''}>Otro: escribo mi tiempo</option></optgroup>`;
     if($('dxDv').dataset.h!==h){$('dxDv').innerHTML=h;$('dxDv').dataset.h=h}$('dxDv').disabled=dxBusy()}}
   const dv=dxDev().s;$('dxT').textContent=dv>0?`${clk(dv)} a ${i.proc&&/C-41/.test(i.dev)?'37,8':i.proc&&/E-6/.test(i.dev)?'38':'20'} °C`:!i.proc&&!i.dev?'Elige el revelador':'Sin tiempo de revelado';
   const pct=Math.round((DMF[i.dm]/DMF[DX.dm0]-1)*100);
-  $('dxT2').textContent=dv>0?(isFinite(DX.devS)?'Tiempo ajustado a mano':i.proc?'Ajusta las demás etapas según tu kit':pct?`${pct>0?'+':'−'}${Math.abs(pct)} % sobre el tiempo guardado (${DM[DX.dm0]}), por ${i.dm==='tank'?'agitación por inversión':'agitación continua'}`:'Paro, fijado y lavado: cámbialos en Ajustar'):'Pon tu tiempo en Ajustar';
+  $('dxT2').textContent=dv>0?(isFinite(DX.devS)?'Tiempo ajustado a mano':i.proc?'Ajusta las demás etapas según tu kit':pct?`${pct>0?'+':'−'}${Math.abs(pct)} % sobre el tiempo guardado (${DM[DX.dm0]}), por ${i.dm==='tank'?'agitación por inversión':'agitación continua'}`:'Paro, fijado y lavado: cámbialos en Ajustar'):i.pend&&!i.dev?'Se recuerda el último revelador que uses con cada película':i.pend&&(DX.v==='own'||String(DX.v).startsWith('hc:'))?'Escribe tu tiempo debajo del revelador':'Pon tu tiempo en Ajustar';
   $('dxMdL').hidden=!!i.proc;$('dxMd').value=i.dm;$('dxMd').disabled=dxBusy();
   $('dxAg').innerHTML=AGT.map(a=>`<option value="${a[0]}"${a[0]===DX.ag?' selected':''}>${a[1]}</option>`).join('');
   $('dxSafe').hidden=i.proc||i.dm==='tank';
@@ -2758,12 +2723,14 @@ function dxInfoRender(){
 }
 function dxSelRender(){
   const done=DX.st==='done',L=done?DX.sel.map(entByCode).filter(Boolean):dxCand(DX.k),lock=done||dxBusy();
-  $('dxSel').innerHTML=`<span class="lab">${done?'Placas de esta tanda':'Placas que metes en el tanque'}</span>`+L.map(e=>`<label class="dxs"><input type="checkbox" data-sc="${e.code}"${DX.sel.includes(e.code)?' checked':''}${lock?' disabled':''}><span>Chasis <b>${chL(e.h)}</b> · <span class="num">${e.code}</span>${e.dt&&e.dt.fmt?' · '+fmtNm(e.dt.fmt):''} · ${esc(e.ex||'')}</span></label>`).join('')+(!lock&&L.length>1?'<p class="small ex" style="margin:4px 0 0">Desmarca las que no van en esta tanda: seguirán pendientes en el cuaderno.</p>':'');
+  const oth=done?[]:S.log.filter(x=>!x.rv&&x.k!==DX.k).sort((a,b)=>a.h-b.h);
+  $('dxSel').innerHTML=`<span class="lab">${done?'Placas de esta tanda':'Placas que metes en el tanque'}</span>`+L.map(e=>`<label class="dxs"><input type="checkbox" data-sc="${e.code}"${DX.sel.includes(e.code)?' checked':''}${lock?' disabled':''}><span>Chasis <b>${chL(e.h)}</b> · <span class="num">${e.code}</span>${e.dt&&e.dt.fmt?' · '+fmtNm(e.dt.fmt):''} · ${esc(e.ex||'')}</span></label>`).join('')+(!lock&&L.length>1?'<p class="small ex" style="margin:4px 0 0">Desmarca las que no van en esta tanda: seguirán pendientes en el cuaderno.</p>':'')+(oth.length?`<details class="dxo"><summary>Otras placas por revelar · ${oth.length}<small>No pueden ir en esta tanda: llevan otro tiempo</small></summary>${oth.map(x=>`<label class="dxs off"><input type="checkbox" disabled><span>Chasis <b>${chL(x.h)}</b> · <span class="num">${x.code}</span> · ${esc(dxWhy(x))}</span></label>`).join('')}</details>`:'');
 }
 $('dxSel').onchange=e=>{const b=e.target.closest('[data-sc]');if(!b||dxBusy()||DX.st==='done')return;const c=b.dataset.sc;DX.sel=b.checked?[...new Set([...DX.sel,c])]:DX.sel.filter(x=>x!==c);DX.ns=null;dxSync();dxRender()};
 function dxRender(){
   if(!DX.info)return;
   dxSelRender();
+  {const ul=$('dxInfo'),tim=$('dxClk').closest('.tim');if(DX.st==='idle'){if(ul.nextElementSibling!==tim)tim.before(ul)}else if(ul.previousElementSibling!==$('dxSt'))$('dxSt').after(ul)}
   [...$('rvTab').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===DX.tab));
   $('rvTim').hidden=DX.tab!=='tim';$('rvChem').hidden=DX.tab!=='chem';$('rvRes').hidden=DX.tab!=='res';if(DX.tab==='res')rsRender();
   $('rvH').textContent=`Lote de ${DX.hs.length===1?'1 chasis':DX.hs.length+' chasis'} (${DX.hs.map(h=>chL(h)).join(', ')}) · ${DX.info.film}${DX.st==='done'?' · revelado':''}`;
@@ -2814,12 +2781,18 @@ function dxTick(){
   if(DX.left<=0){
     beep(880,0.35);beep(880,0.35,0.5);beep(1175,0.6,1);try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}
     clearInterval(DX.id);const nx=dxNext();
-    if(nx==null){DX.st='done';const rb=Date.now();S.log.forEach(x=>{if(DX.sel.includes(x.code)&&!x.rv){x.rv=rb;x.rb=rb;touch(x)}});save();try{wl&&wl.release()}catch(e){}if(!dxOpenNow()){toast(`Revelado terminado: chasis ${DX.hs.map(h=>chL(h)).join(', ')}.`,false);render()}}
+    if(nx==null){DX.st='done';const rb=Date.now(),dg=dxDev();S.log.forEach(x=>{if(DX.sel.includes(x.code)&&!x.rv){x.rv=rb;x.rb=rb;if(DX.info.pend)devRec(x,DX.info,dg&&dg.s>0?dg.s/60:DX.info.t,rb);touch(x)}});save();try{wl&&wl.release()}catch(e){}if(!dxOpenNow()){toast(`Revelado terminado: chasis ${DX.hs.map(h=>chL(h)).join(', ')}.`,false);render()}}
     else{DX.pv=DX.i;DX.i=nx;DX.left=DX.sg[nx].s;DX.st='wait'}
     if(dxOpenNow())dxRender();dxPill();return;
   }
   if(dxOpenNow()){dxClock();const b=$('dxSt').querySelector('.dxr.cur i b');if(b)b.style.width=Math.min(100,(g.s-DX.left)/g.s*100)+'%'}
   dxPill();
+}
+/* Revelado hecho: revelador, proceso y tiempo reales en la ficha de la placa */
+function devRec(x,i,t,rb){
+  const d=x.dt||{},f=FILMS.find(y=>y.id===i.fid),mult=i.mult,di={proc:false,N:d.N||0,name:i.dev,ml:DM[i.dm],time:t,mult,base:Math.abs(t-i.t)<1/120?i.base:NaN};
+  x.dt=Object.assign({},d,{dev:i.dev,sel:DX.v,dm:i.dm,t,cf:i.cf,mult});if(f)x.k=lotK(di,f,d.fmt);
+  if(x.fp){x.fp.rev=revLn(di).replace(/\*$/,` · ${fmtDT(rb)}*`);x.txt=x.xp?entTxt(x):ftJoin(x.fp.head,x.fp.loc,x.fp.body,x.fp.rev,x.note)}
 }
 function dxStart(res){DX.st='run';DX.end=Date.now()+DX.left*1000;if(!res){DX.aw=-1;DX.aend=-1;DX.tk=-1}clearInterval(DX.id);DX.id=setInterval(dxTick,200);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}dxRender()}
 function tictac(tock){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=Math.floor(ac.sampleRate*0.045),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,6);
@@ -2898,7 +2871,7 @@ $('vX').onclick=vidClose;$('vov').onclick=e=>{if(e.target===$('vov'))vidClose()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vov').hidden)vidClose()});
 $('rvTab').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;DX.tab=b.dataset.t;dxRender()};
 $('dxAg').onchange=e=>{DX.ag=e.target.value;DX.aw=-1;dxClock()};
-$('dxMd').onchange=e=>{if(dxBusy())return;DX.info.dm=e.target.value;DX.ag=dxAgDef(DX.info);if(DX.st==='done')DX.st='idle';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s;dxRender()};
+$('dxMd').onchange=e=>{if(dxBusy())return;DX.info.dm=e.target.value;DX.ag=dxAgDef(DX.info);if(DX.info.pend){S.dm=DX.info.dm;save();dxRecalc();return}if(DX.st==='done')DX.st='idle';dxBuild();const a=dxAct();DX.i=a.length?a[0]:0;DX.left=DX.sg[DX.i].s;dxRender()};
 $('dxEd').onclick=()=>{
   if(DX.edit){
     $('dxSt').querySelectorAll('[data-s]').forEach(inp=>{const ix=+inp.dataset.s,v=String(inp.value).trim();let sec=NaN;if(/^\d+:\d{1,2}$/.test(v)){const[m,x]=v.split(':');sec=+m*60+ +x}else if(v!==''){const m=num(v);if(isFinite(m))sec=Math.round(m*60)}
@@ -3109,7 +3082,7 @@ function lcdDraw(){
   el.innerHTML=`<div class="scr2"><div class="r1"><span><span class="tag">ISO</span>${fmtN(mIsoV(),1)}</span><span>${S.mode==='t'?'T · F':'EV'}</span></div><div class="bg"><span class="gh">88.8</span><span class="vl">${ev}</span><small>EV</small></div><div class="r2"><span>${S.mode==='t'?esc(S.tm.startsWith('1/')?S.tm+' s':S.tm):'EV '+fmtN(num(S.ev),1)+(S.evref==='100'?' · ISO 100':'')}</span><span>f/${apL(S.nm)}</span></div></div>`;
 }
 function ghostSet(el){const t=el.textContent.trim();if(/^[\d:]+$/.test(t))el.dataset.gh=t.replace(/\d/g,'8');else delete el.dataset.gh}
-['tD','dxClk','dvT'].forEach(id=>{const el=$(id);if(!el)return;new MutationObserver(()=>ghostSet(el)).observe(el,{childList:true,characterData:true,subtree:true});ghostSet(el)});
+['tD','dxClk'].forEach(id=>{const el=$(id);if(!el)return;new MutationObserver(()=>ghostSet(el)).observe(el,{childList:true,characterData:true,subtree:true});ghostSet(el)});
 /* Rodillo vertical de ISO */
 let isoList=[],isoT=0,isoLock=false;const ish=()=>{const it=$('isoD').querySelector('.it');return it&&it.offsetHeight||48};
 function isoBuild(){const cur=mIsoV();isoList=ISOS.slice();if(isFinite(cur)&&cur>0&&!isoList.some(v=>Math.abs(v-cur)<1e-6)){isoList.push(cur);isoList.sort((a,b)=>a-b)}
@@ -3351,6 +3324,20 @@ function tomaApply(){
   return true;
 }
 
+/* Placas por revelar guardadas antes de la 1.8: quedan solo con su N; su revelador pasa a ser el recordado de esa película */
+function logMig(){
+  let ch=false;S.dvF=S.dvF||{};
+  S.log.forEach(e=>{
+    const d=e.dt;if(e.rv||!d||d.proc)return;const fid=entFid(e),f=fid&&FILMS.find(x=>x.id===fid);if(!f||f.t==='color'||f.t==='diapo'||f.t==='papel')return;
+    const N=typeof d.N==='number'?d.N:(entryN(e)||0),kp=entKp(d),k=lotP(N,kp,f,d.fmt);
+    if(d.sel!=null&&d.sel!==''&&S.dvF[fid]==null){S.dvF[fid]=String(d.sel);ch=true}
+    if(e.k===k&&d.kp===kp&&!d.dev)return;
+    e.dt=Object.assign({},d,{fid,N,kp,dev:'',t:null,sel:null});e.k=k;
+    if(e.fp){e.fp.rev=revP(N,kp);e.txt=e.xp?entTxt(e):ftJoin(e.fp.head,e.fp.loc,e.fp.body,e.fp.rev,e.note)}
+    ch=true});
+  if(ch)save();
+}
+logMig();
 $('verT').textContent='v'+APPV;setLv(S.lvl,true);setLook("ana");setTs(S.ts>0?Math.min(1.3,S.ts):1);
 if(S.step===REV)S.step=LAST;
 document.querySelectorAll('.scr').forEach(s=>s.hidden=+s.dataset.s!==S.step);
