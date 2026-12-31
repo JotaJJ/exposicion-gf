@@ -666,7 +666,8 @@ details.dx[open] summary{color:var(--acc)}
 #tim.obt .tbtn{grid-template-columns:1fr;margin-top:12px}
 #tim.obt .tst{color:var(--ink)}
 #tim.obt .tst.run{color:var(--acc)}
-#s4 .aface,#rvTim .aface{width:max(160px,min(60vw,230px,calc(100svh - 500px)))}
+#s4 .aface{width:max(160px,min(60vw,230px,calc(100svh - 500px)))}
+#rvTim .aface{width:min(60vw,230px)}
 .tbtn button.q{background:var(--bg);border-color:var(--line);color:var(--ink)}
 .tsv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-bottom:calc(var(--botH,96px) + 16px)}
 .tsv p{margin:0 0 10px;font-size:calc(16px*var(--fs))}
@@ -843,6 +844,10 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .dxhd .chip:disabled{opacity:.4}
 .dxst{display:grid;gap:7px;margin-bottom:16px}
 #rvTim .tim{margin-bottom:4px}
+#rvTim .tbtn button{min-height:48px;font-size:calc(17px*var(--fs))}#rvTim .tbtn button:not(.p){font-size:calc(16px*var(--fs))}
+#rvTim .dxagn{min-height:2.6em;margin:4px 0 8px}#rvTim .tst{min-height:1.3em}
+:root.ana #rvTim .clock{font-size:clamp(34px,10vw,calc(46px*var(--fs)))}
+body.isrev .bot{padding:6px max(4vw,16px) calc(6px + env(safe-area-inset-bottom,0px))}body.isrev .bot button{min-height:44px;padding:0 14px}
 #dxSafe{text-align:center;margin:10px 0 0}
 .dxr{display:grid;grid-template-columns:7.6em 3.4em minmax(0,1fr);align-items:center;gap:8px;font-size:calc(15px*var(--fs));font-weight:600;color:var(--dim)}
 .dxr .n{text-align:right}.dxr .t{font-variant-numeric:tabular-nums}
@@ -1471,7 +1476,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.8.2';
+const APPV='1.8.3';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Cuaderno'];
 const SKIPPABLE={2:['bel','fil']};
@@ -2317,7 +2322,7 @@ function live(c){
 
 /* Navegación por pantallas */
 function nav(){
-  const st=S.step===REV?LAST:S.step,rv=S.step===REV;
+  const st=S.step===REV?LAST:S.step,rv=S.step===REV;document.body.classList.toggle('isrev',rv);
   $('steps').innerHTML=STEPS.map((n,i)=>{const k=SKIPPABLE[i],sk=!!k&&k.every(x=>S.skip[x]);const cls=i===st?'cur':sk?'skip':S.seen.includes(i)?'done':'';return `<button class="${cls}" data-s="${i}" aria-label="${n}${sk?' (omitido)':''}"${i===st?' aria-current="step"':''}><i></i><span>${n}</span></button>`}).join('');
   $('bBack').style.visibility=st===0?'hidden':'visible';
   $('bSkip').hidden=rv||!SKIPPABLE[st];
@@ -2733,6 +2738,7 @@ function dxSelRender(){
 $('dxSel').onchange=e=>{const b=e.target.closest('[data-sc]');if(!b||dxBusy()||DX.st==='done')return;const c=b.dataset.sc;DX.sel=b.checked?[...new Set([...DX.sel,c])]:DX.sel.filter(x=>x!==c);DX.ns=null;dxSync();dxRender()};
 function dxRender(){
   if(!DX.info)return;
+  requestAnimationFrame(dxFit);
   dxSelRender();
   {const ul=$('dxInfo'),tim=$('dxClk').closest('.tim');if(DX.st==='idle'){if(ul.nextElementSibling!==tim)tim.before(ul)}else if(ul.previousElementSibling!==$('dxSt'))$('dxSt').after(ul)}
   [...$('rvTab').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===DX.tab));
@@ -2798,7 +2804,17 @@ function devRec(x,i,t,rb){
   x.dt=Object.assign({},d,{dev:i.dev,sel:DX.v,dm:i.dm,t,cf:i.cf,mult});if(f)x.k=lotK(di,f,d.fmt);
   if(x.fp){x.fp.rev=revLn(di).replace(/\*$/,` · ${fmtDT(rb)}*`);x.txt=x.xp?entTxt(x):ftJoin(x.fp.head,x.fp.loc,x.fp.body,x.fp.rev,x.note)}
 }
-function dxStart(res){DX.st='run';DX.end=Date.now()+DX.left*1000;if(!res){DX.aw=-1;DX.aend=-1;DX.tk=-1}clearInterval(DX.id);DX.id=setInterval(dxTick,200);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}dxRender()}
+/* Esfera del revelado tan grande como quepa, con el resto del reloj, entre la cabecera y el pie */
+function dxFit(){
+  const f=$('fDX'),t=f&&f.closest('.tim');if(!t||!t.offsetParent||!f.offsetParent)return;
+  const hb=document.querySelector('.top').getBoundingClientRect().bottom,fb=document.querySelector('.bot').getBoundingClientRect().top;
+  const cs=getComputedStyle(t),inner=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),other=t.offsetHeight-f.offsetHeight;
+  const d=Math.round(Math.max(170,Math.min(inner,320,fb-hb-12-other)));
+  if(Math.abs((parseFloat(f.style.width)||0)-d)>2)f.style.width=d+'px';
+}
+/* Al empezar, el reloj entero a la vista */
+function dxShow(){setTimeout(()=>{const t=$('dxClk').closest('.tim');if(!t||!t.offsetParent)return;const y=t.getBoundingClientRect().top-document.querySelector('.top').getBoundingClientRect().bottom-6;if(Math.abs(y)>4)window.scrollBy({top:y,behavior:'smooth'})},80)}
+function dxStart(res){DX.st='run';DX.end=Date.now()+DX.left*1000;if(!res){DX.aw=-1;DX.aend=-1;DX.tk=-1}clearInterval(DX.id);DX.id=setInterval(dxTick,200);try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>wl=l).catch(()=>{})}catch(e){}dxRender();if(!res)dxShow()}
 function tictac(tock){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,len=Math.floor(ac.sampleRate*0.045),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,6);
   const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=tock?1500:2300;f.Q.value=6;g.gain.value=0.55;src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t)}catch(e){}}
 function dxPill(){
@@ -3109,7 +3125,7 @@ const isoVis=()=>{const d=$('isoD');return d.offsetParent!==null&&d.clientHeight
 $('isoD').addEventListener('scroll',()=>{if(isoLock||isoLocked()||!isoVis())return;const d=$('isoD'),h=ish();isoMark(Math.round(d.scrollTop/h));clearTimeout(isoT);isoT=setTimeout(()=>{if(isoVis())isoPick(Math.round(d.scrollTop/ish()))},140)},{passive:true});
 $('isoD').addEventListener('click',e=>{const it=e.target.closest('.it');if(it)$('isoD').scrollTo({top:+it.dataset.i*ish(),behavior:'smooth'})});
 document.querySelector('.isobtn').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+ +b.dataset.d)};
-window.addEventListener('resize',()=>isoSync());
+window.addEventListener('resize',()=>{isoSync();dxFit()});
 $('isoD').addEventListener('keydown',e=>{if(isoLocked())return;const k={ArrowUp:-1,ArrowDown:1,PageUp:-3,PageDown:3}[e.key];if(!k)return;e.preventDefault();const i=isoList.findIndex(v=>Math.abs(v-mIsoV())<1e-6);isoPick(i+k)});
 function anaSync(){if(S.look!=='ana')return;DIALS.forEach(id=>{dialMake(id);dialDraw(id)});gaugeDraw()}
 const setLook=v=>{S.look='ana';document.documentElement.classList.add('ana');save();anaSync();isoSync()};
