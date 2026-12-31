@@ -409,6 +409,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .pbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:600;cursor:pointer}
 .pbtn svg{width:20px;height:20px}
 .seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#chFm button{font-size:calc(14px*var(--fs));padding:0 2px}
 .zrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .zrow .seg{flex:1 1 260px;margin:0}
 .zsc{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin:0 0 12px}
@@ -573,6 +574,7 @@ select option,select optgroup{background:var(--pan);color:var(--ink)}
 .tbl td{padding:0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 .tbl td button{all:unset;display:block;width:100%;padding:10px 8px;box-sizing:border-box;cursor:pointer}
 .tbl tr.on td{color:var(--acc)}
+@media (max-width:400px){.tbl th{padding:6px 5px}.tbl td button{padding:10px 5px}}
 .tbl .fn{font:600 22px/1 'Barlow Condensed',sans-serif}
 .scroll{overflow-x:auto}
 h3.t{font:600 calc(24px*var(--fs))/1.1 'Barlow Condensed',sans-serif;margin:26px 0 4px}
@@ -656,6 +658,7 @@ details.dx[open] summary{color:var(--acc)}
 
 <style>
 .tim{border:1px solid var(--line);background:var(--pan);border-radius:20px;padding:18px;text-align:center}
+@media (max-width:400px){.tim{padding:14px 12px}}
 #tim .k{color:var(--dim);font-size:calc(14px*var(--fs))}
 #tim .big{font-size:clamp(48px,15vw,calc(84px*var(--fs)));margin:2px 0 2px}
 #tim .sub{color:var(--dim);margin-bottom:12px}
@@ -663,7 +666,7 @@ details.dx[open] summary{color:var(--acc)}
 #tim.obt .tbtn{grid-template-columns:1fr;margin-top:12px}
 #tim.obt .tst{color:var(--ink)}
 #tim.obt .tst.run{color:var(--acc)}
-#s4 .aface{width:min(62vw,230px)}
+#s4 .aface,#rvTim .aface{width:max(160px,min(60vw,230px,calc(100svh - 500px)))}
 .tbtn button.q{background:var(--bg);border-color:var(--line);color:var(--ink)}
 .tsv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);scroll-margin-bottom:calc(var(--botH,96px) + 16px)}
 .tsv p{margin:0 0 10px;font-size:calc(16px*var(--fs))}
@@ -679,8 +682,9 @@ details.rvc .bar{margin-top:4px}
 .tst.run{color:var(--acc)}
 .tprog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0}
 .tprog i{display:block;height:100%;width:0;background:var(--acc)}
-.tbtn{display:grid;grid-template-columns:2fr 1fr;gap:10px}
-.tbtn button{min-height:60px;border-radius:14px;font-weight:600;font-size:calc(19px*var(--fs));border:1px solid var(--line);background:var(--bg)}
+.tbtn{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+.tbtn button{min-height:58px;border-radius:14px;font-weight:600;font-size:calc(19px*var(--fs));border:1px solid var(--line);background:var(--bg);padding:0 8px;line-height:1.1}
+.tbtn button:not(.p){font-size:calc(17px*var(--fs))}
 .tbtn button.p{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .chk{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px;min-height:44px;color:var(--dim)}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
@@ -731,7 +735,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 <section class="scr" data-s="5" id="sR" hidden>
   <div class="sh"><h2>Revelado</h2></div>
   <p class="h" id="rvH"></p>
-  <div class="seg s3" id="rvTab"><button data-t="tim">Temporizador</button><button data-t="chem">Química</button><button data-t="res">Resultado</button></div>
+  <div class="seg s3" id="rvTab"><button data-t="tim">Reloj</button><button data-t="chem">Química</button><button data-t="res">Resultado</button></div>
   <div id="rvTim">
     <div class="dxsel" id="dxSel"></div>
     <div class="tim">
@@ -848,7 +852,7 @@ textarea{width:100%;min-height:72px;font:calc(16px*var(--fs))/1.4 Barlow,sans-se
 .dxe{display:grid;grid-template-columns:auto 6.5em minmax(0,1fr);align-items:center;gap:12px;font-size:calc(16px*var(--fs))}
 .dxe input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 .dxe .in{min-height:44px}
-.dxagn{font-size:calc(17px*var(--fs));font-weight:600;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;margin:8px 0 14px;color:var(--dim);padding:0 10px}
+.dxagn{font-size:calc(17px*var(--fs));font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;margin:6px 0 10px;line-height:1.2;color:var(--dim);padding:0 10px}
 .dxagn.on{background:var(--acc);color:var(--on)}
 @keyframes dxBlink{0%,100%{opacity:1}50%{opacity:.2}}
 #dxClk.blink{color:var(--acc);animation:dxBlink 1s ease-in-out infinite}
@@ -1467,7 +1471,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.8';
+const APPV='1.8.1';
 const LANG='es',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placa','Medición','Correcciones','Exposición','Cuaderno'];
 const SKIPPABLE={2:['bel','fil']};
