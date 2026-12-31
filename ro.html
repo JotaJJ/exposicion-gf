@@ -1471,7 +1471,7 @@ const RAW_C=[
 const CAT_OK={s:1,n:1,r:1,f:1,g:1,lx:1,sn:1,pp:1,vc:1,ks:1,man:1,eb:1,ty:1,bh:1,ad:1,kd:1,wf:1,tc:1,dv:1};
 /*<CAT*/
 
-const APPV='1.8.1';
+const APPV='1.8.2';
 const LANG='ro',LANGF={es:'index.html',ro:'ro.html',en:'en.html'};
 const STEPS=['Placă','Măsurare','Corecții','Expunere','Caiet'];
 const SKIPPABLE={2:['bel','fil']};
@@ -3078,7 +3078,9 @@ function faceMake(el){
   el.querySelectorAll('.hm,.hs').forEach(x=>x.style.transformOrigin='110px 110px');
 }
 function parseClk(t){t=String(t).trim();if(/^\d+(:\d{2}){1,2}$/.test(t))return t.split(':').reduce((a,x)=>a*60+ +x,0);if(/^\d+$/.test(t))return +t;return 0}
-function faceSet(el,sec){const hs=el.querySelector('.hs'),hm=el.querySelector('.hm');if(!hs)return;const s=Math.max(0,sec);hs.style.transform=`rotate(${(s%60)*6}deg)`;hm.style.transform=`rotate(${(s/60%60)*6}deg)`}
+/* Las agujas giran por el camino corto: al pasar por el cero el segundero sigue hacia atrás 6° en lugar de dar la vuelta entera */
+function rotNear(g,a){const p=parseFloat(g.dataset.a);const t=isFinite(p)?a+360*Math.round((p-a)/360):a;g.dataset.a=t;g.style.transform=`rotate(${t}deg)`}
+function faceSet(el,sec){const hs=el.querySelector('.hs'),hm=el.querySelector('.hm');if(!hs)return;const s=Math.max(0,sec);rotNear(hs,(s%60)*6);rotNear(hm,(s/60%60)*6)}
 [['fTD','tD'],['fDX','dxClk']].forEach(([f,c])=>{const fe=$(f),ce=$(c);faceMake(fe);const up=()=>faceSet(fe,parseClk(ce.textContent));new MutationObserver(up).observe(ce,{childList:true,characterData:true,subtree:true});up()});
 function lcdDraw(){
   const el=$('evL');if(!el||S.look==='ana')return;const v=evNow();
